@@ -1,0 +1,42 @@
+part2_ executing code 1, cell 0: import sys
+  complete in 0.27s, 1 outputs
+Python: 3.13.9 | NumPy: 2.2.6 | SciPy: 1.16.3 | Matplotlib: 3.10.0
+Platform: Linux-6.8.0-90-generic-x86_64-with-glibc2.39 | machine: x86_64
+Fixed seeds are specified beside each experiment. All reported outputs are executed.
+
+part2_ executing code 2, cell 2: # Shared scalar samplers for Problems 8--15. All rejected states are recorded.
+  complete in 0.59s, 2 outputs
+part2_ executing code 3, cell 5: def p9_logp(x):
+  complete in 0.71s, 3 outputs
+AR theoretical acceptance: 0.40634920634920635
+
+part2_ executing code 4, cell 8: p10_results, p10_rows = {}, []
+  complete in 0.35s, 2 outputs
+part2_ executing code 5, cell 10: p11_lambda, p11_a, p11_b, p11_x = 10., 1., 1., 7
+  complete in 0.44s, 3 outputs
+Quadrature reference: posterior mean=0.68448114, variance=0.03199973
+
+part2_ executing code 6, cell 13: # 5,000 warm-up sweeps and 100,000 retained sweeps.
+  complete in 0.50s, 3 outputs
+Empirical covariance matrix (X,P,N):
+ [[ 3.26224205e+00  3.31239526e-01  1.93212945e+00]
+ [ 3.31239526e-01  8.32760179e-02 -3.00948900e-03]
+ [ 1.93212945e+00 -3.00948900e-03  3.94025940e+00]]
+Exact covariance matrix (X,P,N):
+ [[3.33333333 0.33333333 2.        ]
+ [0.33333333 0.08333333 0.        ]
+ [2.         0.         4.        ]]
+
+part2_ executing code 7, cell 15: p13_m, p13_v = 2.4, .8
+  complete in 1.99s, 4 outputs
+Largest measured ESS per second: d=5
+Small-step versus moderate-step ESS: {'d=0.1': 38.642480787377245, 'd=1': 3523.484373152129, 'd=5': 11135.99957513031}
+
+part2_ executing code 8, cell 18: p14_logp = lambda x: -3 * math.log1p(x*x/5)
+  complete in 0.71s, 4 outputs
+AR envelope M=1.38028887; exact acceptance=0.72448602
+
+part2_ executing code 9, cell 21: def p15_logp(x):
+  complete in 0.96s, 4 outputs
+AR exact acceptance=0.25960026
+

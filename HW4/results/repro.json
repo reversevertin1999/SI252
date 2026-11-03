@@ -1,0 +1,301 @@
+{
+ "environment": {
+  "python": "3.13.9",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "torch": "2.14.1+cpu",
+  "pandas": "3.1.0",
+  "matplotlib": "3.11.2",
+  "platform": "Linux-6.8.0-90-generic-x86_64-with-glibc2.39",
+  "cpu": "AMD EPYC 9684X 96-Core Processor",
+  "device": "cpu",
+  "sampling_torch_threads": 16,
+  "training_torch_threads_per_job": 4,
+  "training_jobs_in_parallel": 12
+ },
+ "selected_gamma": 0.1,
+ "timings": {
+  "gamma_pilot_s": 2.8141427360023954,
+  "G1_s": 87.67089956400014,
+  "training_total_wall_s": 13.323167167000065,
+  "G2_s": 1197.956710458995,
+  "G2_budget_check_s": 177.6743869330021,
+  "G4_s": 167.22099769999477
+ },
+ "seeds": {
+  "data": 2026,
+  "training": [
+   0,
+   1,
+   2
+  ],
+  "validation_noise": 2027,
+  "field_error_noise": 2028,
+  "gamma_pilot": 31415,
+  "sampling": "SeedSequence([family, sampler_id, N, model_seed, rep])"
+ },
+ "protocol": {
+  "n_generated": 20000,
+  "budgets": [
+   100,
+   250,
+   500,
+   1000
+  ],
+  "oracle_reps": 10,
+  "learned_sampling_reps_per_model": 3,
+  "iid_reps": 20,
+  "delta": 0.001,
+  "sigmas": [
+   10.0,
+   8.019065303497484,
+   6.430540834175721,
+   5.156692688606229,
+   4.135185542000138,
+   3.316032290337774,
+   2.6591479484724942,
+   2.1323881050462297,
+   1.7099759466766973,
+   1.3712408783810366,
+   1.0996070150562784,
+   0.8817820461920239,
+   0.7071067811865475,
+   0.5670335454880833,
+   0.45470790305426495,
+   0.36463323686085547,
+   0.2924017738212867,
+   0.2344788919131398,
+   0.18803015465431966,
+   0.15078260891997214,
+   0.12091355875609784,
+   0.09696137237434288,
+   0.07775395769865927,
+   0.06235140643909295,
+   0.05
+  ],
+  "vp_grid": "uniform in t from 1 to delta",
+  "fm_grid": "uniform in r from 0 to 1",
+  "ddpm_grid": "t_j = j/K, schedule (3)",
+  "heun": "N/2 steps, 2 evaluations per step"
+ },
+ "training": [
+  {
+   "kind": "ddpm",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 0.3940836787223816,
+   "train_wall_s": 7.822913559997687,
+   "n_params": 8833
+  },
+  {
+   "kind": "ddpm",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 2750,
+   "best_val": 0.3933337330818176,
+   "train_wall_s": 7.124072320999403,
+   "n_params": 8833
+  },
+  {
+   "kind": "ddpm",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 0.3935641050338745,
+   "train_wall_s": 7.832101030995545,
+   "n_params": 8833
+  },
+  {
+   "kind": "ncsn",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 0.6801034808158875,
+   "train_wall_s": 9.314975829001924,
+   "n_params": 8833
+  },
+  {
+   "kind": "ncsn",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 4500,
+   "best_val": 0.679802656173706,
+   "train_wall_s": 9.308505944994977,
+   "n_params": 8833
+  },
+  {
+   "kind": "ncsn",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 4750,
+   "best_val": 0.6791296005249023,
+   "train_wall_s": 8.125797110005806,
+   "n_params": 8833
+  },
+  {
+   "kind": "vp",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 0.38751646876335144,
+   "train_wall_s": 7.826141709003423,
+   "n_params": 8833
+  },
+  {
+   "kind": "vp",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 0.38735467195510864,
+   "train_wall_s": 8.14649018899945,
+   "n_params": 8833
+  },
+  {
+   "kind": "vp",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 0.38770347833633423,
+   "train_wall_s": 6.194702793000033,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 4250,
+   "best_val": 3.328396797180176,
+   "train_wall_s": 8.115079401002731,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 5000,
+   "best_val": 3.3301050662994385,
+   "train_wall_s": 7.056387429001916,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 4750,
+   "best_val": 3.3281548023223877,
+   "train_wall_s": 7.363226127003145,
+   "n_params": 8833
+  }
+ ],
+ "training_budget_check": [
+  {
+   "kind": "ddpm",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 20000,
+   "best_val": 0.393142431974411,
+   "train_wall_s": 28.26556547099608,
+   "n_params": 8833
+  },
+  {
+   "kind": "ddpm",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 5750,
+   "best_val": 0.3930601179599762,
+   "train_wall_s": 36.91329391499312,
+   "n_params": 8833
+  },
+  {
+   "kind": "ddpm",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 17500,
+   "best_val": 0.393073707818985,
+   "train_wall_s": 31.206532146003156,
+   "n_params": 8833
+  },
+  {
+   "kind": "ncsn",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 12500,
+   "best_val": 0.6786080002784729,
+   "train_wall_s": 34.612672334995295,
+   "n_params": 8833
+  },
+  {
+   "kind": "ncsn",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 19000,
+   "best_val": 0.6784862279891968,
+   "train_wall_s": 30.069029830003274,
+   "n_params": 8833
+  },
+  {
+   "kind": "ncsn",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 19000,
+   "best_val": 0.6783742308616638,
+   "train_wall_s": 29.318166382996424,
+   "n_params": 8833
+  },
+  {
+   "kind": "vp",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 16500,
+   "best_val": 0.3863352835178375,
+   "train_wall_s": 36.94597708599758,
+   "n_params": 8833
+  },
+  {
+   "kind": "vp",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 18750,
+   "best_val": 0.3864763081073761,
+   "train_wall_s": 34.24885752800037,
+   "n_params": 8833
+  },
+  {
+   "kind": "vp",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 6000,
+   "best_val": 0.38671383261680603,
+   "train_wall_s": 31.260548828002356,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 0,
+   "coupling": "independent",
+   "best_step": 18000,
+   "best_val": 3.325462579727173,
+   "train_wall_s": 29.18659664700681,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 1,
+   "coupling": "independent",
+   "best_step": 14750,
+   "best_val": 3.324410915374756,
+   "train_wall_s": 30.891549490996113,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 2,
+   "coupling": "independent",
+   "best_step": 18500,
+   "best_val": 3.324657917022705,
+   "train_wall_s": 34.30667205299687,
+   "n_params": 8833
+  }
+ ]
+}

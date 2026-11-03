@@ -1,0 +1,138 @@
+final_ executing code 1, cell 1: import sys
+  complete in 0.27s, 1 outputs
+Python: 3.13.9 | NumPy: 2.2.6 | SciPy: 1.16.3 | Matplotlib: 3.10.0
+Platform: Linux-6.8.0-90-generic-x86_64-with-glibc2.39 | machine: x86_64
+Fixed seeds are specified beside each experiment. All reported outputs are executed.
+
+final_ executing code 2, cell 3: p1_rng = np.random.default_rng(2520101)
+  complete in 0.28s, 2 outputs
+ region coordinate      mean  MCSE(mean)  second moment  exact second moment
+ellipse          x -0.004896    0.003163       1.000289             1.000000
+ellipse          y  0.000533    0.001582       0.250191             0.250000
+   ball          x -0.002026    0.002818       0.793993             0.800000
+   ball          y  0.000954    0.002841       0.806918             0.800000
+   ball          z  0.000004    0.002822       0.796348             0.800000
+
+final_ executing code 3, cell 5: p2_rng = np.random.default_rng(2520202)
+  complete in 0.12s, 2 outputs
+                method       mean x       mean y       mean z  E[z^2] (exact 1/3)  MCSE E[z]  max radius error
+          two uniforms -0.000763015 -0.000176099   0.00191763            0.331482 0.00182066       2.22045e-16
+Gaussian normalization   0.00277345  -0.00366121 -0.000494493            0.333075 0.00182504       3.33067e-16
+
+final_ executing code 4, cell 7: p3_rng = np.random.default_rng(2520303)
+  complete in 0.03s, 1 outputs
+problem  MC estimate   reference        MCSE   95% lower   95% upper
+   3(a)  3.141438645 3.141592654 0.001173164 3.139139245 3.143738046
+   3(b)  7.679686571 7.676610002 0.003240768 7.673334664 7.686038477
+Quadrature reference for 3(b): 7.676610001916672 ; reported absolute error: 6.497025140106416e-12
+   MC estimate        exact c  empirical MCSE  theoretical MCSE      95% lower      95% upper  relative MCSE
+6.26826455e-16 6.22096057e-16  2.69477209e-18    2.68196947e-18 6.21544701e-16 6.32108208e-16 4.29907205e-03
+Crude MC would need approximately 1.607e+17 draws for 10% relative MCSE.
+
+final_ executing code 5, cell 9: def p4_bounds(x):
+  complete in 0.26s, 2 outputs
+            method  area estimate  exact area      MCSE  95% lower  95% upper
+       hit-or-miss     48.4412250  48.4243598 0.0464020 48.3502772 48.5321728
+conditional height     48.4160935  48.4243598 0.0152988 48.3861079 48.4460791
+Variance reduction factor: 9.20
+
+final_ executing code 6, cell 11: p5_m = 150
+  complete in 1.06s, 2 outputs
+Exact expectation = 1086056630049371367001287329506550/26099748102093884802012313146549 = 41.611766742003
+Number of valid strings = 26099748102093884802012313146549; exact Var(K) = 13.51529330
+ chain    mean K     exact  variance K      ESS(K)  MCSE(mean)  state-change fraction
+     1 41.592833 41.611767   13.630654 3729.184702    0.060458               0.277459
+     2 41.511500 41.611767   13.510119 3602.532438    0.061239               0.276456
+     3 41.654667 41.611767   13.757038 4016.137706    0.058527               0.276955
+     4 41.648667 41.611767   13.520485 3970.245972    0.058356               0.277611
+Split R-hat = 1.00007; combined mean = 41.601917, MCSE = 0.029829, 95% interval = [41.543452, 41.660381]
+
+final_ executing code 7, cell 13: def p6_independence_mh(seed=2520606, keep=100_000, burn=2000):
+  complete in 0.66s, 2 outputs
+MH acceptance=0.8851; state-change fraction=0.7453; largest sampled integer=23,377,205,688; no upper cutoff was used.
+observable  estimate     exact      ESS         MCSE  95% lower  95% upper
+  P(K<=10)    0.7623 0.7638016 82863.75  0.001478759  0.7594016  0.7651984
+ P(K<=100)   0.92273 0.9236322 94363.83 0.0008692449  0.9210263  0.9244337
+    E[1/K] 0.5114519 0.5135124 64808.99   0.00160729  0.5083016  0.5146022
+
+final_ executing code 8, cell 15: def p7_zipf_mh(M=68, a=1.5, keep=100_000, burn=5000, seed=2520707):
+  complete in 0.36s, 2 outputs
+       a  M     mean  exact mean   variance  exact variance  MCSE mean         ESS  acceptance  state-change fraction  TV distance
+1.500000 68 6.477190    6.366241 121.951579      118.809577   0.148148 5556.424177    0.173470               0.158890     0.012296
+95% mean interval: [6.186820, 6.767560]
+
+final_ executing code 9, cell 18: # Shared scalar samplers for Problems 8--15. All rejected states are recorded.
+  complete in 0.58s, 2 outputs
+final_ executing code 10, cell 21: def p9_logp(x):
+  complete in 0.69s, 3 outputs
+AR theoretical acceptance: 0.40634920634920635
+
+final_ executing code 11, cell 24: p10_results, p10_rows = {}, []
+  complete in 0.36s, 2 outputs
+final_ executing code 12, cell 26: p11_lambda, p11_a, p11_b, p11_x = 10., 1., 1., 7
+  complete in 0.44s, 3 outputs
+Quadrature reference: posterior mean=0.68448114, variance=0.03199973
+
+final_ executing code 13, cell 29: # 5,000 warm-up sweeps and 100,000 retained sweeps.
+  complete in 0.49s, 3 outputs
+Empirical covariance matrix (X,P,N):
+ [[ 3.26224205e+00  3.31239526e-01  1.93212945e+00]
+ [ 3.31239526e-01  8.32760179e-02 -3.00948900e-03]
+ [ 1.93212945e+00 -3.00948900e-03  3.94025940e+00]]
+Exact covariance matrix (X,P,N):
+ [[3.33333333 0.33333333 2.        ]
+ [0.33333333 0.08333333 0.        ]
+ [2.         0.         4.        ]]
+
+final_ executing code 14, cell 31: p13_m, p13_v = 2.4, .8
+  complete in 2.00s, 4 outputs
+Largest measured ESS per second: d=5
+Small-step versus moderate-step ESS: {'d=0.1': 38.642480787377245, 'd=1': 3523.484373152129, 'd=5': 11135.99957513031}
+
+final_ executing code 15, cell 34: p14_logp = lambda x: -3 * math.log1p(x*x/5)
+  complete in 0.71s, 4 outputs
+AR envelope M=1.38028887; exact acceptance=0.72448602
+
+final_ executing code 16, cell 37: def p15_logp(x):
+  complete in 0.95s, 4 outputs
+AR exact acceptance=0.25960026
+
+final_ executing code 17, cell 45: import os
+  complete in 0.10s, 4 outputs
+CPU: x86_64 | logical CPUs: 384
+model name	: AMD EPYC 9684X 96-Core Processor
+Independent chain seeds: [16101, 16202, 16303, 16404, 16505, 16606, 16707, 16808]
+Warm-up / retained per chain: 5000 20000 | chains: 8
+Enumeration + function-definition setup seconds: 0.020267314976081252
+
+All-state exact-score / gradient-score equality verified.
+
+final_ executing code 18, cell 46: p16_methods = ['Gibbs','Uniform-Flip MH','Locally Balanced MH','GwG']
+  complete in 54.09s, 9 outputs
+J=0.20, Gibbs: retained sampling 10.89s
+J=0.20, Uniform-Flip MH: retained sampling 0.99s
+J=0.20, Locally Balanced MH: retained sampling 5.58s
+J=0.20, GwG: retained sampling 4.53s
+
+J=0.20; MH accept. NaN means N/A for Gibbs
+
+J=0.80, Gibbs: retained sampling 10.51s
+J=0.80, Uniform-Flip MH: retained sampling 0.93s
+J=0.80, Locally Balanced MH: retained sampling 5.54s
+J=0.80, GwG: retained sampling 4.49s
+
+J=0.80; MH accept. NaN means N/A for Gibbs
+
+LB and GwG retained trajectories match exactly at both interaction strengths.
+
+final_ executing code 19, cell 47: # Four required figure types for each interaction strength.
+  complete in 1.73s, 14 outputs
+All-chain mode diagnostics, J=0.2:
+
+All-chain mode diagnostics, J=0.8:
+
+final_ executing code 20, cell 52: p16_sensitivity = {0.0:p16_runs[0.2,'GwG']}
+  complete in 11.65s, 2 outputs
+final_ executing code 21, cell 58: p16_research_rows = []; p16_research_refs = {}; p16_research_runs = {}
+  complete in 25.25s, 3 outputs
+DELIVERED /home/jiangye/courses/SI252/HW3/HW3_solution.ipynb cells: 61 executed code cells: 21 bytes: 4865353

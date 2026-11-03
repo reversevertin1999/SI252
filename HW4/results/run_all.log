@@ -1,0 +1,106 @@
+  part                                     quantity        computed       reference        abs_diff
+   A.1                                         E[D]            -0.4            -0.4 1.110223025e-16
+   A.1                                       Var(D)            4.84            4.84               0
+   A.1                                       P(D>0)    0.4045500264    0.4045500264               0
+   A.1                                    s_data(0)            -0.4            -0.4 1.110223025e-16
+   A.1                       E[R_+(D)] (quadrature)             0.4             0.4 1.110223025e-16
+A-impl                        score FD check x=-4.0       2.0000003       2.0000003 3.179989605e-11
+A-impl                        score FD check x=-2.0 0.0008943669899 0.0008943670027 1.274003114e-11
+A-impl                        score FD check x=-0.5    -1.168972388    -1.168972388   6.2912342e-11
+A-impl                        score FD check x=+0.0            -0.4   -0.3999999999 5.511108236e-11
+A-impl                        score FD check x=+0.5    0.8250126973    0.8250126972 7.055389606e-11
+A-impl                        score FD check x=+2.0  -0.00201176346 -0.002011763467 6.695088928e-12
+A-impl                        score FD check x=+4.0    -2.000000675    -2.000000675  2.68012279e-11
+   A.2  E[D|Y=0.7] a=0.6,b=0.8: (y+b^2 s)/a vs quad     1.140686229     1.140686229 3.108624469e-15
+   A.2         E[Z|Y=0.7] a=0.6,b=0.8: -b s vs quad   0.01948532823   0.01948532823 2.303712776e-15
+   A.2 E[D|Y=-1.3] a=1.0,b=1.0: (y+b^2 s)/a vs quad    -1.555640825    -1.555640825 4.440892099e-16
+   A.2        E[Z|Y=-1.3] a=1.0,b=1.0: -b s vs quad    0.2556408248    0.2556408248 3.330669074e-16
+   A.2  E[D|Y=2.0] a=0.2,b=1.5: (y+b^2 s)/a vs quad     0.460728824     0.460728824 1.165734176e-15
+   A.2         E[Z|Y=2.0] a=0.2,b=1.5: -b s vs quad     1.271902823     1.271902823               0
+   A.2             a=0: E[D|Y] from (b^2 m + a y)/v            -0.4            -0.4               0
+   A.1  max |R_+ logistic - direct ratio| on [-5,5] 1.110223025e-16               0 1.110223025e-16
+part                                                           quantity         computed   reference        abs_diff
+ E.2                                           u*(x=-1.0,r=0) vs -x-0.4              0.6         0.6 1.110223025e-16
+ E.2                                                u*(x=-1.0,r=1) vs x               -1          -1               0
+ E.2                                            u*(x=0.0,r=0) vs -x-0.4             -0.4        -0.4 1.110223025e-16
+ E.2                                                 u*(x=0.0,r=1) vs x                0           0               0
+ E.2                                            u*(x=1.0,r=0) vs -x-0.4             -1.4        -1.4               0
+ E.2                                                 u*(x=1.0,r=1) vs x                1           1               0
+ E.2                                            u*(x=2.5,r=0) vs -x-0.4             -2.9        -2.9               0
+ E.2                                                 u*(x=2.5,r=1) vs x              2.5         2.5               0
+ E.2                                    du*/dx at (x=-2.0, r=0.0) vs FD               -1          -1 2.875566452e-11
+ E.2                                    du*/dx at (x=0.3, r=0.37) vs FD      2.640883623 2.640883623  2.08977724e-10
+ E.2                                     du*/dx at (x=1.0, r=0.5) vs FD     0.4163821373 0.416382137 2.860589543e-10
+ E.2                                    du*/dx at (x=-0.5, r=0.9) vs FD      1.113368646 1.113368646 7.052136652e-12
+ E.2                                     du*/dx at (x=2.0, r=1.0) vs FD                1           1 2.875566452e-11
+ E.3  d_r rho = -0.00143749, d_x(rho u) = 0.00143749 at (x=-3.0, r=0.2) -3.826367608e-12           0 3.826367608e-12
+ E.3 d_r rho = 0.33460129, d_x(rho u) = -0.33460129 at (x=-1.0, r=0.35) -4.440114387e-10           0 4.440114387e-10
+ E.3   d_r rho = -0.83021499, d_x(rho u) = 0.83021499 at (x=0.0, r=0.5)   2.75708234e-10           0  2.75708234e-10
+ E.3   d_r rho = -0.04960076, d_x(rho u) = 0.04960076 at (x=1.0, r=0.5) -8.161336884e-11           0 8.161336884e-11
+ E.3  d_r rho = 0.18515444, d_x(rho u) = -0.18515444 at (x=2.0, r=0.75) -4.072539528e-11           0 4.072539528e-11
+ E.3   d_r rho = -0.13735480, d_x(rho u) = 0.13735480 at (x=0.5, r=0.9) -5.066552733e-11           0 5.066552733e-11
+sub                          quantity         value
+F.1                            abar_2          0.72
+F.1                   R_+(x_2) in p_2  0.7844163889
+F.1                          s_2(x_2)  0.4653412349
+F.1                       eps*(x_2,2) -0.2462354364
+F.1                        mu*(x_2,2)  0.6630704578
+F.1                      beta_tilde_2 0.07142857143
+F.1                          x_1^DDPM  0.7699749545
+F.1          exact component mean (+)  0.8266869147
+F.1          exact component mean (-) 0.06774027628
+F.1 exact component variance (beta_2)           0.2
+F.1                  exact total mean  0.6630704578
+F.1              exact total variance   0.297405815
+F.2                     R_+(y) in q_1  0.6444049826
+F.2                         s_1^VE(y) 0.03880996529
+F.2       y^+ = y + h s + sqrt(2h) xi  0.4407761993
+F.2      posterior mean y + sigma^2 s  0.5388099653
+F.3                           beta(t)         10.05
+F.3                              a(t)  0.2811828808
+F.3                            b(t)^2  0.9209361875
+F.3                     R_+(x) in p_t  0.6724454562
+F.3                         s_t^VP(x) -0.8060451594
+F.3                           x_SDE^+   1.048496799
+F.3                            x_PF^+   1.009746231
+F.4                   R_+(x) in rho_r  0.9732611503
+F.4            score d_x log rho_r(x) -0.1069553986
+F.4                           u*(x,r)   1.893044601
+F.4           Euler x^+ = x + 0.01 u*   1.018930446
+F.4             (14): [x + (1-r) s]/r   1.893044601
+F.4                          u*(1, 0)          -1.4
+F.4                          u*(1, 1)             1
+D.1: a(1)=0.006571586495, b(1)^2=0.9999568143, mean=-0.002628634598, var=1.000165833
+     init  gamma  M  pilot_seed  w1_vs_q_sigmaL  ks_vs_q_sigmaL  var_err_vs_q_sigmaL  w1_vs_p_data
+    exact   0.01 40       31415        0.468227        0.079068             2.428115      0.468767
+    exact   0.03 40       31415        0.100737        0.017785             0.382454      0.101333
+    exact   0.10 40       31415        0.023231        0.007683             0.080516      0.023814
+practical   0.01 40       31415        0.482035        0.078696             2.438955      0.482591
+practical   0.03 40       31415        0.101147        0.018270             0.383324      0.101744
+practical   0.10 40       31415        0.024938        0.008661             0.085700      0.025512 
+selected gamma = 0.1
+G.1 done
+training done
+  G.2 DDPM done
+  G.2 NCSN done
+  G.2 VP-SDE done
+  G.2 PF-ODE Euler done
+  G.2 PF-ODE Heun done
+  G.2 FM Euler done
+  G.2 FM Heun done
+{
+ "gamma_pilot_s": 2.8141427360023954,
+ "G1_s": 87.67089956400014,
+ "training_total_wall_s": 13.323167167000065,
+ "G2_s": 1197.956710458995,
+ "G2_budget_check_s": 177.6743869330021,
+ "G4_s": 167.22099769999477
+}
+figures written to /home/jiangye/courses/SI252/HW4/figures
+max |x1_ODE - T(z)| = 1.5405898778908522e-11 | CFM loss floor (independent) = 3.3114177164414156
+oracle part done; W2^2 = 1.7262245027186538
+  independent: learned curves done
+  quantile: learned curves done
+  sorted: learned curves done
+Part I done in 180.41134985899407 s
+Part I figures written

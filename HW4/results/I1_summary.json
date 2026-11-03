@@ -1,0 +1,69 @@
+{
+ "cfm_loss_floor_independent": 3.3114177164414156,
+ "W2_squared": 1.7262245027186538,
+ "max_terminal_map_diff": 1.5405898778908522e-11,
+ "convergence_reference": {
+  "seed_family": 8,
+  "reps": 3,
+  "methods_nfe": [["euler", 100], ["heun", 100], ["heun", 1000], ["heun", 2000]],
+  "paired_control_runtime_s": 570.1967587130057,
+  "csv": "I1_convergence_reference.csv"
+ },
+ "runtime_s": 180.41120012299507,
+ "training": [
+  {
+   "kind": "fm",
+   "seed": 0,
+   "coupling": "quantile",
+   "best_step": 5000,
+   "best_val": 3.409389319131151e-05,
+   "train_wall_s": 9.19419621599809,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 1,
+   "coupling": "quantile",
+   "best_step": 4750,
+   "best_val": 2.0757528545800596e-05,
+   "train_wall_s": 9.061469353000575,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 2,
+   "coupling": "quantile",
+   "best_step": 4750,
+   "best_val": 4.2470102926017717e-05,
+   "train_wall_s": 8.794691636998323,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 0,
+   "coupling": "sorted",
+   "best_step": 4750,
+   "best_val": 0.039532870054244995,
+   "train_wall_s": 8.59370322900213,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 1,
+   "coupling": "sorted",
+   "best_step": 3000,
+   "best_val": 0.04007400944828987,
+   "train_wall_s": 8.829718482003955,
+   "n_params": 8833
+  },
+  {
+   "kind": "fm",
+   "seed": 2,
+   "coupling": "sorted",
+   "best_step": 4500,
+   "best_val": 0.04039426147937775,
+   "train_wall_s": 8.841203046002192,
+   "n_params": 8833
+  }
+ ]
+}

@@ -1,0 +1,1246 @@
+\documentclass{article}
+
+\usepackage{fancyhdr}
+\usepackage{extramarks}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{amssymb,booktabs,array,needspace}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage[plain]{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumerate}
+\usepackage{hyperref}
+\usetikzlibrary{automata,positioning}
+
+%
+% Basic Document Settings
+%  
+                    
+\topmargin=-0.45in
+\evensidemargin=0in
+\oddsidemargin=0in
+\textwidth=6.5in
+\textheight=9.0in
+\headsep=0.25in
+
+\linespread{1.1}
+
+\pagestyle{fancy}
+\lhead{\hmwkAuthorName}
+\chead{\hmwkClass : \hmwkTitle}
+\rhead{\firstxmark}
+\lfoot{\lastxmark}
+\cfoot{\thepage}
+
+\renewcommand\headrulewidth{0.4pt}
+\renewcommand\footrulewidth{0.4pt}
+
+\setlength\parindent{0pt}
+
+%
+% Create Problem Sections
+%
+
+\newcommand{\enterProblemHeader}[1]{
+    \nobreak\extramarks{}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+    \nobreak\extramarks{Problem \arabic{#1} (continued)}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+}
+
+\newcommand{\exitProblemHeader}[1]{
+    \nobreak\extramarks{Problem \arabic{#1} (continued)}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+    \stepcounter{#1}
+    \nobreak\extramarks{Problem \arabic{#1}}{}\nobreak{}
+}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+		\node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
+
+
+\setcounter{secnumdepth}{0}
+\newcounter{partCounter}
+\newcounter{homeworkProblemCounter}
+\setcounter{homeworkProblemCounter}{1}
+
+%
+% Homework Problem Environment
+%
+% This environment takes an optional argument. When given, it will adjust the
+% problem counter. This is useful for when the problems given for your
+% assignment is not sequential.
+%
+
+\newenvironment{homeworkProblem}[1][-1]{
+    \ifnum#1>0
+        \setcounter{homeworkProblemCounter}{#1}
+    \fi
+    \section{Problem \arabic{homeworkProblemCounter}}
+    \setcounter{partCounter}{1}
+    \enterProblemHeader{homeworkProblemCounter}
+}{
+    \exitProblemHeader{homeworkProblemCounter}
+}
+
+%
+% Homework Details
+%   - Title
+%   - Class
+%   - Due date
+%   - Name
+%   - Student ID
+
+\newcommand{\hmwkTitle}{Homework 4}
+\newcommand{\hmwkClass}{SI252 Reinforcement Learning}
+\newcommand{\hmwkDueDate}{November 1, 2026}
+\newcommand{\hmwkAuthorName}{jiang ye}
+\newcommand{\hmwkAuthorID}{2026133019}
+
+
+%
+% Title Page
+%
+
+\title{
+    \vspace{2in}
+    \textmd{\textbf{\hmwkClass:\\  \hmwkTitle}}\\
+    \normalsize\vspace{0.1in}\small{Due\ on\ \hmwkDueDate\ at 22:59}\\
+	\vspace{4in}
+}
+
+\author{
+	Name: \textbf{\hmwkAuthorName} \\
+	Student ID: \hmwkAuthorID}
+\date{}
+
+\renewcommand{\part}[1]{\textbf{\large Part \Alph{partCounter}}\stepcounter{partCounter}\\}
+
+%
+% Various Helper Commands
+%
+
+% Useful for algorithms
+\newcommand{\alg}[1]{\textsc{\bfseries \footnotesize #1}}
+% For derivatives
+\newcommand{\deriv}[1]{\frac{\mathrm{d}}{\mathrm{d}x} (#1)}
+% For partial derivatives
+\newcommand{\pderiv}[2]{\frac{\partial}{\partial #1} (#2)}
+% Integral dx
+\newcommand{\dx}{\mathrm{d}x}
+% Alias for the Solution section header
+\newcommand{\solution}{\par\medskip\noindent\textbf{\large Solution}\par\smallskip}
+% Probability commands: Expectation, Variance, Covariance, Bias
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Bias}{\mathrm{Bias}}
+
+
+% Layout and helper commands.
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\hypersetup{hidelinks}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\subpart}[1]{\par\medskip\Needspace{5\baselineskip}\textbf{#1}\par\smallskip}
+
+% Notation for Homework 4.
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\sigm}{\operatorname{sigm}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\pdata}{p_{\mathrm{data}}}
+\newcommand{\Fdata}{F_{\mathrm{data}}}
+\newcommand{\VE}{\mathrm{VE}}
+\newcommand{\VP}{\mathrm{VP}}
+% Part header; equations are numbered (A.1), (A.2), ... inside each part.
+\newcommand{\hwpart}[2]{\par\bigskip\Needspace{8\baselineskip}%
+    {\noindent\Large\textbf{Part #1.\ #2}}\par\medskip
+    \setcounter{equation}{0}%
+    \renewcommand{\theequation}{#1.\arabic{equation}}%
+    \renewcommand{\theHequation}{#1.\arabic{equation}}}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\maketitle
+\thispagestyle{empty}
+\clearpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+
+\begin{homeworkProblem}
+
+    \solution
+
+    \textbf{How I organized the solution.} The whole assignment rests on one observation: every Gaussian corruption $aD+bZ$ of the benchmark is again a two-component Gaussian mixture, and \emph{conditionally on the latent component $C$} all the variables involved are jointly Gaussian. So I do this calculation once, carefully, in Part A, and then reuse it for DDPM (Part B), NCSN (Part C), the VP SDE and its probability-flow ODE (Part D), and flow matching (Part E). Part F checks the formulas numerically, Part G runs all five samplers with exact and with learned fields, Part H is the research proposal, and Part I implements it.
+
+    \textbf{Conventions.} Equation numbers (1)--(14) refer to the assignment handout; my own equations are numbered (A.1), (B.1), \dots. I write $\phi,\Phi$ for the standard normal density and CDF and
+    \[ \sigm(z)=\frac{1}{1+e^{-z}} \]
+    for the logistic function (I avoid the letter $\sigma$ here because it is the NCSN noise level). The component index is $k\in\{+,-\}$ with $(w_+,w_-)=(0.4,0.6)$ and $(\mu_+,\mu_-)=(2,-2)$. All numbers, tables and figures in this report are produced by the Python package \texttt{hw4/} that I submit together with the report; Appendix A lists the code layout, the single command that recreates everything, and the full reproducibility record.
+
+    % =====================================================================
+    \hwpart{A}{An analytic benchmark}
+
+    \subpart{A.1. Target distribution and diagnostics}
+    The latent-variable form is the most useful way to think about the target: $D=\mu_C+\varepsilon$ with $\varepsilon\sim\N(0,1)$ independent of $C$, where $\PP(C=+)=0.4$.
+
+    \textbf{Moments.} By the tower property,
+    \begin{align}
+        \E[D] &= \E\bigl[\E[D\mid C]\bigr] = 0.4\cdot 2+0.6\cdot(-2) = -0.4, \\
+        \E[D^2] &= \E\bigl[\E[D^2\mid C]\bigr] = \sum_k w_k(1+\mu_k^2) = 1+4 = 5, \\
+        \Var(D) &= \E[D^2]-\E[D]^2 = 5-0.16 = 4.84 .
+    \end{align}
+    As a check, the law of total variance gives the same answer: $\Var(D)=\E[\Var(D\mid C)]+\Var(\mu_C)=1+(\mu_+-\mu_-)^2w_+w_-=1+16\cdot0.24=4.84$. So almost 80\% of the variance comes from the separation between the two modes, not from the unit-variance components.
+
+    \textbf{CDF.} Conditioning on $C$,
+    \begin{equation}
+        \Fdata(x)=\PP(D\le x)=\sum_k \PP(C=k)\,\PP(\mu_k+\varepsilon\le x)=0.4\,\Phi(x-2)+0.6\,\Phi(x+2).
+    \end{equation}
+
+    \textbf{Exact sampling algorithm.} Draw $U\sim\Unif(0,1)$ and $Z\sim\N(0,1)$ independently, set $C=+$ if $U<0.4$ and $C=-$ otherwise, and return $D=\mu_C+Z$. This is exact because $\PP(D\le x)=\PP(U<0.4)\Phi(x-2)+\PP(U\ge0.4)\Phi(x+2)=\Fdata(x)$. (This is the generator \texttt{GaussMix.sample} used for all training, validation, reference and baseline samples.)
+
+    \textbf{Positive mass.} Using $\Phi(2)=1-\Phi(-2)$,
+    \begin{equation}
+        \PP(D>0)=1-\Fdata(0)=0.4\,\Phi(2)+0.6\,\Phi(-2)=0.4+0.2\,\Phi(-2)=0.404550026 .
+    \end{equation}
+    This is \emph{not} the positive-component weight 0.4 because the components overlap, so the sign of $D$ is not a perfect label of $C$. Writing $\PP(D>0)=\PP(C=+)-\PP(C=+,D\le0)+\PP(C=-,D>0)$: the positive component leaks $0.4\,\Phi(-2)\approx0.0091$ to the negative half-line, while the heavier negative component leaks $0.6\,\Phi(-2)\approx0.0137$ to the positive half-line. The net flow is $0.2\,\Phi(-2)\approx0.00455>0$.
+
+    \textbf{Responsibility.} By Bayes' rule and $\phi(x-2)/\phi(x+2)=e^{\{(x+2)^2-(x-2)^2\}/2}=e^{4x}$,
+    \begin{equation}
+        R_+(x)=\frac{0.4\,\phi(x-2)}{0.4\,\phi(x-2)+0.6\,\phi(x+2)}=\frac{1}{1+1.5\,e^{-4x}}=\sigm\Bigl(4x-\log\tfrac32\Bigr).
+    \end{equation}
+    The decision boundary $R_+=1/2$ sits at $x=\tfrac14\log1.5\approx0.101$, slightly to the right of $0$, because the negative component is heavier.
+
+    \textbf{Score.} Since $\phi'(z)=-z\phi(z)$, $\pdata'(x)=-\sum_kw_k(x-\mu_k)\phi(x-\mu_k)$, and dividing by $\pdata(x)$ gives
+    \begin{equation}
+        s_{\mathrm{data}}(x)=-\sum_k R_k(x)(x-\mu_k)=-x+2R_+(x)-2R_-(x)=-x+4R_+(x)-2=-x+2\tanh\Bigl(2x-\tfrac12\log\tfrac32\Bigr).
+    \end{equation}
+    So far from the boundary the score is the score $-(x-\mu_k)$ of the nearest Gaussian, and it switches between the two lines $-x\pm2$ inside the valley. In particular $s_{\mathrm{data}}(0)=4(0.4)-2=-0.4$, which matches the check table.
+
+    \textbf{$\E[R_+(D)]=0.4$.} By the tower property, $\E[R_+(D)]=\E\bigl[\PP(C=+\mid D)\bigr]=\PP(C=+)=0.4$. Directly: $\int R_+(x)\pdata(x)\,\dx=\int0.4\,\phi(x-2)\,\dx=0.4$. (Quadrature in \texttt{partAF.py} returns $0.4$ to machine precision.) For exact iid samples, $n^{-1}\sum_iR_+(\hat x_i)$ is therefore an unbiased estimator of $0.4$. Its absolute deviation is nevertheless positive at finite sample size; the iid baseline in G.3 calibrates that deviation, rather than making it zero.
+
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/A1_target.pdf}\\
+    {\small Figure A.1: The benchmark on $[-7,7]$: density, CDF (dotted line at $\Fdata(0)=0.5954$), score (dotted reference line $-x$), and responsibility $R_+$ (dotted line at the boundary $x=\frac14\log1.5$).}
+    \end{center}
+
+    \subpart{A.2. A reusable Gaussian-corruption calculation}
+    Let $Y=aD+bZ$ with $a,b\ge0$, $v=a^2+b^2>0$, and $D\perp Z$.
+
+    \textbf{(i) Density.} Given $C=k$, $Y=a\mu_k+(a\varepsilon+bZ)$ and $a\varepsilon+bZ\sim\N(0,a^2+b^2)$ because $\varepsilon,Z$ are independent standard normals. Hence $Y\mid C=k\sim\N(a\mu_k,v)$ and
+    \begin{equation}
+        p_{a,b}(y)=\sum_k\frac{w_k}{\sqrt v}\,\phi\Bigl(\frac{y-a\mu_k}{\sqrt v}\Bigr),
+    \end{equation}
+    a mixture with component means $\pm2a$ and a common component variance $v$. Overall, $\E[Y]=-0.4a$ and $\Var(Y)=4.84a^2+b^2$.
+
+    \textbf{(ii) Responsibility.} The log-odds are $\log\frac{w_+}{w_-}-\frac{(y-2a)^2-(y+2a)^2}{2v}=\log\frac23+\frac{4ay}{v}$, so
+    \begin{equation}
+        R_+(y;a,b)=\sigm\Bigl(\frac{4ay}{v}-\log\tfrac32\Bigr),\qquad R_-(y;a,b)=\sigm\Bigl(\log\tfrac32-\frac{4ay}{v}\Bigr).
+    \end{equation}
+    The ratio of Gaussian densities can overflow or underflow for large $|y|$, but the logit is linear in $y$, so I never form the densities: \texttt{scipy.special.expit} evaluates $\sigm(z)$ as $1/(1+e^{-z})$ for $z\ge0$ and $e^{z}/(1+e^{z})$ for $z<0$, which only ever exponentiates a non-positive number.
+
+    \textbf{(iii) Score.} Differentiating the mixture exactly as in A.1,
+    \begin{equation}
+        s_{a,b}(y)=-\sum_kR_k(y;a,b)\,\frac{y-a\mu_k}{v}=\frac{a\,m_{a,b}(y)-y}{v},\qquad m_{a,b}(y)=\sum_k\mu_kR_k(y;a,b)=4R_+(y;a,b)-2,\label{eq:score-ab}
+    \end{equation}
+    where $m_{a,b}(y)=\E[\mu_C\mid Y=y]$ is the posterior mean of the component center.
+
+    \textbf{(iv) Conditional means.} Given $C=k$, $(D,Y)$ is bivariate normal with $\E[D\mid C=k]=\mu_k$, $\Var(D\mid C=k)=1$, $\Cov(D,Y\mid C=k)=a$ and $\Var(Y\mid C=k)=v$. Similarly $\Cov(Z,Y\mid C=k)=b$. Gaussian conditioning gives
+    \begin{align}
+        \E[D\mid Y=y,C=k]&=\mu_k+\frac av(y-a\mu_k)=\frac{b^2\mu_k+ay}{v},\qquad \Var(D\mid Y=y,C=k)=1-\frac{a^2}{v}=\frac{b^2}{v},\label{eq:cond-k}\\
+        \E[Z\mid Y=y,C=k]&=\frac bv(y-a\mu_k).
+    \end{align}
+    Averaging over $C$ given $Y=y$ (weights $R_k(y;a,b)$):
+    \begin{equation}
+        \E[D\mid Y=y]=\frac{b^2m_{a,b}(y)+ay}{v},\qquad \E[Z\mid Y=y]=\frac{b\,(y-a\,m_{a,b}(y))}{v}.\label{eq:post-means}
+    \end{equation}
+
+    \textbf{Proof of the identities (4).} Comparing \eqref{eq:score-ab} with \eqref{eq:post-means}: $-b\,s_{a,b}(y)=-b\,\frac{a m-y}{v}=\frac{b(y-am)}{v}=\E[Z\mid Y=y]$, and for $a>0$,
+    \[ \frac{y+b^2s_{a,b}(y)}{a}=\frac{vy+b^2(am-y)}{av}=\frac{a^2y+ab^2m}{av}=\frac{ay+b^2m}{v}=\E[D\mid Y=y]. \]
+    I also like the following derivation because it does not use the mixture structure at all. For $b>0$, $p_{a,b}(y)=\int p_D(d)\,b^{-1}\phi\bigl((y-ad)/b\bigr)\,\dd d$; differentiating under the integral sign,
+    \[ s_{a,b}(y)=\frac{\int p_D(d)\,b^{-1}\phi\bigl(\tfrac{y-ad}{b}\bigr)\bigl(-\tfrac{y-ad}{b^2}\bigr)\dd d}{p_{a,b}(y)}=-\frac1b\,\E\Bigl[\frac{Y-aD}{b}\Bigm|Y=y\Bigr]=-\frac1b\,\E[Z\mid Y=y]. \]
+    Then taking $\E[\,\cdot\mid Y=y]$ of $Y=aD+bZ$ gives $y=a\E[D\mid Y=y]+b\E[Z\mid Y=y]=a\E[D\mid Y=y]-b^2s_{a,b}(y)$, which is the second identity (Tweedie's formula).
+
+    \textbf{Edge cases.} If $b=0$ then $Y=aD$ and $Z$ is independent of $Y$, so $\E[Z\mid Y]=\E[Z]=0$; the right side $-b\,s_{a,b}(y)$ is also $0$ because $s_{a,b}$ is finite ($v=a^2>0$). If $a=0$, I do not divide by $a$: $Y=bZ$ is independent of $D$, so $\E[D\mid Y]=\E[D]=-0.4$ (and indeed $R_+=\sigm(-\log1.5)=0.4$ makes $m=-0.4$ in \eqref{eq:post-means}), while $\E[Z\mid Y=y]=y/b=-b\,s_{0,b}(y)$ since $s_{0,b}(y)=-y/b^2$. Note that the quotient $(y+b^2s)/a$ would be the indeterminate form $0/0$ there.
+
+    \subpart{A.3. Why noisy targets learn deterministic fields}
+    Let $m(V)=\E[U\mid V]$ and write $U-g(V)=(U-m(V))+(m(V)-g(V))$. Expanding the square,
+    \[ \E[(U-g(V))^2]=\E[(U-m(V))^2]+2\,\E[(U-m(V))(m(V)-g(V))]+\E[(m(V)-g(V))^2]. \]
+    The middle term vanishes: $m(V)-g(V)$ is a function of $V$, so by the tower property it equals $2\,\E\bigl[(m(V)-g(V))\,\E[U-m(V)\mid V]\bigr]=0$ (this needs $\E[g(V)^2]<\infty$; otherwise both sides are $+\infty$). Also $\E[(U-m(V))^2]=\E\bigl[\E[(U-m(V))^2\mid V]\bigr]=\E[\Var(U\mid V)]$. Therefore
+    \begin{equation}
+        \E[(U-g(V))^2]=\underbrace{\E[\Var(U\mid V)]}_{\text{irreducible}}+\underbrace{\E[(\E[U\mid V]-g(V))^2]}_{\text{excess risk}} .\label{eq:decomp}
+    \end{equation}
+    The minimum over $g$ is attained exactly at $g=\E[U\mid V]$, and the minimal value is $\E[\Var(U\mid V)]$.
+
+    \textbf{Consequence for noise/velocity targets.} In DDPM the target is $U=Z$ and the covariate is $V=(X_j,j)$ with $X_j=\sqrt{\bar\alpha_j}D+\sqrt{1-\bar\alpha_j}Z$. One observation $X_j=x$ is one equation for two unknowns $(D,Z)$, so $Z$ is still random given $X_j$ and $\Var(Z\mid X_j)>0$. The same holds for the CFM target $U=D-Z$ given $V_r$. Hence even the optimal predictor has strictly positive \emph{population} risk (the Bayes floor), and only the excess term measures field quality. This is not a claim that an empirical loss on a fixed finite dataset can never be overfit toward zero. Since the irreducible term differs between DDPM, NCSN, VP and FM, raw population or held-out losses cannot be used to rank methods (I check this decomposition numerically in G.2).
+
+    \textbf{Positive weights.} Let $T$ be the time/noise level and suppose the predictor takes $T$ as input. Applying \eqref{eq:decomp} conditionally on $T$,
+    \[ \E\bigl[\lambda(T)(U-g(V,T))^2\bigr]=\E\bigl[\lambda(T)\Var(U\mid V,T)\bigr]+\E\bigl[\lambda(T)(\E[U\mid V,T]-g(V,T))^2\bigr]. \]
+    The population minimizer stays $g^*(v,t)=\E[U\mid V=v,T=t]$ provided that
+    \begin{enumerate}[(a)]
+        \item $\lambda(t)>0$ for almost every $t$ in the support of the time distribution (where $\lambda=0$ the network is unconstrained);
+        \item the weighted risk is finite, i.e.\ $\E[\lambda(T)\Var(U\mid V,T)]<\infty$;
+        \item $\lambda$ depends only on the conditioning variable that the predictor also sees, not on $U$ or on hidden quantities such as $D$, $Z$ or $C$ (a weight depending on $Z$ would tilt the conditional law of $U$ and give a weighted conditional mean);
+        \item the minimization is over all square-integrable functions of $(v,t)$, so each time slice can be optimized separately, and the time distribution keeps the same support.
+    \end{enumerate}
+    A useful way to see it: weighting by $\lambda(t)$ is the same as replacing the time density $\pi(t)$ by $\lambda(t)\pi(t)/\int\lambda\pi$, which does not change any of the per-$t$ problems. With a finite network the weights \emph{do} matter, because they decide where the limited capacity is spent.
+
+    \subpart{Reusable implementation}
+    The single routine \texttt{corruption\_fields(y, a, b)} in \texttt{hw4/fields.py} returns $R_+(y;a,b)$ (via \texttt{expit} of the linear logit), $m_{a,b}$, the score \eqref{eq:score-ab}, and both posterior means \eqref{eq:post-means}; \texttt{log\_density(y, a, b)} evaluates $\log p_{a,b}$ by \texttt{logsumexp}. Every oracle field below is this routine with a particular $(a,b)$: DDPM uses $(\sqrt{\bar\alpha_j},\sqrt{1-\bar\alpha_j})$, NCSN uses $(1,\sigma)$, the VP SDE uses $(a(t),b(t))$, and flow matching uses $(r,1-r)$. Table A.1 compares the analytic score with a central finite difference of the log-sum-exp log density (step $10^{-5}$); the agreement is at the $10^{-11}$ level, which is the expected truncation/rounding error of the difference quotient. In the same script I also verified \eqref{eq:post-means} and both identities (4) against direct numerical integration over $d$ at three $(a,b,y)$ triples (absolute differences below $4\times10^{-15}$; see \texttt{results/partA\_checks.csv}).
+
+    \begin{center}
+    {\small Table A.1: Score check $s_{\mathrm{data}}(x)$ against a central difference of $\log\pdata$.}\\[2pt]
+    \begin{tabular}{rccc}
+        \toprule
+        $x$ & analytic $s_{\mathrm{data}}(x)$ & finite difference & $|\text{difference}|$ \\
+        \midrule
+        $-4.0$ & $\phantom{-}2.000000300$ & $\phantom{-}2.000000300$ & $3.2\times10^{-11}$ \\
+        $-2.0$ & $\phantom{-}0.000894367$ & $\phantom{-}0.000894367$ & $1.3\times10^{-11}$ \\
+        $-0.5$ & $-1.168972388$ & $-1.168972388$ & $6.3\times10^{-11}$ \\
+        $0.0$ & $-0.400000000$ & $-0.400000000$ & $5.5\times10^{-11}$ \\
+        $0.5$ & $\phantom{-}0.825012697$ & $\phantom{-}0.825012697$ & $7.1\times10^{-11}$ \\
+        $2.0$ & $-0.002011763$ & $-0.002011763$ & $6.7\times10^{-12}$ \\
+        $4.0$ & $-2.000000675$ & $-2.000000675$ & $2.7\times10^{-11}$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    % =====================================================================
+    \hwpart{B}{DDPM: denoising and reverse kernels}
+
+    Recall $t_j=j/K$, $\alpha_j=e^{-[B(t_j)-B(t_{j-1})]}$, $\beta_j=1-\alpha_j$ and $\bar\alpha_j=\prod_{i\le j}\alpha_i=e^{-B(t_j)}$, so that $\bar\alpha_j=a(t_j)^2$ and $1-\bar\alpha_j=b(t_j)^2$.
+
+    \subpart{B.1. Forward marginal and Gaussian bridge}
+    \textbf{Forward marginal (induction on $j$).} For $j=1$, $X_1=\sqrt{\alpha_1}d+\sqrt{\beta_1}Z_1\sim\N(\sqrt{\bar\alpha_1}d,1-\bar\alpha_1)$ given $X_0=d$. Suppose $X_{j-1}\mid X_0=d\sim\N(\sqrt{\bar\alpha_{j-1}}d,1-\bar\alpha_{j-1})$. Since $Z_j$ is independent of $(X_0,X_{j-1})$, $X_j=\sqrt{\alpha_j}X_{j-1}+\sqrt{\beta_j}Z_j$ is Gaussian given $X_0=d$ with
+    \[ \text{mean }\sqrt{\alpha_j}\sqrt{\bar\alpha_{j-1}}\,d=\sqrt{\bar\alpha_j}\,d,\qquad \text{variance }\alpha_j(1-\bar\alpha_{j-1})+\beta_j=\alpha_j-\bar\alpha_j+1-\alpha_j=1-\bar\alpha_j . \]
+    Hence $q(x_j\mid X_0=d)=\N(x_j;\sqrt{\bar\alpha_j}\,d,1-\bar\alpha_j)$ for all $j$, i.e.\ $X_j\overset{d}{=}\sqrt{\bar\alpha_j}D+\sqrt{1-\bar\alpha_j}Z$.
+
+    \textbf{Mixture.} By A.2 with $a=\sqrt{\bar\alpha_j}$, $b=\sqrt{1-\bar\alpha_j}$ (so $v=1$):
+    \begin{equation}
+        p_j(x)=0.4\,\phi\bigl(x-2\sqrt{\bar\alpha_j}\bigr)+0.6\,\phi\bigl(x+2\sqrt{\bar\alpha_j}\bigr).
+    \end{equation}
+    Each component still has variance $\bar\alpha_j\cdot1+(1-\bar\alpha_j)=1$. The chain is variance preserving: if $\Var(X_{j-1}\mid C)=1$ then $\Var(X_j\mid C)=\alpha_j+\beta_j=1$. Because the data components already have the same unit variance as the noise, the forward process only slides the two means $\pm2\sqrt{\bar\alpha_j}$ toward $0$.
+
+    \textbf{Bridge ($j\ge2$).} By the Markov property $q(x_j\mid x_{j-1},d)=q(x_j\mid x_{j-1})$, so Bayes' rule gives
+    \[ q(x_{j-1}\mid x_j,d)\propto \exp\Bigl\{-\frac{(x_j-\sqrt{\alpha_j}x_{j-1})^2}{2\beta_j}-\frac{(x_{j-1}-\sqrt{\bar\alpha_{j-1}}d)^2}{2(1-\bar\alpha_{j-1})}\Bigr\}, \]
+    which is Gaussian in $x_{j-1}$ (the exponent is quadratic). The precision is
+    \[ \frac{\alpha_j}{\beta_j}+\frac{1}{1-\bar\alpha_{j-1}}=\frac{\alpha_j(1-\bar\alpha_{j-1})+\beta_j}{\beta_j(1-\bar\alpha_{j-1})}=\frac{1-\bar\alpha_j}{\beta_j(1-\bar\alpha_{j-1})}, \]
+    so the variance is $\tilde\beta_j=\beta_j(1-\bar\alpha_{j-1})/(1-\bar\alpha_j)$, and the mean is $\tilde\beta_j$ times the linear coefficient:
+    \begin{equation}
+        \tilde\mu_j(x_j,d)=\tilde\beta_j\Bigl(\frac{\sqrt{\alpha_j}}{\beta_j}x_j+\frac{\sqrt{\bar\alpha_{j-1}}}{1-\bar\alpha_{j-1}}d\Bigr)=\underbrace{\frac{\sqrt{\alpha_j}(1-\bar\alpha_{j-1})}{1-\bar\alpha_j}}_{c_{x,j}}x_j+\underbrace{\frac{\sqrt{\bar\alpha_{j-1}}\,\beta_j}{1-\bar\alpha_j}}_{c_{d,j}}d .
+    \end{equation}
+    \textbf{The case $j=1$.} With $\bar\alpha_0=1$ we get $c_{x,1}=0$, $c_{d,1}=\beta_1/(1-\alpha_1)=1$ and $\tilde\beta_1=0$: the ``bridge'' collapses to the point mass $q(x_0\mid x_1,d)=\delta_d(x_0)$. This is obvious in hindsight, because $X_0=D$, so once $d$ is given there is nothing left to infer. It is the reason why the last DDPM step has no Gaussian noise and why the $j=1$ term of the variational bound is a decoder term rather than a KL between two Gaussians.
+
+    \subpart{B.2. Noise prediction and its variational connection}
+    \textbf{Population minimizer.} Every $j$ has probability $1/K>0$, so by A.3 (with $U=Z$, $V=(X_j,j)$) the minimizer of (5) is $\epsilon^*(x,j)=\E[Z\mid X_j=x]$. By the identity (4) with $a=\sqrt{\bar\alpha_j}$, $b=\sqrt{1-\bar\alpha_j}$,
+    \begin{equation}
+        \epsilon^*(x,j)=-\sqrt{1-\bar\alpha_j}\,s_j(x)=\sqrt{1-\bar\alpha_j}\,\bigl(x-\sqrt{\bar\alpha_j}\,m_j(x)\bigr),\qquad s_j=\partial_x\log p_j,
+    \end{equation}
+    where $m_j(x)=4R_+(x;\sqrt{\bar\alpha_j},\sqrt{1-\bar\alpha_j})-2$. So a noise predictor is a rescaled score: $s_j=-\epsilon^*/\sqrt{1-\bar\alpha_j}$.
+
+    \textbf{Motivating (6).} The best reverse mean in the $L^2$ sense is $\E[X_{j-1}\mid X_j=x]$. Since $q(x_{j-1}\mid x_j,d)$ has mean $\tilde\mu_j(x_j,d)$, the tower property gives $\E[X_{j-1}\mid X_j=x]=c_{x,j}x+c_{d,j}\E[D\mid X_j=x]$, and Tweedie's formula (4) says $\E[D\mid X_j=x]=(x-\sqrt{1-\bar\alpha_j}\,\epsilon^*(x,j))/\sqrt{\bar\alpha_j}$. Now
+    \begin{gather*}
+        c_{x,j}+\frac{c_{d,j}}{\sqrt{\bar\alpha_j}}=\frac{\sqrt{\alpha_j}(1-\bar\alpha_{j-1})}{1-\bar\alpha_j}+\frac{\beta_j}{\sqrt{\alpha_j}(1-\bar\alpha_j)}=\frac{\alpha_j(1-\bar\alpha_{j-1})+\beta_j}{\sqrt{\alpha_j}(1-\bar\alpha_j)}=\frac{1}{\sqrt{\alpha_j}},\\
+        c_{d,j}\frac{\sqrt{1-\bar\alpha_j}}{\sqrt{\bar\alpha_j}}=\frac{\beta_j}{\sqrt{\alpha_j}\sqrt{1-\bar\alpha_j}},
+    \end{gather*}
+    using $\sqrt{\bar\alpha_{j-1}}/\sqrt{\bar\alpha_j}=1/\sqrt{\alpha_j}$. Therefore
+    \begin{equation}
+        \E[X_{j-1}\mid X_j=x]=\frac{1}{\sqrt{\alpha_j}}\Bigl(x-\frac{\beta_j}{\sqrt{1-\bar\alpha_j}}\,\epsilon^*(x,j)\Bigr)=\frac{x+\beta_j\,s_j(x)}{\sqrt{\alpha_j}},\label{eq:ddpm-mean}
+    \end{equation}
+    which is exactly (6) with $\epsilon_\theta=\epsilon^*$. So (6) is ``take the exact posterior-mean formula and plug in the learned noise predictor''. (For $j=1$ the same formula reads $(x-\sqrt{\beta_1}\epsilon^*)/\sqrt{\alpha_1}=\E[D\mid X_1=x]$, i.e.\ Tweedie's denoiser.)
+
+    \textbf{The KL term.} For $j\ge2$ and a fixed variance $v_j>0$, the KL between two univariate Gaussians is
+    \[ \KL\bigl(\N(\tilde\mu_j,\tilde\beta_j)\,\|\,\N(\mu_\theta,v_j)\bigr)=\frac12\Bigl(\log\frac{v_j}{\tilde\beta_j}+\frac{\tilde\beta_j}{v_j}-1\Bigr)+\frac{(\tilde\mu_j-\mu_\theta)^2}{2v_j}. \]
+    Substituting $D=(X_j-\sqrt{1-\bar\alpha_j}Z)/\sqrt{\bar\alpha_j}$ into $\tilde\mu_j(X_j,D)$ and using the same two coefficient identities as above gives $\tilde\mu_j(X_j,D)=\frac{1}{\sqrt{\alpha_j}}\bigl(X_j-\frac{\beta_j}{\sqrt{1-\bar\alpha_j}}Z\bigr)$. Subtracting (6),
+    \[ \tilde\mu_j(X_j,D)-\mu_\theta(X_j,j)=\frac{\beta_j}{\sqrt{\alpha_j}\sqrt{1-\bar\alpha_j}}\bigl(\epsilon_\theta(X_j,j)-Z\bigr). \]
+    Hence
+    \begin{equation}
+        \E\bigl[\KL(\cdot\|\cdot)\bigr]=\underbrace{\frac12\Bigl(\log\frac{v_j}{\tilde\beta_j}+\frac{\tilde\beta_j}{v_j}-1\Bigr)}_{\text{independent of }\theta}+\lambda_j\,\E\bigl[(\epsilon_\theta(X_j,j)-Z)^2\bigr],\qquad \lambda_j=\frac{\beta_j^2}{2v_j\,\alpha_j(1-\bar\alpha_j)} .
+    \end{equation}
+    With the usual choice $v_j=\tilde\beta_j$ the constant is $0$ and $\lambda_j=\beta_j/(2\alpha_j(1-\bar\alpha_{j-1}))$.
+
+    \textbf{Why (5) is not the full bound.} The negative ELBO is $\E[\KL(q(x_K\mid x_0)\|p(x_K))]+\sum_{j=2}^K\E[\KL(q(x_{j-1}\mid x_j,x_0)\|p_\theta(x_{j-1}\mid x_j))]+\E[-\log p_\theta(x_0\mid x_1)]$. Objective (5) (i) replaces the $j$-dependent weights $\lambda_j$ by a constant, (ii) drops the parameter-free prior term and the constants, and (iii) does not retain the original decoder likelihood term $-\log p_\theta(x_0\mid x_1)$. Importantly, $j=1$ is \emph{still included} in the noise-prediction MSE (5) and in my training implementation; it is the decoder likelihood in its original form that is absent. The deterministic final sampling step is a modeling choice, not a reason to say that $j=1$ has been deleted from the objective. For our schedule with $K=1000$ the weights are far from constant: $\lambda_2=0.59$, $\lambda_{10}=0.085$, $\lambda_{100}=0.010$, $\lambda_{500}=0.0055$, $\lambda_{1000}=0.010$, so the true bound puts about $50$--$100$ times more weight on the nearly-clean steps than (5). By A.3 these positive $j$-only weights do not change the population minimizer, but the value of (5) is not a bound on $-\log p_\theta(x_0)$, and for a finite network the reweighting changes which noise levels are fitted best. Ho et al.~[1] distinguish the $j=1$ decoder term from the reweighted $j\ge2$ terms and report better samples with the simplified objective.
+
+    \subpart{B.3. The true reverse conditional}
+    Condition on the component. Given $C=k$, $X_{j-1}\sim\N(\sqrt{\bar\alpha_{j-1}}\mu_k,1)$ by B.1, and $X_j=\sqrt{\alpha_j}X_{j-1}+\sqrt{\beta_j}Z_j$ has $\Var(X_j\mid C)=1$ and $\Cov(X_{j-1},X_j\mid C)=\sqrt{\alpha_j}$. Gaussian conditioning gives
+    \[ X_{j-1}\mid X_j=x,C=k\ \sim\ \N\bigl(\sqrt{\bar\alpha_{j-1}}\mu_k+\sqrt{\alpha_j}(x-\sqrt{\bar\alpha_j}\mu_k),\,1-\alpha_j\bigr)=\N\bigl(\sqrt{\alpha_j}\,x+\beta_j\sqrt{\bar\alpha_{j-1}}\,\mu_k,\ \beta_j\bigr), \]
+    where I used $\sqrt{\alpha_j}\sqrt{\bar\alpha_j}=\alpha_j\sqrt{\bar\alpha_{j-1}}$. By the law of total probability given $X_j=x$,
+    \begin{equation}
+        q(x_{j-1}\mid x_j=x)=\sum_{k=\pm}R^{(j)}_k(x)\,\N\bigl(x_{j-1};\ \sqrt{\alpha_j}\,x+\beta_j\sqrt{\bar\alpha_{j-1}}\,\mu_k,\ \beta_j\bigr),\qquad R^{(j)}_+(x)=\sigm\bigl(4\sqrt{\bar\alpha_j}\,x-\log\tfrac32\bigr).\label{eq:true-reverse}
+    \end{equation}
+    So the responsibilities are those of $p_j$, the component means are $\sqrt{\alpha_j}x\pm2\beta_j\sqrt{\bar\alpha_{j-1}}$, and both component variances equal $\beta_j$. The total moments are
+    \begin{align}
+        \E[X_{j-1}\mid X_j=x]&=\sqrt{\alpha_j}\,x+\beta_j\sqrt{\bar\alpha_{j-1}}\,m_j(x),\label{eq:rev-mean}\\
+        \Var(X_{j-1}\mid X_j=x)&=\beta_j+\beta_j^2\bar\alpha_{j-1}\Var(\mu_C\mid X_j=x)=\beta_j+16\,\beta_j^2\,\bar\alpha_{j-1}\,R^{(j)}_+(x)R^{(j)}_-(x).\label{eq:rev-var}
+    \end{align}
+    \textbf{Agreement with (6).} With $\epsilon_\theta=\epsilon^*$, \eqref{eq:ddpm-mean} and $s_j(x)=\sqrt{\bar\alpha_j}m_j(x)-x$ give $\mu^*(x,j)=\frac{1}{\sqrt{\alpha_j}}\bigl(\alpha_jx+\beta_j\sqrt{\bar\alpha_j}m_j(x)\bigr)=\sqrt{\alpha_j}x+\beta_j\sqrt{\bar\alpha_{j-1}}m_j(x)$, which is \eqref{eq:rev-mean}.
+
+    \textbf{Is the reverse law Gaussian?} No. It is a mixture of two Gaussians with equal variances and different means (gap $4\beta_j\sqrt{\bar\alpha_{j-1}}>0$); it is Gaussian only in the degenerate limit $R_+\in\{0,1\}$. For small $\beta_j$ the components almost coincide, so it is \emph{nearly} Gaussian, but not exactly. Another way to see where the variance comes from: by the law of total variance, $\Var(X_{j-1}\mid X_j)=\tilde\beta_j+c_{d,j}^2\Var(D\mid X_j)$, i.e.\ the bridge variance plus the uncertainty about $D$; one can check that this equals \eqref{eq:rev-var}.
+
+    \textbf{Why a perfect $\epsilon_\theta$ does not make DDPM exact.} A perfect noise predictor fixes only the \emph{mean} of each reverse step. The Gaussian kernel $\N(\mu^*,\tilde\beta_j)$ still has the wrong variance ($\tilde\beta_j<\beta_j\le$ true variance; the deficit is $\beta_j^2\bar\alpha_{j-1}/(1-\bar\alpha_j)+16\beta_j^2\bar\alpha_{j-1}R_+R_-$) and the wrong shape (no second component). A finite-step Gaussian DDPM is therefore not exact even with $\epsilon_\theta=\epsilon^*$. I do not assign a uniform local or global order to this error: the first deficit term need not be $O(\beta_j^2)$. For example, at fixed $j=2$ the schedule gives $\beta_2\sim0.1/K$ and $\beta_2-\tilde\beta_2=\beta_2^2\bar\alpha_1/(1-\bar\alpha_2)\sim0.05/K$, so the variance deficit is of the same order as $\beta_2$. A global rate would require a specified error metric and a stability/error-propagation analysis; here I use the exact formulas and report the improvement with $K$ as an experimental observation (G.1, G.4). Interestingly, for this benchmark the alternative choice $v_j=\beta_j$ is closer to the true conditional variance than $\tilde\beta_j$, because the data components have the same unit variance as the noise; I test this in G.4.
+
+    \subpart{B.4. Three sampling algorithms}
+    All three start from $X_K\sim p_K$ (exact: draw $C$, set $X_K=2\sqrt{\bar\alpha_K}\,(\pm1)+\N(0,1)$; note $p_K=p_{t=1}$ for every $K$) or from the practical $X_K\sim\N(0,1)$.
+
+    \begin{algorithm}[H]
+    \caption{(i) Exact reverse-mixture sampler (oracle control)}
+    \begin{algorithmic}[1]
+        \State draw $X_K\sim p_K$ \Comment{or $X_K\sim\N(0,1)$ to isolate initialization error}
+        \For{$j=K,K-1,\dots,1$}
+            \State $R\gets\sigm(4\sqrt{\bar\alpha_j}X_j-\log1.5)$; draw $C'=+$ with probability $R$, else $C'=-$
+            \State $X_{j-1}\gets\sqrt{\alpha_j}X_j+\beta_j\sqrt{\bar\alpha_{j-1}}\,\mu_{C'}+\sqrt{\beta_j}\,\xi_j$, \ $\xi_j\sim\N(0,1)$ \Comment{at $j=1$ this is $D\mid X_1$}
+        \EndFor
+        \State \Return $X_0$
+    \end{algorithmic}
+    \end{algorithm}
+
+    \begin{algorithm}[H]
+    \caption{(ii)/(iii) Gaussian DDPM with the oracle $\epsilon^*$ or a learned $\epsilon_\theta$ (Ho et al.~[1], Algorithm 2)}
+    \begin{algorithmic}[1]
+        \State draw $X_K\sim p_K$ or $X_K\sim\N(0,1)$
+        \For{$j=K,\dots,2$}
+            \State $\hat\epsilon\gets\epsilon^*(X_j,j)$ \textbf{(ii)} \ or \ $\hat\epsilon\gets\epsilon_\theta(X_j,t_j)$ \textbf{(iii)} \Comment{pass the physical time $t_j=j/K$}
+            \State $X_{j-1}\gets\frac{1}{\sqrt{\alpha_j}}\bigl(X_j-\frac{\beta_j}{\sqrt{1-\bar\alpha_j}}\hat\epsilon\bigr)+\sqrt{\tilde\beta_j}\,\xi_j$
+        \EndFor
+        \State $\hat\epsilon\gets\epsilon^*(X_1,1)$ \textbf{(ii)} \ or \ $\hat\epsilon\gets\epsilon_\theta(X_1,t_1)$ \textbf{(iii)} \Comment{recompute at $t_1=1/K$}
+        \State $X_0\gets\mu_\theta(X_1,1)=\frac{1}{\sqrt{\alpha_1}}\bigl(X_1-\sqrt{\beta_1}\,\hat\epsilon\bigr)$ \Comment{deterministic last step}
+        \State \Return $X_0$
+    \end{algorithmic}
+    \end{algorithm}
+
+    \textbf{Which comparison isolates what.}
+    \begin{itemize}
+        \item \emph{Initial-law mismatch:} algorithm (i) started from $p_K$ versus from $\N(0,1)$. The kernels are exact, so any difference is due only to the initialization. (The same comparison inside (ii) works too, but then it is mixed with kernel error.)
+        \item \emph{Reverse-kernel approximation:} (i) versus (ii), both from the exact $p_K$. Both use exact information about the mixture; only the kernel (exact mixture versus Gaussian with variance $\tilde\beta_j$ and a deterministic last step) differs.
+        \item \emph{Learning error:} (ii) versus (iii) with the same initialization, the same grid, and the same random numbers. The only difference is $\epsilon_\theta$ versus $\epsilon^*$.
+    \end{itemize}
+    Algorithm (ii)/(iii) is the DDPM ancestral sampler of Ho et al.~[1] (their Algorithm 2 with $\sigma_t^2=\tilde\beta_t$ and $z=0$ at the last step).
+
+    % =====================================================================
+    \hwpart{C}{NCSN and annealed Langevin dynamics}
+
+    The noise levels are $\sigma_\ell=10\cdot(0.005)^{(\ell-1)/24}$, $\ell=1,\dots,25$, from $\sigma_1=10$ down to $\sigma_{25}=0.05$ (ratio $0.80190653\approx0.8019$ between levels).
+
+    \subpart{C.1. Denoising score matching}
+    $Y_\sigma=D+\sigma Z$ is A.2 with $a=1$, $b=\sigma$:
+    \begin{equation}
+        q_\sigma(y)=\sum_k\frac{w_k}{\sqrt{1+\sigma^2}}\phi\Bigl(\frac{y-\mu_k}{\sqrt{1+\sigma^2}}\Bigr),\quad R_+(y;\sigma)=\sigm\Bigl(\frac{4y}{1+\sigma^2}-\log\tfrac32\Bigr),\quad s^\VE_\sigma(y)=\frac{m_\sigma(y)-y}{1+\sigma^2},
+    \end{equation}
+    with $m_\sigma=4R_+(y;\sigma)-2$ and $R_-=1-R_+$.
+
+    \textbf{Minimizer of (7).} For a fixed level the summand is $\sigma_\ell^2\bigl(s_\theta(Y,\sigma_\ell)-(-Z/\sigma_\ell)\bigr)^2$. The target $-Z/\sigma=-(y-d)/\sigma^2$ is the \emph{conditional} score $\partial_y\log q(y\mid d)$ (this is denoising score matching). By A.3 with $U=-Z/\sigma_\ell$, the optimal predictor is
+    \[ \E\bigl[-Z/\sigma\mid Y_\sigma=y\bigr]=-\frac1\sigma\E[Z\mid Y_\sigma=y]=-\frac1\sigma\bigl(-\sigma s^\VE_\sigma(y)\bigr)=s^\VE_\sigma(y), \]
+    using (4) with $b=\sigma$. Each level has probability $1/25$ and the weight $\sigma_\ell^2>0$ depends only on the level, so by the conditions in A.3 the population minimizer of (7) is $s^\VE_{\sigma_\ell}$ at every level.
+
+    \textbf{Noise parameterization.} With $\eta_\theta=-\sigma s_\theta$, $\sigma^2(s_\theta+Z/\sigma)^2=(\sigma s_\theta+Z)^2=(Z-\eta_\theta)^2$, so
+    \[ L_{\mathrm{NCSN}}(\theta)=\E_{\ell,D,Z}\bigl[(\eta_\theta(D+\sigma_\ell Z,\sigma_\ell)-Z)^2\bigr],\qquad \eta^*(y,\sigma)=\E[Z\mid Y_\sigma=y]=-\sigma s^\VE_\sigma(y). \]
+    This is literally the DDPM noise-prediction loss, only with additive instead of variance-preserving corruption.
+
+    \textbf{Purpose of the $\sigma^2$ weight.} The conditional target $-Z/\sigma$ has second moment $\E[(-Z/\sigma)^2]=1/\sigma^2$, so the scale of the squared-error targets varies by $(10/0.05)^2=4\times10^4$ across the schedule. This target second moment is not the Bayes floor: the latter is $\E[\Var(Z\mid Y_\sigma)]/\sigma^2$, which direct quadrature gives as $0.000461607$ at $\sigma=10$ and $399.270622$ at $\sigma=0.05$ (not $0.01$ and $400$). Multiplying by $\sigma^2$ turns the objective into the noise regression $(\eta_\theta-Z)^2$, whose target has second moment one at every level, and makes the per-level losses much more comparable. This is an optimization/conditioning motivation, not a claim about the magnitude of parameter gradients, which also depends on the network and its Jacobian. It is the choice $\lambda(\sigma)=\sigma^2$ of Song and Ermon~[2]; by A.3 it does not move the population optimum.
+
+    \textbf{Why a finite network need not reach all optima.} One network $s_\theta(y,\sigma)$ has to represent 25 different functions at once. The per-level optima are jointly attainable only if the model class contains the exact map $(y,\sigma)\mapsto s^\VE_\sigma(y)$; otherwise minimizing the weighted average trades errors between levels, and the weights decide the compromise. Finite data and finite optimization add to this: with 50{,}000 fixed training points the empirical minimizer at small $\sigma$ drifts toward the score of the smoothed \emph{empirical} distribution, not of $q_\sigma$.
+
+    \subpart{C.2. From a score to a sampler}
+    \textbf{Invariance.} For $\dd Y_u=s(Y_u)\,\dd u+\sqrt2\,\dd W_u$ with $s=s^\VE_\sigma$, the density $\rho_u$ of $Y_u$ satisfies the Fokker--Planck equation
+    \[ \partial_u\rho=-\partial_y(s\,\rho)+\partial_y^2\rho=-\partial_y\bigl(s\,\rho-\partial_y\rho\bigr). \]
+    For $\rho=q_\sigma$ we have $s\,q_\sigma=q_\sigma'$, so the probability flux $s q_\sigma-q_\sigma'$ is identically zero and $\partial_uq_\sigma=0$: $q_\sigma$ is invariant. In weak form, for a smooth compactly supported $\varphi$ and generator $\mathcal L\varphi=s\varphi'+\varphi''$, $\int(\mathcal L\varphi)q_\sigma\,\dd y=\int(\varphi'q_\sigma'+\varphi''q_\sigma)\,\dd y=[\varphi'q_\sigma]_{-\infty}^{\infty}=0$. The tail conditions I need are that $q_\sigma$ and $q_\sigma'$ vanish at $\pm\infty$ (true for a Gaussian mixture, so boundary terms disappear) and that the drift is confining: here $s^\VE_\sigma(y)=-y/(1+\sigma^2)+O(1)$, an Ornstein--Uhlenbeck-type drift, so the diffusion is ergodic and $q_\sigma$ is its unique invariant law.
+
+    \textbf{Implementation.} \texttt{annealed\_langevin} in \texttt{hw4/samplers.py} runs (8) with $h_\ell=\gamma\sigma_\ell^2$ and $M$ updates per level from $\sigma_1$ to $\sigma_{25}$ (total NFE $=25M$).
+
+    \begin{algorithm}[H]
+    \caption{Annealed Langevin dynamics, update (8)}
+    \begin{algorithmic}[1]
+        \State draw $y\sim q_{\sigma_1}$ (exact) or $y\sim\N(0,\sigma_1^2)$ (practical)
+        \For{$\ell=1,\dots,L$}
+            \State $h_\ell\gets\gamma\sigma_\ell^2$
+            \For{$m=1,\dots,M$}
+                \State $y\gets y+h_\ell\,s(y,\sigma_\ell)+\sqrt{2h_\ell}\,\xi$, \ $\xi\sim\N(0,1)$
+            \EndFor
+        \EndFor
+        \State \Return $y$ \Comment{optional cleanup: $y+\sigma_L^2s(y,\sigma_L)$, one extra evaluation}
+    \end{algorithmic}
+    \end{algorithm}
+
+    \textbf{Selecting $\gamma$.} I ran the oracle sampler at $N=1000$ ($M=40$) with $n=20{,}000$ pilot samples from the exact $q_{\sigma_1}$, using the separate pilot seed \texttt{31415} (no evaluation run uses it), and computed the exact $W_1$ to $q_{\sigma_L}$:
+
+    \begin{center}
+    {\small Table C.1: $\gamma$ pilot (oracle score, $N=1000$, $n=20{,}000$, seed 31415).}\\[2pt]
+    \begin{tabular}{lccc}
+        \toprule
+        $\gamma$ & $0.01$ & $0.03$ & $0.10$ \\
+        \midrule
+        $W_1$ to $q_{\sigma_L}$, exact init $q_{\sigma_1}$ & $0.4682$ & $0.1007$ & $\mathbf{0.0232}$ \\
+        $W_1$ to $q_{\sigma_L}$, practical init $\N(0,\sigma_1^2)$ (for reference) & $0.4820$ & $0.1011$ & $0.0249$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    I froze $\gamma=0.10$ for every oracle and learned NCSN run. The ranking is not subtle: the small step sizes simply do not move the particles far enough at the low noise levels (see C.3 and G.4).
+
+    \textbf{Invariant law versus stationary law of the discretization.} The continuous diffusion has $q_\sigma$ as its exact invariant law, but (8) is its Euler--Maruyama discretization without any Metropolis correction (the unadjusted Langevin algorithm). This Markov chain has its own stationary law $q_\sigma^{(h)}\ne q_\sigma$. For a Gaussian target $\N(m,v)$ the chain is the AR(1) recursion $y-m\gets(1-h/v)(y-m)+\sqrt{2h}\,\xi$, whose stationary variance is
+    \[ \frac{2h}{1-(1-h/v)^2}=\frac{v}{1-h/(2v)}>v, \]
+    an $O(h)$ inflation (and the chain is unstable for $h\ge2v$). So running each level for infinitely many steps would remove the mixing error but not the step-size bias. For $\gamma=0.1$ and large $\sigma$, $h/v\approx\gamma$ and the inflation factor is about $1/(1-0.05)=1.053$.
+
+    \textbf{Relation to [2].} Song and Ermon's Algorithm 1 uses $\tilde x_t=\tilde x_{t-1}+\frac{\alpha_i}{2}s_\theta(\tilde x_{t-1},\sigma_i)+\sqrt{\alpha_i}z_t$ with $\alpha_i=\epsilon\sigma_i^2/\sigma_L^2$. This is Euler--Maruyama with step $\alpha_i$ for the ``half-drift'' SDE $\dd Y=\frac12s\,\dd t+\dd W$, which is our SDE run at half speed ($u=t/2$) and has the same invariant law. Setting $\alpha_i=2h_\ell$ turns their update into (8) exactly, so our $\gamma=0.1$ corresponds to their $\epsilon=2\gamma\sigma_L^2=5\times10^{-4}$.
+
+    \subpart{C.3. Initialization, smoothing, and denoising}
+    \textbf{Moments of $q_{\sigma_1}$.} $\E[Y_{\sigma_1}]=\E[D]=-0.4$ and $\Var(Y_{\sigma_1})=4.84+\sigma_1^2=104.84$. The practical $\N(0,100)$ is off by $0.4$ in the mean (0.04 standard deviations) and by $4.6\%$ in the variance, and it is exactly Gaussian while $q_{\sigma_1}$ is a (very flat) mixture. This mismatch is forgotten quickly: at level 1, $h_1/v_1=0.1\cdot100/101\approx0.099$, so 40 Langevin steps contract an initial mean error by $(1-0.099)^{40}\approx0.015$. The pilot confirms it ($W_1$ 0.0249 versus 0.0232, within Monte Carlo noise; the iid baseline standard deviation is about 0.005, see G.3).
+
+    \textbf{Terminal law under exact level sampling.} If every level were sampled exactly, the output would be $q_{\sigma_L}=0.4\,\N(2,1.0025)+0.6\,\N(-2,1.0025)$, i.e.\ $\pdata$ convolved with $\N(0,0.0025)$, not $\pdata$ itself ($W_1(q_{\sigma_L},\pdata)\approx8.7\times10^{-4}$, computed by quantile integration).
+
+    \textbf{Tweedie map.} By (4) with $a=1$, $b=\sigma_L$: $\hat D(y)=y+\sigma_L^2s^\VE_{\sigma_L}(y)=\E[D\mid Y_{\sigma_L}=y]$.
+
+    \textbf{Why the posterior mean is not a sampler.} By the law of total variance,
+    \[ \Var\bigl(\hat D(Y_{\sigma_L})\bigr)=\Var(D)-\E\bigl[\Var(D\mid Y_{\sigma_L})\bigr]<\Var(D), \]
+    with $\Var(D\mid Y_{\sigma_L},C)=\sigma_L^2/(1+\sigma_L^2)\approx0.0025$ by \eqref{eq:cond-k}. The posterior mean throws away the conditional spread: within each component, $\hat D$ is roughly $(Y+\sigma_L^2\mu_k)/(1+\sigma_L^2)$, which has variance $1/(1+\sigma_L^2)<1$. So even with $Y\sim q_{\sigma_L}$ exactly, $\hat D(Y)$ is slightly under-dispersed and is not distributed as $\pdata$; it is the minimum-MSE \emph{estimate} of the clean point, not a draw from $p(D\mid Y)$. Here the effect is tiny because $\sigma_L^2=0.0025$.
+
+    \textbf{Four different errors.}
+    \begin{itemize}
+        \item \emph{Initialization error}: starting from $\N(0,\sigma_1^2)$ instead of $q_{\sigma_1}$.
+        \item \emph{Finite mixing}: $M$ steps need not bring the chain to the stationary law of a level. A local Gaussian approximation suggests the relaxation scale $v_\ell/h_\ell=(1+\sigma_\ell^2)/(\gamma\sigma_\ell^2)$, about $4000$ steps at $\sigma_L=0.05$ and $\gamma=0.1$, whereas $M\le40$. This is only a Gaussian proxy for a bimodal target, and warm starts between levels and cross-mode dynamics also matter; it motivates slow mixing rather than proving that no level can equilibrate. G.4 measures the residual lag directly.
+        \item \emph{Discretization bias}: even with $M=\infty$ the chain targets $q_\sigma^{(h)}\ne q_\sigma$ (see C.2).
+        \item \emph{Residual smoothing}: even a perfect final level gives $q_{\sigma_L}\ne\pdata$.
+    \end{itemize}
+    \textbf{Reducing $h_\ell$ at fixed $Mh_\ell$ versus increasing $M$ at fixed $h_\ell$.} The product $Mh_\ell$ is the total Langevin time spent at level $\ell$, which controls mixing. Reducing $h_\ell$ while keeping $Mh_\ell$ fixed keeps the amount of mixing about the same but reduces the $O(h)$ discretization bias, at a higher cost. Increasing $M$ at fixed $h_\ell$ increases the total time, so the chain gets closer to its stationary law $q_\sigma^{(h)}$, but the discretization bias is unchanged. I test exactly these two directions in G.4.
+
+    % =====================================================================
+    \hwpart{D}{Score-based SDE and probability-flow ODE}
+
+    \subpart{D.1. Solving the forward process}
+    With the integrating factor $e^{B(t)/2}$ (note $B'=\beta$),
+    \[ \dd\bigl(e^{B(t)/2}X_t\bigr)=e^{B(t)/2}\Bigl(\dd X_t+\tfrac12\beta(t)X_t\,\dd t\Bigr)=e^{B(t)/2}\sqrt{\beta(t)}\,\dd W_t, \]
+    so
+    \begin{equation}
+        X_t=e^{-B(t)/2}X_0+\int_0^te^{-(B(t)-B(s))/2}\sqrt{\beta(s)}\,\dd W_s .
+    \end{equation}
+    The stochastic integral has a deterministic integrand, so it is Gaussian with mean $0$ and (Itô isometry) variance $\int_0^te^{-(B(t)-B(s))}\beta(s)\,\dd s=\bigl[e^{-(B(t)-B(s))}\bigr]_{s=0}^{s=t}=1-e^{-B(t)}=b(t)^2$. It is independent of $X_0$, hence $X_t\mid X_0=d\sim\N(a(t)d,b(t)^2)$.
+
+    \textbf{Marginal.} Since $a(t)^2+b(t)^2=1$, A.2 gives
+    \begin{equation}
+        p_t(x)=0.4\,\phi(x-2a(t))+0.6\,\phi(x+2a(t)),\qquad s^\VP_t(x)=a(t)\,m_t(x)-x,\quad m_t=4\,\sigm\bigl(4a(t)x-\log\tfrac32\bigr)-2,
+    \end{equation}
+    with mean $-0.4\,a(t)$ and variance $4.84a(t)^2+b(t)^2=1+3.84\,a(t)^2$.
+
+    \textbf{Exact transitions.} Starting the same computation at time $s<t$ gives
+    \[ X_t\mid X_s=x\ \sim\ \N\bigl(e^{-(B(t)-B(s))/2}x,\ 1-e^{-(B(t)-B(s))}\bigr). \]
+    On the grid $t_{j-1}\to t_j$ this is $\N(\sqrt{\alpha_j}x,\beta_j)$, exactly the DDPM forward step with (3). So the DDPM chain is the VP SDE \emph{sampled} at the grid times (not an Euler approximation of it), for every $K$; this is why changing $K$ keeps the same noising path.
+
+    \textbf{Terminal mismatch.} $B(1)=10.05$, $a(1)=e^{-5.025}=0.00657159$, so $p_1$ has mean $-0.4a(1)=-0.00262863$ and variance $1+3.84a(1)^2=1.00016583$, i.e.\ mismatches of $-2.6\times10^{-3}$ and $+1.7\times10^{-4}$ relative to $\N(0,1)$. The terminal law is \emph{not} exactly Gaussian: it is the mixture $0.4\,\N(0.01314,1)+0.6\,\N(-0.01314,1)$, which for example has third central moment $3.072\,a(1)^3=8.7\times10^{-7}\ne0$. The difference is tiny, but it is not zero, and I keep it explicit in all exactness claims below.
+
+    \subpart{D.2. Reverse time and the factor of two}
+    Here $f(x,t)=-\frac12\beta(t)x$ and $g(t)=\sqrt{\beta(t)}$. By the reverse-time theorem, in decreasing physical time $\dd X_t=[f-g^2\partial_x\log p_t]\,\dd t+g\,\dd\bar W_t$ with $\dd t<0$. Let $Y_\tau=X_{1-\tau}$, so $\dd\tau=-\dd t$:
+    \[ \dd Y_\tau=-\bigl[f(Y_\tau,t)-g(t)^2s^\VP_t(Y_\tau)\bigr]\dd\tau+g(t)\,\dd W_\tau=\Bigl[\tfrac12\beta(t)Y_\tau+\beta(t)s^\VP_t(Y_\tau)\Bigr]\dd\tau+\sqrt{\beta(t)}\,\dd W_\tau,\quad t=1-\tau, \]
+    which is (10) (the sign in front of the Brownian increment does not matter because it is symmetric).
+
+    \textbf{Probability-flow ODE.} The forward Fokker--Planck equation is $\partial_tp_t=-\partial_x(fp_t)+\frac12g^2\partial_x^2p_t$. Because $\partial_xp_t=p_t\,s_t$,
+    \[ \tfrac12g^2\partial_x^2p_t=\partial_x\bigl(\tfrac12g^2s_tp_t\bigr)\quad\Longrightarrow\quad \partial_tp_t=-\partial_x\Bigl[\bigl(f-\tfrac12g^2s_t\bigr)p_t\Bigr]. \]
+    This is a continuity equation with velocity $v_t(x)=f(x,t)-\frac12g(t)^2s_t(x)=-\frac12\beta(t)[x+s_t(x)]$, so the deterministic ODE $\dd x/\dd t=v_t(x)$ moves $p_0$ to $p_t$. In reverse time, $\dd Y_\tau/\dd\tau=-v_{1-\tau}(Y_\tau)=\frac12\beta(t)[Y_\tau+s^\VP_t(Y_\tau)]$, which is (11).
+
+    \textbf{Why the coefficients differ ($\beta s$ versus $\frac12\beta s$).} The reverse SDE injects fresh noise $\sqrt\beta\,\dd W$, which by itself spreads the density at rate $\frac12\beta\partial_y^2q=\partial_y(\frac12\beta s\,q)$. To keep the same marginals the drift must contain an \emph{extra} $\frac12\beta s$ that pulls mass back toward high density. Indeed, the Fokker--Planck equation of (10) can be rewritten as a continuity equation with velocity $\frac12\beta y+\beta s-\frac12\beta s=\frac12\beta(y+s)$, the ODE velocity. The ODE has no noise to compensate, so it needs only half of the score term.
+
+    \textbf{When the marginals agree.} If (a) the score is the exact marginal score $s^\VP_t$ of the forward process, (b) both dynamics start from the exact law $p_1$, (c) they are integrated exactly, and (d) the equations are well posed (here the drifts are smooth and globally Lipschitz), then both $Y_\tau$'s have law $p_{1-\tau}$ at every $\tau$. This is a statement about one-time marginals only. The paths are very different: the ODE is deterministic given $Y_0$, its paths are smooth, and in 1D its flow is monotone, so it realizes one particular (the quantile) map from $p_1$ to $p_\delta$; the SDE paths are rough, $Y_\tau$ given $Y_0$ is random, and two-time joint laws such as $\Cov(Y_0,Y_1)$ differ. See Song et al.~[3].
+
+    \subpart{D.3. Training and sampling near the endpoint}
+    \textbf{Noise loss = weighted DSM.} The conditional score of $X_t\mid X_0=d$ is $-(x-a(t)d)/b(t)^2$, which equals $-Z/b(t)$ at $x=X_t$. With $s_\psi=-e_\psi/b$,
+    \[ b(t)^2\Bigl(s_\psi(X_t,t)-\bigl(-\tfrac{Z}{b(t)}\bigr)\Bigr)^2=\bigl(b(t)s_\psi+Z\bigr)^2=(e_\psi(X_t,t)-Z)^2, \]
+    so $L_\VP(\psi)=\E\bigl[b(t)^2\,(s_\psi(X_t,t)-\partial_x\log q(X_t\mid D))^2\bigr]$, $t\sim\Unif[\delta,1]$. Since $b(t)^2\ge b(\delta)^2>0$ depends only on $t$, A.3 and (4) give $s_\psi^*=s_t^\VP$, equivalently $e^*_\psi=\E[Z\mid X_t]=-b(t)s_t^\VP$.
+
+    \textbf{Samplers.} The three methods are run separately. For the reverse SDE and ODE Euler I use $t_n=1-n(1-\delta)/N$, $n=0,\dots,N$, with $h=(1-\delta)/N$. Heun instead uses $N/2$ steps on $t_n=1-2n(1-\delta)/N$, $n=0,\dots,N/2$, with $h=2(1-\delta)/N$. Throughout, $s(x,t)$ stands for $s^\VP_t(x)$ or $-e_\psi(x,t)/b(t)$.
+
+    \begin{algorithm}[H]
+    \caption{VP reverse SDE (Euler--Maruyama) and PF ODE (Euler / Heun), from $t=1$ to $t=\delta$}
+    \begin{algorithmic}[1]
+        \State draw $x\sim p_1$ (exact) or $x\sim\N(0,1)$ (practical)
+        \For{$n=0,\dots,N-1$ (SDE/Euler), or $n=0,\dots,N/2-1$ (Heun)} \Comment{$h=t_n-t_{n+1}>0$}
+            \State \textbf{SDE:} $x\gets x+h\bigl[\frac12\beta(t_n)x+\beta(t_n)s(x,t_n)\bigr]+\sqrt{\beta(t_n)h}\;\xi_n$
+            \State \textbf{ODE Euler:} $x\gets x+\frac h2\beta(t_n)\bigl[x+s(x,t_n)\bigr]$
+            \State \textbf{ODE Heun} ($N/2$ steps): $k_1=\frac12\beta(t_n)[x+s(x,t_n)]$, $\tilde x=x+hk_1$, $k_2=\frac12\beta(t_{n+1})[\tilde x+s(\tilde x,t_{n+1})]$, $x\gets x+\frac h2(k_1+k_2)$
+        \EndFor
+        \State \Return $x$ \Comment{optional cleanup $(x+b(\delta)^2s(x,\delta))/a(\delta)$, one extra evaluation}
+    \end{algorithmic}
+    \end{algorithm}
+
+    Both drifts carry a ``$+$'' sign because we move toward the data while $t$ decreases, and the noise standard deviation of the SDE step is $\sqrt{\beta(t_n)h}$.
+
+    \textbf{Ideal raw endpoint.} With exact score, exact initial law and exact integration both samplers return $p_\delta=0.4\,\N(2a(\delta),1)+0.6\,\N(-2a(\delta),1)$, $a(\delta)=0.99994503$. Because the VP components keep unit variance, $p_\delta$ differs from $\pdata$ only by shrinking the means to $\pm1.99989$, and $W_1(p_\delta,\pdata)\approx1.05\times10^{-4}$, far below the Monte Carlo noise at $n=20{,}000$.
+
+    \textbf{Endpoint issues.} (a) \emph{Division by $b(t)$:} $b(\delta)=0.01049$, so an error in $e_\psi$ is amplified about $95$ times in the score. In one update the score is multiplied by $h\beta(t)$, so the single-step multiplier on the noise-prediction error is $h\beta(\delta)/b(\delta)\approx11h$, which is bounded for $h\le10^{-2}$. This does not by itself make the total effect harmless: the accumulated effect depends on the signed errors along the whole trajectory, and G.2 measures large unweighted score errors near $t=\delta$. (b) \emph{Truncation:} we stop at $\delta$ because the network was only trained on $[\delta,1]$ and $s=-e/b$ is ill-conditioned as $b\to0$; the raw output therefore targets $p_\delta$, not $\pdata$. (c) \emph{Cleanup:} $(x+b(\delta)^2s^\VP_\delta(x))/a(\delta)=\E[D\mid X_\delta=x]$ by (4); it undoes the mean shrinkage and the tiny noise, but, as in C.3, it is a point estimate with variance reduced by $\E[\Var(D\mid X_\delta)]\approx b(\delta)^2=1.1\times10^{-4}$, and it costs one extra evaluation.
+
+    \textbf{Shared imperfect score.} I use one trained VP network for both the SDE and the ODE. If $\hat s\ne s^\VP$, the SDE marginals solve a Fokker--Planck equation with drift $\frac12\beta y+\beta\hat s$ and diffusion $\beta$, while the ODE marginals solve a continuity equation with velocity $\frac12\beta(y+\hat s)$. The two evolution operators differ by $\frac12\beta\,\partial_y\bigl[(\hat s-\partial_y\log q)q\bigr]$, which vanishes only if $\hat s$ happens to be the score of that process's own current marginal $q$. So an imperfect shared score does \emph{not} guarantee matching generated laws; in addition, the two discretizations have different errors. (Heuristically, the SDE's extra score drift and noise act like a Langevin corrector that partly pulls errors back, while the ODE transports them deterministically.)
+
+    \subpart{D.4. Connecting VP and additive noise}
+    For $a(t)>0$ let $\sigma(t)=b(t)/a(t)$. Then $X_t=a(t)D+b(t)Z=a(t)\bigl(D+\sigma(t)Z\bigr)=a(t)\,Y_{\sigma(t)}$. By the change-of-variables formula for the scaling $x=a\,y$,
+    \begin{equation}
+        p_t(x)=\frac{1}{a(t)}\,q_{\sigma(t)}\Bigl(\frac{x}{a(t)}\Bigr),\qquad s^\VP_t(x)=\partial_x\log p_t(x)=\frac{1}{a(t)}\,s^\VE_{\sigma(t)}\Bigl(\frac{x}{a(t)}\Bigr).
+    \end{equation}
+    \textbf{What this connects.} VP and NCSN score models learn the same family of Gaussian-smoothed data distributions, indexed by the noise-to-signal ratio $\sigma=b/a$; a VP model at time $t$ is an NCSN model at $\sigma(t)$ with rescaled input and output. Even the weighting agrees: $b^2(\hat s^\VP-s^\VP)^2=\sigma(t)^2(\hat s^\VE-s^\VE)^2$, the NCSN $\sigma^2$-weight.
+
+    \textbf{What still differs.} (a) The training grid: NCSN uses 25 discrete levels in $[0.05,10]$, uniform in $\ell$ (geometric in $\sigma$), while VP uses a continuum $t\sim\Unif[\delta,1]$, i.e.\ $\sigma(t)\in[0.0105,152.2]$ with a nonuniform density in $\log\sigma$; the conditioning inputs ($\sigma$ versus $t$) and the input normalization also differ. (b) The samplers: NCSN runs a Langevin \emph{corrector} at a sequence of fixed levels, which relies on mixing within each level and stops at the comparatively large $\sigma_L=0.05$, whereas the VP SDE/ODE integrates a time-inhomogeneous dynamics that transports the marginals exactly in the continuum limit and ends at the equivalent $\sigma(\delta)=0.0105$. (c) The initial laws: $\N(0,10^2)\approx q_{10}$ versus $\N(0,1)\approx p_1$ (equivalent to $\sigma\approx152$). So the fields are equivalent but the algorithms are not.
+
+    % =====================================================================
+    \hwpart{E}{Flow matching and a unified view}
+
+    \subpart{E.1. Probability path and conditional regression}
+    $V_r=rD+(1-r)Z$ is A.2 with $a=r$, $b=1-r$, so with $v_r=r^2+(1-r)^2$:
+    \begin{equation}
+        \rho_r(x)=\sum_k\frac{w_k}{\sqrt{v_r}}\phi\Bigl(\frac{x-r\mu_k}{\sqrt{v_r}}\Bigr),\qquad R_+(x;r)=\sigm\Bigl(\frac{4rx}{v_r}-\log\tfrac32\Bigr),
+    \end{equation}
+    with mean $-0.4r$ and variance $4.84r^2+(1-r)^2$. Note that the component variance $v_r$ dips to $1/2$ at $r=1/2$.
+
+    \textbf{Population minimizer.} The regression target is $U=D-Z$ and the covariate is $(V_r,r)$ with $r\sim\Unif[0,1]$; by A.3, $u^*(x,r)=\E[D-Z\mid V_r=x]$ (we need $\E[U^2]=\E[D^2]+1=6<\infty$).
+
+    \textbf{CFM = marginal FM + constant.} Applying (A.14) conditionally on $r$,
+    \[ L_{\mathrm{CFM}}(\theta)=\underbrace{\E_{r,V_r}\bigl[(u_\theta(V_r,r)-u^*(V_r,r))^2\bigr]}_{L_{\mathrm{FM}}(\theta)}+\underbrace{\E_r\bigl[\E[\Var(D-Z\mid V_r,r)]\bigr]}_{\text{independent of }\theta}. \]
+    So the conditional objective has the same minimizer and the same gradients as regressing on the (unavailable) marginal velocity. This is the conditional flow matching theorem of Lipman et al.~[4].
+
+    \subpart{E.2. An explicit velocity and endpoint limits}
+    By A.2(iv) with $a=r$, $b=1-r$: $\E[D\mid V_r=x,C=k]=((1-r)^2\mu_k+rx)/v_r$ and $\E[Z\mid V_r=x,C=k]=(1-r)(x-r\mu_k)/v_r$. Subtracting,
+    \[ \E[D-Z\mid V_r=x,C=k]=\frac{(1-r)^2\mu_k+rx-(1-r)x+r(1-r)\mu_k}{v_r}=\frac{(2r-1)x+(1-r)\mu_k}{v_r}, \]
+    and averaging over $C\mid V_r=x$ replaces $\mu_k$ by $m_r(x)$, which is (13).
+
+    \textbf{Endpoints, directly.} At $r=0$, $V_0=Z$ is independent of $D$, so $u^*(x,0)=\E[D]-x=-x-0.4$. At $r=1$, $V_1=D$ and $Z\perp D$, so $u^*(x,1)=x-\E[Z]=x$. Formula (13) agrees: at $r=0$, $v_0=1$ and $m_0=\E[\mu_C]=-0.4$; at $r=1$, $v_1=1$ and the $m_r$ term has the factor $1-r=0$.
+
+    \textbf{Spatial derivative.} Since $\partial_xR_+=R_+R_-\cdot4r/v_r$, we get $\partial_xm_r=16rR_+R_-/v_r$ and
+    \begin{equation}
+        \partial_xu^*(x,r)=\frac{1}{v_r}\Bigl[(2r-1)+\frac{16\,r(1-r)\,R_+(x;r)R_-(x;r)}{v_r}\Bigr].\label{eq:du-star}
+    \end{equation}
+    \textbf{Stable implementation.} I evaluate (13) and \eqref{eq:du-star} directly (\texttt{u\_star}, \texttt{du\_star\_dx}). They contain no $1/r$ or $1/(1-r)$, only $1/v_r$ with $v_r\ge\frac12$ on $[0,1]$, and the responsibilities come from \texttt{expit}; so both endpoints are evaluated without any special case. Table E.1 confirms the endpoint values and compares \eqref{eq:du-star} with central differences (errors $\le3\times10^{-10}$). The score form $u=[x+(1-r)s_r]/r$ would instead be $0/0$ at $r=0$ (see E.4).
+
+    \textbf{Straight lines, curved trajectories.} Each pair $(Z,D)$ moves along a straight line with constant velocity $D-Z$, but the ODE uses the \emph{average} velocity of all lines passing through $x$ at time $r$. Lines with $Z_1<Z_2$ but $D_1>D_2$ cross, while 1D ODE trajectories cannot cross, so the trajectories must bend; along a trajectory the posterior over the pair changes, so $\ddot x_r=\partial_ru^*+u^*\partial_xu^*\ne0$. A concrete example from my code: the trajectory starting at $x_0=1$ first moves \emph{left}, because $u^*(1,0)=-1.4$ points toward the overall mean, reaches $x\approx0.84$ around $r=0.2$, and then turns right and ends at $x_1=2.2621$ (Figure G.5 shows such trajectories).
+
+
+    \subpart{E.3. Why the ODE transports the correct density}
+    For a smooth compactly supported $\varphi$, $|\varphi'|$ is bounded and $|D-Z|$ is integrable, so I may differentiate under the expectation (dominated convergence):
+    \[ \frac{\dd}{\dd r}\E[\varphi(V_r)]=\E\bigl[\varphi'(V_r)\,\partial_rV_r\bigr]=\E\bigl[\varphi'(V_r)(D-Z)\bigr]=\E\Bigl[\varphi'(V_r)\,\E[D-Z\mid V_r]\Bigr]=\E\bigl[\varphi'(V_r)\,u^*(V_r,r)\bigr], \]
+    where the third step is the tower property. Writing both sides with the density and integrating by parts (no boundary terms because $\varphi$ has compact support),
+    \[ \int\varphi\,\partial_r\rho_r\,\dx=\int\varphi'\,u^*\rho_r\,\dx=-\int\varphi\,\partial_x(\rho_ru^*)\,\dx\qquad\text{for all }\varphi, \]
+    hence $\partial_r\rho_r+\partial_x(\rho_ru^*)=0$ (weakly, and pointwise because everything is smooth).
+
+    \textbf{Assumptions for $x_1\sim\pdata$.} (a) Regularity: $u^*$ is $C^\infty$ on $\RR\times[0,1]$, has linear growth, and is globally Lipschitz in $x$; from \eqref{eq:du-star}, $|2r-1|\le1$, $16r(1-r)R_+R_-\le1$ and $v_r\ge\frac12$ give $|\partial_xu^*|\le6$. Hence the ODE has a unique global solution for every $x_0$, the flow map $\Psi_r$ is a diffeomorphism, and the push-forward $(\Psi_r)_\#\rho_0$ is a weak solution of the same continuity equation; uniqueness of that solution for Lipschitz velocities gives $(\Psi_r)_\#\rho_0=\rho_r$. (b) Correct initial law: $x_0\sim\rho_0=\N(0,1)$ exactly. Then $x_1\sim\rho_1=\pdata$. With a wrong initial law the output is the push-forward of the wrong law; with a learned $u_\theta$ the ODE transports to the model's own $\rho^\theta_1$.
+
+    \textbf{Euler and Heun.} These are separate runs with matched total NFE. Euler uses $N$ steps on $r_n=n/N$, $h=1/N$: $x_{n+1}=x_n+h\,u(x_n,r_n)$, with the field evaluated at $r_n$. Heun uses $N/2$ steps on $r_n=2n/N$, $h=2/N$: $k_1=u(x_n,r_n)$, $k_2=u(x_n+hk_1,r_{n+1})$, $x_{n+1}=x_n+\frac h2(k_1+k_2)$, with evaluations at $r_n$ and $r_{n+1}$.
+
+    \textbf{Numerical continuity check.} Table E.1 (bottom) evaluates $\partial_r\rho_r$ by a central difference in $r$ (step $10^{-5}$) and $\partial_x(\rho_ru^*)=\rho_r(s_r u^*+\partial_xu^*)$ analytically. The residuals are at the $10^{-10}$ level, consistent with the finite-difference error.
+
+    \begin{center}
+    {\small Table E.1: Endpoint values, derivative check and continuity residuals (from \texttt{results/partE\_checks.csv}).}\\[2pt]
+    \begin{tabular}{lccc}
+        \toprule
+        check & computed & reference & $|\text{difference}|$ \\
+        \midrule
+        $u^*(x,0)$ at $x\in\{-1,0,1,2.5\}$ & $0.6,\,-0.4,\,-1.4,\,-2.9$ & $-x-0.4$ & $\le1.2\times10^{-16}$ \\
+        $u^*(x,1)$ at $x\in\{-1,0,1,2.5\}$ & $-1,\,0,\,1,\,2.5$ & $x$ & $0$ \\
+        $\partial_xu^*$ at $(0.3,0.37)$ & $2.640883623$ & FD $2.640883623$ & $2.1\times10^{-10}$ \\
+        $\partial_xu^*$ at $(1,0.5)$ & $0.416382137$ & FD $0.416382137$ & $2.9\times10^{-10}$ \\
+        $\partial_xu^*$ at $(-2,0)$ and $(2,1)$ & $-1$ and $1$ & FD & $2.9\times10^{-11}$ \\
+        \midrule
+        residual at $(x,r)=(-3,0.2)$ & $-3.8\times10^{-12}$ & $0$ & ($\partial_r\rho=-0.00143749$) \\
+        residual at $(-1,0.35)$ & $-4.4\times10^{-10}$ & $0$ & ($\partial_r\rho=\phantom{-}0.33460129$) \\
+        residual at $(0,0.5)$ & $\phantom{-}2.8\times10^{-10}$ & $0$ & ($\partial_r\rho=-0.83021499$) \\
+        residual at $(1,0.5)$ & $-8.2\times10^{-11}$ & $0$ & ($\partial_r\rho=-0.04960076$) \\
+        residual at $(2,0.75)$ & $-4.1\times10^{-11}$ & $0$ & ($\partial_r\rho=\phantom{-}0.18515444$) \\
+        residual at $(0.5,0.9)$ & $-5.1\times10^{-11}$ & $0$ & ($\partial_r\rho=-0.13735480$) \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \subpart{E.4. Same path, different parameterizations}
+    For $X_r=A_rD+B_rZ$ with $A_r,B_r>0$, the marginal velocity is $u_r(x)=\E[\dot A_rD+\dot B_rZ\mid X_r=x]$. By (4), $\E[Z\mid X_r=x]=-B_rs_r(x)$ and $\E[D\mid X_r=x]=(x+B_r^2s_r(x))/A_r$, so
+    \[ u_r(x)=\dot A_r\,\frac{x+B_r^2s_r(x)}{A_r}-\dot B_rB_rs_r(x)=\frac{\dot A_r}{A_r}x+\Bigl(\frac{\dot A_r}{A_r}B_r^2-B_r\dot B_r\Bigr)s_r(x), \]
+    which is (14).
+
+    \textbf{(i) Linear path} $A_r=r$, $B_r=1-r$: $\dot A_r=1$, $\dot B_r=-1$, so
+    \[ u_r(x)=\frac xr+\Bigl(\frac{(1-r)^2}{r}+(1-r)\Bigr)s_r(x)=\frac{x+(1-r)s_r(x)}{r}. \]
+    \textbf{(ii) Reversed VP path} $A_r=a(1-r)$, $B_r=b(1-r)$, i.e.\ $t=1-r$. From $a'(t)=-\frac12\beta(t)a(t)$ and $b(t)b'(t)=\frac12\frac{\dd}{\dd t}(1-e^{-B(t)})=\frac12\beta(t)a(t)^2$:
+    \[ \dot A_r=\tfrac12\beta(t)a(t),\quad \frac{\dot A_r}{A_r}=\tfrac12\beta(t),\quad B_r\dot B_r=-b(t)b'(t)=-\tfrac12\beta(t)a(t)^2, \]
+    so the score coefficient is $\frac12\beta b^2+\frac12\beta a^2=\frac12\beta(t)$ and $u_r(x)=\frac12\beta(t)\,[x+s_t^\VP(x)]$, which is exactly the probability-flow velocity (11).
+
+    \textbf{Comparing the two paths.} The linear path has marginals $\rho_r=\sum_kw_k\N(2r\cdot(\pm1),v_r)$: the means move linearly and the component variance dips to $1/2$ in the middle. The VP path has marginals $p_{1-r}=\sum_kw_k\N(\pm2a(1-r),1)$: unit component variance throughout, and the means stay close to $0$ for a long time ($a(0.75)=0.059$, $a(0.5)=0.28$, $a(0.25)=0.72$), so most of the structure appears late. The source laws also differ: the linear path starts at exactly $\N(0,1)$ because $A_0=0$, whereas the VP path starts at $p_1$, which is not exactly Gaussian because $A_0=a(1)>0$. Both end at $\pdata$ (the VP path in practice at $r=1-\delta$).
+
+    \textbf{Why ``score ODE = FM'' is only true path by path.} For a fixed affine path, the marginal velocity is uniquely determined by (14); so flow matching trained on path (ii) learns the same field as the probability-flow ODE, merely parameterized as a velocity instead of a noise predictor. But FM on the linear path (i) learns a \emph{different} field, with different intermediate marginals, different trajectories, and a different exact source law; it only shares the endpoint $\pdata$. Moreover, even on the same path, the parameterizations amplify learning errors differently ($s=-e/b$ near $t=0$, $u=[x+(1-r)s]/r$ near $r=0$) and are discretized on different grids, so the samplers are not identical in practice.
+
+    \textbf{Endpoint limits before using $1/A_r$.} In (14) both $\dot A_r/A_r$ and $B_r^2/A_r$ blow up when $A_r\to0$, i.e.\ at $r=0$ on the linear path. There $x+(1-r)s_r(x)\to x+s_0(x)=x-x=0$ because $s_0(x)=-x$ for $\N(0,1)$, so the quotient is $0/0$. By L'H\^opital, $u_0(x)=\frac{\dd}{\dd r}[x+(1-r)s_r(x)]_{r=0}=-s_0(x)+\partial_rs_r(x)|_{r=0}=x+(-0.4-2x)=-x-0.4$, the value found in E.2 (I used $\partial_rs_r(x)|_{r=0}=m_0+x\,v_0'=-0.4-2x$, from $s_r=(rm_r-x)/v_r$). So at the endpoint one should use the closed form (13), not (14). On the VP path $A_r\ge a(1)>0$, so (14) has no such problem, but $B_r\to0$ at $r=1$ creates the $1/b$ problem of D.3 for noise-parameterized models.
+
+    % =====================================================================
+    \hwpart{F}{Numerical calculations and unit checks}
+
+    All values below come from \texttt{python -m hw4.partAF} (file \texttt{results/partF.csv}); I show each formula with the numbers substituted and keep ten significant digits.
+
+    \subpart{F.1. One DDPM step and its exact alternative ($\beta_1=0.1$, $\beta_2=0.2$, $x_2=0.5$, $\xi=0.4$)}
+    $\alpha_1=0.9$, $\alpha_2=0.8$, so $\bar\alpha_1=0.9$ and $\bar\alpha_2=0.9\cdot0.8=0.72$. The responsibility in $p_2$ is $R_+=\sigm(4\sqrt{0.72}\cdot0.5-\log1.5)=\sigm(1.291591167)=0.7844163889$, so $m_2=4R_+-2=1.137665556$ and $s_2(0.5)=\sqrt{0.72}\,m_2-0.5=0.4653412349$. Then
+    \begin{align*}
+        \epsilon^*(x_2,2)&=-\sqrt{1-\bar\alpha_2}\,s_2(x_2)=-\sqrt{0.28}\cdot0.4653412349=-0.2462354364,\\
+        \mu^*(x_2,2)&=\frac{1}{\sqrt{0.8}}\Bigl(0.5-\frac{0.2}{\sqrt{0.28}}(-0.2462354364)\Bigr)=0.6630704578,\\
+        \tilde\beta_2&=\frac{\beta_2(1-\bar\alpha_1)}{1-\bar\alpha_2}=\frac{0.2\cdot0.1}{0.28}=0.07142857143,\\
+        x_1^{\mathrm{DDPM}}&=\mu^*+\sqrt{\tilde\beta_2}\,\xi=0.6630704578+0.2672612419\cdot0.4=0.7699749545 .
+    \end{align*}
+    \textbf{Exact mixture.} By \eqref{eq:true-reverse},
+    \[ q(x_1\mid x_2=0.5)=0.7844163889\,\N(x_1;\,0.8266869147,\,0.2)+0.2155836111\,\N(x_1;\,0.0677402763,\,0.2), \]
+    with component means $\sqrt{0.8}\cdot0.5\pm2\cdot0.2\sqrt{0.9}=0.4472135955\pm0.3794733192$. Its total mean is $0.4472135955+0.2\sqrt{0.9}\,m_2=0.6630704578=\mu^*$, and its total variance is
+    \[ \beta_2+16\beta_2^2\bar\alpha_1R_+R_-=0.2+0.576\cdot0.7844163889\cdot0.2155836111=0.297405815 . \]
+    \textbf{The discrepancy.} The two reverse laws have the same mean but very different spreads: $\tilde\beta_2=0.0714$ versus $0.2974$, a factor of more than four, and the exact law is a skewed two-component mixture. The decomposition $\Var(X_1\mid X_2)=\tilde\beta_2+c_{d,2}^2\Var(D\mid X_2=0.5)=0.0714286+0.2259772$ shows what is going on: $\tilde\beta_2$ is the variance of the bridge \emph{given} $d$, but in sampling $d$ is unknown, and the Gaussian DDPM kernel ignores the posterior uncertainty about $D$. With a two-step schedule $\beta_2=0.2$ is large, so this is a bad approximation; with $K=1000$ steps the observed discrepancies are much smaller, but no uniform $O(\beta_j^2)$ or $O(1/K)$ conclusion follows (see B.3).
+
+    \subpart{F.2. One annealed Langevin step ($\sigma=1$, $y=0.5$, $h=0.02$, $\xi=-0.3$)}
+    In $q_1$ (component variance $1+\sigma^2=2$): $R_+=\sigm(4\cdot0.5/2-\log1.5)=\sigm(0.594534892)=0.6444049826$, $m=4R_+-2=0.5776199305$, and
+    \begin{align*}
+        s^\VE_1(0.5)&=\frac{m-y}{1+\sigma^2}=\frac{0.5776199305-0.5}{2}=0.03880996529,\\
+        y^+&=y+hs+\sqrt{2h}\,\xi=0.5+0.02\cdot0.03880996529+0.2\cdot(-0.3)=0.4407761993,\\
+        \E[D\mid Y_1=0.5]&=y+\sigma^2s=0.5+0.03880996529=0.5388099653 .
+    \end{align*}
+    Before $\xi$ is fixed, $y^+\sim\N(y+hs,2h)=\N(0.5007762,0.04)$ is a random draw from the Langevin transition kernel, i.e.\ the stochastic output. The posterior mean $0.5388$ is a deterministic function of $y$: the minimum-MSE estimate of the clean point given the noisy observation, not a sample.
+
+    \subpart{F.3. One reverse-SDE step versus one ODE step ($t=0.5$, $x=1$, $h=0.01$, $\xi=0.25$)}
+    $B(0.5)=0.05+9.95\cdot0.25=2.5375$, $\beta(0.5)=10.05$, $a(t)=e^{-1.26875}=0.2811828808$, $b(t)^2=1-e^{-2.5375}=0.9209361875$ (so $a^2+b^2=1$). In $p_{0.5}$, $R_+=\sigm(4\cdot0.2811828808-\log1.5)=0.6724454562$ and $m=0.6897818248$, so $s^\VP_{0.5}(1)=a\,m-x=-0.8060451594$ (check table: $-0.806045159$). Then
+    \begin{align*}
+        x^+_{\mathrm{SDE}}&=1+0.01\bigl(\tfrac12\cdot10.05\cdot1+10.05\cdot(-0.8060451594)\bigr)+\sqrt{10.05\cdot0.01}\cdot0.25\\
+        &=1-0.0307575385+0.0792543374=1.048496799,\\
+        x^+_{\mathrm{PF}}&=1+\tfrac{0.01}{2}\cdot10.05\cdot(1-0.8060451594)=1.009746231 .
+    \end{align*}
+    \textbf{Why they need not agree.} Equality of marginal laws is a statement about the whole population of particles, not about what happens to one particle. The SDE step has a different deterministic part (its drift contains $\beta s$ instead of $\frac12\beta s$, here it moves the particle \emph{left} by $0.031$) and then adds independent noise (here $+0.079$), while the ODE moves the same particle right by $0.0097$. Only the \emph{distributions} of the updated ensembles agree, and only to first order in $h$ and only if the ensemble is already $p_t$.
+
+    \subpart{F.4. One flow-matching step ($r=0.5$, $x=1$)}
+    $v_{0.5}=0.25+0.25=0.5$, $R_+=\sigm(4\cdot0.5\cdot1/0.5-\log1.5)=\sigm(3.594534892)=0.9732611503$, $m=4R_+-2=1.893044601$. Then
+    \begin{align*}
+        \partial_x\log\rho_r(x)&=\frac{r\,m-x}{v_r}=\frac{0.5\cdot1.893044601-1}{0.5}=-0.1069553986,\\
+        u^*(1,0.5)&=\frac{(2r-1)x+(1-r)m}{v_r}=\frac{0+0.5\cdot1.893044601}{0.5}=1.893044601,\\
+        x^+&=1+0.01\cdot1.893044601=1.018930446 .
+    \end{align*}
+    \textbf{Check of (14):} $[x+(1-r)s_r(x)]/r=[1+0.5\cdot(-0.1069553986)]/0.5=1.893044601$, identical to $u^*$. \textbf{Endpoint velocities at $x=1$:} $u^*(1,0)=-1-0.4=-1.4$ and $u^*(1,1)=1$.
+
+    \begin{center}
+    {\small Table F.1: The check table of the handout versus my implementation.}\\[2pt]
+    \begin{tabular}{lcc@{\qquad}lcc}
+        \toprule
+        quantity & reference & mine & quantity & reference & mine \\
+        \midrule
+        $\E[D]$ & $-0.400000000$ & $-0.400000000$ & $s_{\mathrm{data}}(0)$ & $-0.400000000$ & $-0.400000000$ \\
+        $\Var(D)$ & $4.840000000$ & $4.840000000$ & $s^\VP_{t=0.5}(1)$ & $-0.806045159$ & $-0.806045159$ \\
+        $\PP(D>0)$ & $0.404550026$ & $0.404550026$ & $u^*(1,0.5)$ & $1.893044601$ & $1.893044601$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    % =====================================================================
+    \hwpart{G}{Simulation, learned models, and critical result analysis}
+
+    \subpart{G.0. Fixed protocol}
+    Data seed 2026: 50{,}000 training samples, 10{,}000 validation samples, and a separate 200{,}000-point reference sample; component labels are discarded. Four models (DDPM noise, NCSN noise, VP noise, FM velocity) with identical MLPs: three hidden layers of width 64, SiLU, scalar output, input $(x_{\mathrm{in}},c,\sin2\pi c,\cos2\pi c,\sin4\pi c,\cos4\pi c)$, \textbf{8{,}833 parameters each}. For NCSN, $x_{\mathrm{in}}=x/\sqrt{1+\sigma^2}$ and $c=\log(\sigma/\sigma_L)/\log(\sigma_1/\sigma_L)$; for DDPM, $c=t_j=j/1000$ (the physical time, also on coarser grids). Training: Adam, lr $10^{-3}$, batch 256, 5{,}000 updates, seeds $0,1,2$; validation every 250 updates on a fixed held-out batch (10{,}000 points $\times$ 4 fresh perturbations), checkpoint selected by the smallest held-out objective of that model. No analytic score, label or exact velocity enters any loss. Sampling: $n=20{,}000$, NFE budgets $N\in\{100,250,500,1000\}$, Heun with $N/2$ steps, NCSN with $M=N/25$ and $\gamma=0.1$ (selected in C.2), $\delta=10^{-3}$, uniform time grids. Learned samplers use the practical initial laws ($\N(0,1)$ for DDPM/VP/FM, $\N(0,\sigma_1^2)$ for NCSN); oracle curves in G.2 are rerun with the same practical laws. Evaluation noise is independent of training, and oracle/learned pairs use common random numbers. All runs: \texttt{SeedSequence([family, sampler\_id, N, model\_seed, rep])}; oracle rows have 10 repetitions, learned rows have 3 models $\times$ 3 sampling repetitions, the iid baseline has 20. Everything runs on CPU; see Appendix A for versions, seeds, wall times and file names.
+
+    \begin{center}
+    {\small Table G.1: Held-out training objective at the selected checkpoint (range over the 3 seeds), and training wall time.}\\[2pt]
+    \footnotesize\begin{tabular}{llccccc}
+        \toprule
+        model & target (population minimizer) & best step (seeds 0/1/2) & held-out loss & parameters & wall/seed \\
+        \midrule
+        DDPM & $\E[Z\mid X_t]$, $t=j/1000$ & 5000 / 2750 / 5000 & $0.3933$--$0.3941$ & 8{,}833 & 6--8 s \\
+        NCSN & $\E[Z\mid Y_\sigma]$, $\ell$ uniform & 5000 / 4500 / 4750 & $0.6791$--$0.6801$ & 8{,}833 & 8--9 s \\
+        VP & $\E[Z\mid X_t]$, $t\sim\Unif[\delta,1]$ & 5000 / 5000 / 5000 & $0.3874$--$0.3877$ & 8{,}833 & 6--8 s \\
+        FM & $\E[D-Z\mid V_r]$, $r\sim\Unif[0,1]$ & 4250 / 5000 / 4750 & $3.3282$--$3.3301$ & 8{,}833 & 7--8 s \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    The four losses are \emph{not} comparable across rows: the targets and the irreducible variances differ (A.3), and the FM target has a much larger conditional variance.
+
+    \subpart{G.1. Oracle samplers}
+    \textbf{Exact DDPM control (induction).} If $X_K\sim p_K$ exactly, then $X_K\sim p_K$ is the base case; suppose $X_j\sim p_j$. Writing the reverse step as $X_{j-1}=\sqrt{\alpha_j}X_j+\beta_j\sqrt{\bar\alpha_{j-1}}\,\mu_{C'}+\sqrt{\beta_j}\,\xi$ with $C'$ drawn from the responsibilities of $p_j$ and $\xi\perp(X_j,C')$, we have $q(x_{j-1}\mid x_j)=\sum_kR_k^{(j)}(x_j)\N(\sqrt{\alpha_j}x_j+\beta_j\sqrt{\bar\alpha_{j-1}}\mu_k,\beta_j)$ by \eqref{eq:true-reverse}, which is precisely $p_{j-1}$ conditioned on $X_j=x_j$ (B.3). Integrating over $X_j\sim p_j$ gives $X_{j-1}\sim p_{j-1}$. By induction $X_0\sim p_0=\pdata$, at \emph{every} grid size $K$. Numerically this control sits exactly on the iid baseline, including at intermediate times (Tables G.2--G.3); its $K$ transitions are a control cost, not network NFE.
+
+\Needspace{20\baselineskip}
+    \begin{center}
+    {\small Table G.2: Oracle fields, exact initial laws. $W_1$ to the \emph{ideal raw endpoint} ($p_\delta$ for VP, $q_{\sigma_L}$ for NCSN, $\pdata$ otherwise), mean $\pm$ sd over 10 independent runs.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lcccc}
+        \toprule
+        sampler & $N=100$ & $N=250$ & $N=500$ & $N=1000$ \\
+        \midrule
+        DDPM exact mixture (transitions) & $0.0163\pm0.0051$ & $0.0205\pm0.0085$ & $0.0154\pm0.0064$ & $0.0140\pm0.0054$ \\
+        Gaussian DDPM, oracle mean & $0.0410\pm0.0097$ & $0.0236\pm0.0055$ & $0.0196\pm0.0090$ & $0.0156\pm0.0038$ \\
+        NCSN + oracle Langevin & $0.4585\pm0.0135$ & $0.1325\pm0.0110$ & $0.0649\pm0.0190$ & $0.0308\pm0.0096$ \\
+        VP reverse SDE, oracle & $0.0239\pm0.0095$ & $0.0152\pm0.0053$ & $0.0165\pm0.0078$ & $0.0166\pm0.0085$ \\
+        VP PF-ODE Euler, oracle & $0.0199\pm0.0068$ & $0.0179\pm0.0084$ & $0.0182\pm0.0063$ & $0.0154\pm0.0036$ \\
+        VP PF-ODE Heun, oracle & $0.0176\pm0.0082$ & $0.0197\pm0.0079$ & $0.0156\pm0.0062$ & $0.0164\pm0.0059$ \\
+        FM ODE Euler, oracle & $0.0248\pm0.0043$ & $0.0201\pm0.0073$ & $0.0186\pm0.0068$ & $0.0162\pm0.0057$ \\
+        FM ODE Heun, oracle & $0.0153\pm0.0082$ & $0.0173\pm0.0072$ & $0.0170\pm0.0077$ & $0.0187\pm0.0102$ \\
+        \midrule
+        iid $\pdata$ baseline ($n=20{,}000$) & \multicolumn{4}{c}{$W_1=0.0166\pm0.0049$, \ KS $=0.0059\pm0.0013$} \\
+        iid $p_\delta$ / $q_{\sigma_L}$ baselines & \multicolumn{4}{c}{$W_1=0.0148\pm0.0046$ \ / \ $0.0201\pm0.0073$} \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \begin{center}
+    {\small Table G.3: Same runs at $N=1000$: KS, moment errors and signed variance bias against the ideal endpoint; $W_1$ against $\pdata$; wall time per 20{,}000 samples.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lcccccc}
+        \toprule
+        sampler & KS (endpoint) & $|$mean error$|$ & var.\ bias (signed) & $W_1$ to $\pdata$ & KS to $\pdata$ & wall (s) \\
+        \midrule
+        DDPM exact mixture & $0.0056$ & $0.0080$ & $-0.008$ & $0.0140$ & $0.0056$ & $0.57$ \\
+        Gaussian DDPM & $0.0054$ & $0.0101$ & $-0.012$ & $0.0156$ & $0.0054$ & $0.46$ \\
+        NCSN Langevin & $0.0082$ & $0.0122$ & $+0.096$ & $0.0314$ & $0.0084$ & $0.44$ \\
+        VP reverse SDE & $0.0056$ & $0.0111$ & $+0.010$ & $0.0166$ & $0.0056$ & $0.47$ \\
+        PF-ODE Euler & $0.0057$ & $0.0108$ & $-0.008$ & $0.0154$ & $0.0057$ & $0.26$ \\
+        PF-ODE Heun & $0.0052$ & $0.0087$ & $+0.001$ & $0.0164$ & $0.0052$ & $0.26$ \\
+        FM Euler & $0.0057$ & $0.0107$ & $+0.005$ & $0.0162$ & $0.0057$ & $0.26$ \\
+        FM Heun & $0.0066$ & $0.0133$ & $+0.008$ & $0.0187$ & $0.0066$ & $0.27$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \textbf{What the oracle curves say.} (a) The Gaussian DDPM with a \emph{perfect} noise predictor still has a clear finite-$K$ error: at $K=100$ the output is under-dispersed (variance bias $-0.186$) and $W_1=0.041$, about $2.5\times$ the iid baseline; this shrinks toward the baseline as $K$ grows, exactly the reverse-kernel approximation of B.3, not a learning problem. (b) NCSN's error is dominated by finite mixing: at $N=100$ ($M=4$) the output is far too broad (variance bias $+2.37$) and at $N=1000$ there is still a positive bias $+0.096$; I analyze this in G.4. (c) The VP SDE and both ODEs are close to the iid baseline already at $N=100$--$250$; Euler at $N=100$ has a visible under-dispersion for FM ($-0.102$) which Heun removes at the same NFE. (d) Comparing raw output against $\pdata$ instead of $p_\delta$/$q_{\sigma_L}$ changes NCSN's $W_1$ only from $0.0308$ to $0.0314$: the residual smoothing at $\sigma_L=0.05$ is a negligible part of its error, and the endpoint truncation $\delta=10^{-3}$ is invisible at this sample size.
+
+    \begin{center}
+    {\small Table G.4: Exact DDPM reverse-mixture control, $K=1000$: intermediate distributions (not only the endpoint), mean $\pm$ sd over 10 runs. Other $K$ give the same picture (see \texttt{G1\_exact\_ddpm\_intermediate.csv}).}\\[2pt]
+    \begin{tabular}{lcccc}
+        \toprule
+        state & $t$ & KS to $p_t$ & $W_1$ to $p_t$ & $|$variance error$|$ \\
+        \midrule
+        $X_{750}$ & $0.75$ & $0.0051\pm0.0008$ & $0.0070\pm0.0016$ & $0.0048$ \\
+        $X_{500}$ & $0.50$ & $0.0062\pm0.0013$ & $0.0107\pm0.0034$ & $0.0111$ \\
+        $X_{250}$ & $0.25$ & $0.0056\pm0.0016$ & $0.0129\pm0.0041$ & $0.0177$ \\
+        $X_0$ & $0$ & $0.0056\pm0.0016$ & $0.0140\pm0.0054$ & $0.0231$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+\Needspace{12\baselineskip}
+    \begin{center}
+    {\small Table G.5: Exact versus practical initial law at $N=1000$ (oracle fields, $W_1$ to the ideal endpoint, mean $\pm$ sd over 10). FM is omitted because $\N(0,1)$ is its exact initial law.}\\[2pt]
+    \begin{tabular}{lcc}
+        \toprule
+        sampler & exact init & practical Gaussian init \\
+        \midrule
+        DDPM exact mixture & $0.0140\pm0.0054$ & $0.0157\pm0.0051$ \\
+        Gaussian DDPM & $0.0156\pm0.0038$ & $0.0146\pm0.0030$ \\
+        NCSN Langevin & $0.0308\pm0.0096$ & $0.0345\pm0.0132$ \\
+        VP reverse SDE & $0.0166\pm0.0085$ & $0.0186\pm0.0049$ \\
+        PF-ODE Euler & $0.0154\pm0.0036$ & $0.0148\pm0.0045$ \\
+        PF-ODE Heun & $0.0164\pm0.0059$ & $0.0225\pm0.0086$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    The differences are of the order of the run-to-run standard deviation, so at $N=1000$ the Gaussian substitute is not a measurable error source here. This is \emph{not} a proof that $p_1=\N(0,1)$ or $q_{\sigma_1}=\N(0,\sigma_1^2)$: those laws differ (D.1, C.3), but the mismatch is small and, for NCSN, is forgotten during the first levels. The exact DDPM control is the clean comparison for initialization error, because its kernels are exact; its practical-init row stays within $0.002$ of the exact-init row.
+
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/G1_oracle_curves.pdf}\\
+    {\small Figure G.1: Oracle error versus NFE. Left/center: $W_1$ and KS to the ideal raw endpoint (mean $\pm$ sd over 10 runs, log--log). Right: signed variance bias (symlog). The grey band is the iid baseline; the black dotted line is the exact DDPM control (its $x$-axis is transitions, not NFE).}
+    \end{center}
+
+    \subpart{G.2. Learned fields: errors, and learned versus oracle sampling}
+    Table G.6 reports the required field errors on held-out perturbed/interpolated samples ($4\times10{,}000$ points, noise seed 2028), using the conditioning distributions of the training protocol. Three things stand out. First, the loss decomposition of A.3 holds numerically: e.g.\ for VP, $0.38601-0.38445=0.00156\approx$ the measured field error $0.00179$ (the residual is the Monte Carlo cross term), and for FM $3.29968-3.29530=0.00438$ versus $0.00617$. The raw losses (0.39, 0.67, 3.30) are almost entirely irreducible. Second, the errors are not uniform: they are largest where the field changes fastest (DDPM/VP near $t=0$, FM near $r=0$ and $r=1$). Third, the \emph{unweighted} score error near the small-noise endpoint is large even though the weighted one is small (Table G.7), exactly the $1/b$ amplification of D.3.
+
+\Needspace{32\baselineskip}
+    \begin{center}
+    {\small Table G.6: Weighted field errors $\E[(\epsilon_\theta-\epsilon^*)^2]$, $\E[\sigma^2(s^\VE_\theta-s^\VE_\sigma)^2]$, $\E[b^2(s^\VP_\psi-s^\VP_t)^2]$, $\E[(u_\theta-u^*)^2]$ (mean $\pm$ sd over the three models), with the irreducible loss for comparison. The first bin includes its left endpoint; all later bins are $(\text{lo},\text{hi}]$, so the counts sum to exactly 40{,}000 per model.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{llccc}
+        \toprule
+        model & bin & $n$ & weighted field error & irreducible loss (same batch) \\
+        \midrule
+        DDPM & all & 40{,}000 & $0.00143\pm0.00020$ & $0.38448$ \\
+        & $t\in[0,0.01]$ & 392 & $0.00503\pm0.00204$ & $1.13085$ \\
+        & $t\in(0.01,0.1]$ & 3{,}627 & $0.00219\pm0.00101$ & $0.97353$ \\
+        & $t\in(0.1,0.25]$ & 5{,}920 & $0.00265\pm0.00131$ & $0.84949$ \\
+        & $t\in(0.25,0.5]$ & 9{,}967 & $0.00135\pm0.00056$ & $0.52501$ \\
+        & $t\in(0.5,1]$ & 20{,}094 & $0.00090\pm0.00009$ & $0.05689$ \\
+        \midrule
+        NCSN & all & 40{,}000 & $0.00211\pm0.00062$ & $0.66752$ \\
+        & levels 1--5, $\sigma\in[4.14,10]$ & 7{,}988 & $0.00232\pm0.00144$ & $0.12028$ \\
+        & levels 6--10, $\sigma\in[1.37,3.32]$ & 7{,}989 & $0.00210\pm0.00083$ & $0.48405$ \\
+        & levels 11--15, $\sigma\in[0.455,1.1]$ & 8{,}042 & $0.00366\pm0.00112$ & $0.80097$ \\
+        & levels 16--20, $\sigma\in[0.151,0.365]$ & 7{,}992 & $0.00132\pm0.00031$ & $0.95744$ \\
+        & levels 21--25, $\sigma\in[0.05,0.121]$ & 7{,}989 & $0.00115\pm0.00051$ & $0.97381$ \\
+        \midrule
+        VP & all & 40{,}000 & $0.00179\pm0.00037$ & $0.38445$ \\
+        & $t\in[0.001,0.01]$ & 339 & $0.00966\pm0.00274$ & $1.06449$ \\
+        & $t\in(0.01,0.1]$ & 3{,}615 & $0.00289\pm0.00119$ & $0.94591$ \\
+        & $t\in(0.1,0.25]$ & 6{,}032 & $0.00324\pm0.00084$ & $0.84039$ \\
+        & $t\in(0.25,0.5]$ & 9{,}985 & $0.00212\pm0.00046$ & $0.53712$ \\
+        & $t\in(0.5,1]$ & 20{,}029 & $0.00085\pm0.00052$ & $0.05818$ \\
+        \midrule
+        FM & all & 40{,}000 & $0.00617\pm0.00095$ & $3.29530$ \\
+        & $r\in[0,0.1]$ & 3{,}989 & $0.01391\pm0.00419$ & $5.10386$ \\
+        & $r\in(0.1,0.25]$ & 6{,}024 & $0.00319\pm0.00087$ & $5.78302$ \\
+        & $r\in(0.25,0.5]$ & 9{,}974 & $0.00439\pm0.00216$ & $4.16799$ \\
+        & $r\in(0.5,0.75]$ & 10{,}021 & $0.00582\pm0.00093$ & $2.19339$ \\
+        & $r\in(0.75,0.9]$ & 6{,}059 & $0.00334\pm0.00135$ & $1.46851$ \\
+        & $r\in(0.9,1]$ & 3{,}933 & $0.01261\pm0.00740$ & $1.05942$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \begin{center}
+    {\small Table G.7: Unweighted score MSE near the small-noise endpoint (mean $\pm$ sd over models), against $\E[s^2]$ on the same points.}\\[2pt]
+    \begin{tabular}{llcc}
+        \toprule
+        model & region & unweighted score MSE & $\E[s_{\mathrm{true}}^2]$ \\
+        \midrule
+        DDPM & $t\le0.01$ & $12.17\pm4.96$ & $0.640$ \\
+        DDPM & $0.01<t\le0.05$ & $0.310\pm0.191$ & $0.710$ \\
+        DDPM & $t>0.5$ & $0.0009\pm0.0001$ & $0.948$ \\
+        NCSN & $\sigma=0.05$ (level 25) & $0.856\pm0.766$ & $0.736$ \\
+        NCSN & $\sigma=0.0624$ (level 24) & $0.266\pm0.110$ & $0.666$ \\
+        NCSN & $\sigma\ge1$ & $0.0005\pm0.0002$ & $0.086$ \\
+        VP & $t\le0.01$ & $18.69\pm5.38$ & $0.720$ \\
+        VP & $0.01<t\le0.05$ & $0.704\pm0.234$ & $0.689$ \\
+        VP & $t>0.5$ & $0.0009\pm0.0005$ & $0.951$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \begin{center}
+    {\small Table G.8: Learned versus oracle samplers at $N=1000$, practical initial laws, common random numbers. $W_1$/KS to $\pdata$; ``between'' is the sd across the three trained models, ``within'' the mean per-model Monte Carlo sd. KS learned entries are mean $\pm$ sd across the three models; Table B.1 gives the other diagnostic uncertainties.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lccccc}
+        \toprule
+        sampler & $W_1$ learned & between / within & $W_1$ oracle & KS learned & KS oracle \\
+        \midrule
+        DDPM & $0.0616$ & $0.0146$ / $0.0085$ & $0.0166$ & $0.0176\pm0.0032$ & $0.0058$ \\
+        NCSN & $0.1507$ & $0.0674$ / $0.0063$ & $0.0358$ & $0.0398\pm0.0147$ & $0.0101$ \\
+        VP-SDE & $0.1426$ & $0.0173$ / $0.0089$ & $0.0149$ & $0.0374\pm0.0026$ & $0.0054$ \\
+        PF-ODE Euler & $0.1721$ & $0.0605$ / $0.0097$ & $0.0194$ & $0.0411\pm0.0121$ & $0.0069$ \\
+        PF-ODE Heun & $0.1767$ & $0.0638$ / $0.0071$ & $0.0214$ & $0.0432\pm0.0132$ & $0.0072$ \\
+        FM Euler & $0.0472$ & $0.0039$ / $0.0087$ & $0.0163$ & $0.0156\pm0.0010$ & $0.0057$ \\
+        FM Heun & $0.0406$ & $0.0063$ / $0.0084$ & $0.0212$ & $0.0137\pm0.0023$ & $0.0070$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+\Needspace{18\baselineskip}
+    \begin{center}
+    {\small Table G.9: Full G.3 diagnostic point estimates for the learned models at $N=1000$ (mean over 3 models $\times$ 3 sampling repetitions), with NFE and wall time per 20{,}000 samples. Complete mean $\pm$ model-to-model sd values for these errors and KS are in Table B.1.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lccccccc}
+        \toprule
+        sampler & $|$mean err$|$ & $|$var err$|$ & signed var.\ bias & pos.\ mass err & resp.\ err & NFE & wall (s) \\
+        \midrule
+        DDPM & $0.0256$ & $0.1494$ & $+0.149$ & $0.0111$ & $0.0097$ & 1000 & $9.2$ \\
+        NCSN & $0.1195$ & $0.3368$ & $-0.107$ & $0.0258$ & $0.0254$ & 1000 & $8.4$ \\
+        VP-SDE & $0.1335$ & $0.1582$ & $-0.078$ & $0.0240$ & $0.0248$ & 1000 & $8.5$ \\
+        PF-ODE Euler & $0.0506$ & $0.6337$ & $+0.311$ & $0.0162$ & $0.0171$ & 1000 & $8.6$ \\
+        PF-ODE Heun & $0.0681$ & $0.6168$ & $+0.318$ & $0.0197$ & $0.0202$ & 1000 & $8.3$ \\
+        FM Euler & $0.0176$ & $0.1165$ & $+0.078$ & $0.0055$ & $0.0054$ & 1000 & $8.3$ \\
+        FM Heun & $0.0213$ & $0.1017$ & $+0.102$ & $0.0045$ & $0.0036$ & 1000 & $8.6$ \\
+        \midrule
+        iid $\pdata$ baseline & $0.0110$ & $0.0253$ & --- & $0.0024$ & $0.0022$ & 0 & $<0.01$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    Cleaned outputs (NCSN Tweedie map, VP posterior mean) cost one extra evaluation, i.e.\ NFE $=1001$; they change $W_1$ by less than $0.002$ in every case, so they do not repair the dominant errors, and I keep them out of the main curves.
+
+    \textbf{The learned curves do not behave like the oracle curves.} With exact fields, error decreases with NFE; with learned fields it is nearly flat or gets worse (Figure G.3), because learning error dominates. Paired with common random numbers, the $W_1$ gap ``learned $-$ oracle'' at $N=1000$ is $+0.045$ (DDPM), $+0.115$ (NCSN), $+0.128$ (VP-SDE), $+0.153$ (PF-ODE Euler) and $+0.031$ (FM Euler). The DDPM and NCSN curves even get worse with more steps: at small $K$/$M$ the under-dispersion of the Gaussian kernel or the under-mixing partly cancels the field error, and removing that error exposes it. Between-model variation is much larger than within-model Monte Carlo variation for VP and NCSN, so differences between individual seeds should not be read as method rankings.
+
+    \textbf{Why does the same VP network give much worse ODE samples than SDE samples?} This is the approximate-score warning of D.3 in action. With the learned score the two dynamics no longer have the same marginals: the SDE mainly produces a \emph{mean shift} (mean error $0.134$, variance bias $-0.078$), while the ODE produces a large \emph{variance distortion} (mean error $0.051$, variance bias $+0.311$, and up to $+0.96$ for one seed). The ODE transports field errors deterministically and cannot correct them; the SDE's noise and extra score drift partially wash them out. Heun does not help here, because the problem is the field, not the integrator.
+
+    \textbf{Localizing the error in time (field-swap control).} To attribute the gap to a time interval rather than guessing, I reran each sampler with the oracle field for the first part of generation and the learned field only after progress $p^*$ (progress $=1-t$ for DDPM/VP, $r$ for FM, level index $/25$ for NCSN), same seeds and $N=1000$:
+    \begin{center}
+    {\small Table G.10: $W_1$ to $\pdata$ when the learned field is used only after progress $p^*$ (mean over the three models). $p^*=0$ is all-learned, $p^*=1$ is all-oracle.}\\[2pt]
+    \begin{tabular}{lcccccc}
+        \toprule
+        sampler & $p^*=0$ & $0.25$ & $0.50$ & $0.75$ & $0.90$ & $1.00$ \\
+        \midrule
+        DDPM & $0.0552$ & $0.0543$ & $0.0610$ & $0.0417$ & $0.0255$ & $0.0208$ \\
+        NCSN & $0.1481$ & $0.1482$ & $0.1275$ & $0.0654$ & $0.0415$ & $0.0418$ \\
+        VP-SDE & $0.1436$ & $0.1444$ & $0.1352$ & $0.0586$ & $0.0245$ & $0.0142$ \\
+        PF-ODE Euler & $0.1714$ & $0.1194$ & $0.0903$ & $0.0439$ & $0.0226$ & $0.0151$ \\
+        FM Euler & $0.0429$ & $0.0340$ & $0.0287$ & $0.0173$ & $0.0171$ & $0.0156$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    These are \emph{cumulative replacement} experiments, not independent interval contributions. For VP-SDE, replacing the earliest quarter ($t>0.75$) by the oracle leaves $W_1=0.1444$, while replacing everything above $t=0.25$ reduces it to $0.0586$; this is consistent with much of the sensitivity lying in $t\in(0.1,0.5)$, where the modes separate. For PF-ODE, replacing only that earliest quarter already reduces $W_1$ from $0.1714$ to $0.1194$, so the contrast is consistent with the ODE retaining early field errors more strongly than the SDE. It does not prove a precise ``forgetting'' or ``amplification'' mechanism, which would require interval-only swaps or a stability analysis. For DDPM, most of the improvement appears only when the late region ($t<0.25$) is also replaced by the oracle, consistent with its larger field errors and the $1/\sqrt{1-\bar\alpha_j}$ amplification near $t=0$; for FM the first half of the path is the most sensitive. This also explains why the weighted field error alone is a poor predictor of sample quality: what matters is the \emph{signed, coherent} error along the trajectories.
+
+    \textbf{Training-budget check (documented change, comparable budgets).} Since the default budget leaves learning as the bottleneck, I repeated the whole protocol with $4\times$ the updates (20{,}000; same architecture, optimizer, batch size, seeds, checkpoint rule) and evaluated at $N=1000$ with the same seeds. Weighted field errors drop by about $2.5\times$ (DDPM $0.00143\to0.00084$, NCSN $0.00211\to0.00072$, VP $0.00179\to0.00067$, FM $0.00617\to0.00356$), and the worst samplers improve: VP-SDE $0.145\to0.067$, PF-ODE Euler $0.174\to0.119$. DDPM ($0.058\to0.068$), NCSN ($0.149\to0.148$) and FM ($0.047\to0.044$) do not improve beyond the between-seed variation. So part of the VP failure is under-training, but a substantial residual remains even at $4\times$ the budget; the field-swap experiment, not the loss value, is what locates it.
+
+    \subpart{G.3. Quantitative evidence and figures}
+    \textbf{Metrics.} KS uses the exact CDF. $W_1$ is computed \emph{exactly} as $\int_{\RR}|\hat F_n-F|\,\dd x$, not on a truncated plotting window: between consecutive order statistics $\hat F_n$ is constant, so each gap contributes a closed-form integral of $F$ via $\int_{-\infty}^xF$ and $\int_x^\infty(1-F)$ (Gaussian-mixture antiderivatives), split at the crossing $\hat F_n=F$ found by bisection to $10^{-13}$; the two tails are included in closed form. As a check, the same routine agrees with a brute-force trapezoid integration to $\sim10^{-7}$, and with the two-sample estimate against the 200{,}000-point reference sample up to $0.005$ in either direction (the reference's own sampling noise). Histograms in Figure G.2 use common bins of width $0.1$ on $[-7,7]$ and are only a visualization; no KL divergence to an empirical measure is used anywhere.
+
+    \textbf{Uncertainty.} The iid baseline (20 independent draws of $n=20{,}000$ from the exact law) gives the scale that my current repetitions can resolve: $W_1=0.0166\pm0.0049$ and KS $=0.0059\pm0.0013$ for $\pdata$ ($0.0148\pm0.0046$ for $p_\delta$, $0.0201\pm0.0073$ for $q_{\sigma_L}$). Differences below this scale are not resolved by the present experiment, but this is not a hard lower bound for every statistical method: more samples or a sharper paired design could resolve smaller differences. For learned models I report the between-training-run sd (3 seeds) and the within-model Monte Carlo sd (3 resamplings per model) separately; error bars in Figure G.3 are the between-model sd. For example, FM Euler's between-model sd ($0.0039$) is smaller than its within-model sd ($0.0087$), so its run-to-run differences are mostly sampling noise, whereas NCSN's between-model sd ($0.0674$) is ten times its within-model sd, i.e.\ a genuine training instability.
+
+    \textbf{The four required figure groups} are Figure G.2 (target density/CDF with generated outputs at $N=1000$, common axes and bins), Figure G.3 ($W_1$ and KS versus NFE, oracle and learned, iid baseline), Figure G.4 (fields versus their exact counterparts at early/middle/late stages), and Figure G.5 (intermediate densities and sample trajectories, stochastic and deterministic, with the data/noise direction).
+
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/G3_i_densities.pdf}\\
+    {\small Figure G.2 (group i): $N=1000$, practical init. Top: histograms (common bins, width 0.1) of the learned samplers, oracle-field histograms (black step) and $\pdata$ (red). Middle: the actual empirical CDFs overlaid with $\Fdata$. Bottom: empirical CDF minus $\Fdata$ for learned, oracle and an iid sample, which makes the differences visible. PF-ODE and VP-SDE are an order of magnitude above the iid band.}
+    \end{center}
+
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/G3_ii_nfe.pdf}\\
+    {\small Figure G.3 (group ii): $W_1$ (left) and KS (center) to $\pdata$ versus NFE; solid with error bars = learned (between-model sd), dashed = oracle field with the same practical initialization and seeds; grey band = iid baseline. Right: Euler versus Heun at matched NFE. Oracle curves improve with NFE, learned curves are limited by field error.}
+    \end{center}
+
+    \begin{center}
+    \includegraphics[width=0.94\textwidth]{figures/G3_iii_fields.pdf}\\
+    {\small Figure G.4 (group iii): learned score/velocity fields (three seeds) versus exact fields (dashed) at early, middle and late stages. The DDPM row plots the converted score $-\epsilon_\theta(x,t)/b(t)$, not the raw noise output. Grey shading: the exact marginal density at that time/noise level, on its own scale. DDPM/VP: $t=0.9,0.5,0.02$; NCSN: $\sigma=10,0.707,0.05$; FM: $r=0.1,0.5,0.9$. Errors are small where the density is high and grow in the tails and near the small-noise endpoint.}
+    \end{center}
+
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/G3_iv_trajectories.pdf}\\
+    {\small Figure G.5 (group iv): Top: oracle trajectories at $N=1000$ over the exact intermediate densities (normalized per column), from noise (left) to data (right). DDPM, NCSN and VP-SDE paths are stochastic; PF-ODE and FM paths are deterministic and non-crossing. NCSN starts from the broad $q_{\sigma_1}$. Bottom: intermediate histograms of the learned samplers (seed 0) at three progress values against the exact intermediate densities (dashed).}
+    \end{center}
+
+    \subpart{G.4. Two controlled ablations, and where the remaining error lives}
+    \textbf{Ablation 1: DDPM reverse variance.} \emph{Hypothesis:} with the oracle mean, $\tilde\beta_j$ under-disperses because it ignores the posterior uncertainty about $D$ (B.3), so $\beta_j$ and the moment-matched variance \eqref{eq:rev-var} should be better, especially at small $K$. \emph{Controlled change:} only $v_j$ for $j\ge2$; the mean, the exact initial law $p_K$ and the deterministic final step are fixed, and all three arms share the same seeds.
+    \begin{center}
+    {\small Table G.11: DDPM reverse-variance ablation, $W_1$ to $\pdata$ (mean $\pm$ sd; oracle: 10 runs, learned: 3 models).}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lccc|ccc}
+        \toprule
+        & \multicolumn{3}{c}{oracle mean, exact init} & \multicolumn{3}{c}{learned mean, practical init} \\
+        $K$ & $\tilde\beta_j$ & $\beta_j$ & moment-matched & $\tilde\beta_j$ & $\beta_j$ & moment-matched \\
+        \midrule
+        100 & $0.0363\pm0.0109$ & $0.0238\pm0.0086$ & $\mathbf{0.0166\pm0.0097}$ & $0.0523\pm0.0145$ & $0.0581\pm0.0178$ & $0.0666\pm0.0197$ \\
+        250 & $0.0266\pm0.0093$ & $0.0228\pm0.0085$ & $0.0207\pm0.0093$ & $0.0535\pm0.0113$ & $0.0568\pm0.0123$ & $0.0606\pm0.0118$ \\
+        500 & $0.0200\pm0.0073$ & $0.0184\pm0.0076$ & $0.0177\pm0.0078$ & $0.0574\pm0.0180$ & $0.0594\pm0.0201$ & $0.0616\pm0.0201$ \\
+        1000 & $0.0176\pm0.0088$ & $0.0170\pm0.0084$ & $0.0167\pm0.0082$ & $0.0554\pm0.0179$ & $0.0567\pm0.0185$ & $0.0578\pm0.0188$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    The hypothesis is confirmed for the oracle: at $K=100$ the signed variance bias is $-0.162$ ($\tilde\beta_j$), $-0.061$ ($\beta_j$) and $+0.012$ (moment-matched), and the moment-matched kernel removes essentially all of the kernel error ($W_1=0.0166$, the iid baseline). At this budget the empirical error ordering is moment-matched $<$ $\beta_j$ $<$ $\tilde\beta_j$, while the variances themselves increase in the opposite order; this is an observed metric-specific ordering, not a theorem for every sampling distance. With learned fields, the three choices have overlapping between-seed variability (three training runs), so the present experiment does not support a stable ordering; the same cancellation that makes $\tilde\beta_j$ look best at $K=100$ for the learned model is a coincidence of two errors, not a recommendation. \emph{Alternative explanation:} the moment-matched variance uses oracle responsibilities, so part of its advantage is extra exact information, not only a better variance rule; it is an oracle diagnostic, not a practical fix.
+
+    \textbf{Ablation 2: NCSN finite mixing versus step bias.} \emph{Hypothesis:} the residual error is mainly finite mixing at small $\sigma$, not Euler--Maruyama bias. \emph{Controlled changes:} (a) vary $M$ at fixed $h_\ell=\gamma\sigma_\ell^2$ ($\gamma=0.1$), (b) vary $h_\ell$ through $\gamma$ while keeping the total Langevin time per level $Mh_\ell$ fixed ($M\gamma=4$), everything else (oracle score, exact init, levels) unchanged.
+    \Needspace{12\baselineskip}
+    \begin{center}
+    {\small Table G.12: NCSN mixing ablation (oracle score, exact init, 5 runs): $W_1$ to $q_{\sigma_L}$ and signed variance bias.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lccc|lccc}
+        \toprule
+        \multicolumn{4}{c}{(a) fixed $h_\ell$, $\gamma=0.1$} & \multicolumn{4}{c}{(b) fixed $Mh_\ell$ ($M\gamma=4$)} \\
+        $M$ & NFE & $W_1$ & var.\ bias & $\gamma$ ($M$) & NFE & $W_1$ & var.\ bias \\
+        \midrule
+        4 & 100 & $0.4562$ & $+2.348$ & $0.2$ (20) & 500 & $0.0368$ & $+0.087$ \\
+        10 & 250 & $0.1406$ & $+0.525$ & $0.1$ (40) & 1000 & $0.0375$ & $+0.091$ \\
+        20 & 500 & $0.0533$ & $+0.203$ & $0.05$ (80) & 2000 & $0.0351$ & $+0.106$ \\
+        40 & 1000 & $0.0375$ & $+0.091$ & $0.025$ (160) & 4000 & $0.0514$ & $+0.113$ \\
+        100 & 2500 & $0.0164$ & $+0.042$ & $0.0125$ (320) & 8000 & $0.0325$ & $+0.081$ \\
+        200 & 5000 & $0.0265$ & $+0.038$ & & & & \\
+        400 & 10{,}000 & $0.0166$ & $+0.026$ & & & & \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    Increasing $M$ at fixed $h_\ell$ reduces $W_1$ from $0.456$ to the iid level ($0.016$--$0.017$ at $M=100$ and $M=400$), while changing the step size at fixed total time does \emph{not} help ($W_1=0.033$--$0.051$, no monotone improvement, and 8$\times$ the cost). So the bottleneck is mixing, not discretization bias. Figure G.7 shows why: the chain's variance lags behind the exact level variance, and at small $M$ it never catches up before the schedule ends. The dashed curve is the single-Gaussian ULA equilibrium inflation $1/(1-h/2v)-1$ evaluated with the mixture's total variance as a \emph{Gaussian proxy}, not the exact stationary variance of the bimodal Langevin chain. Its smallness at small $\sigma$ is consistent with step bias being unable to explain the observed over-dispersion. \emph{Alternative explanations:} at very large $M$ the ULA bias and the residual smoothing at $\sigma_L$ should become visible, and the non-monotone $M=200$ point shows that single-run comparisons are noisy; also, more mixing cannot fix a wrong \emph{learned} score (Table G.8: NCSN learned at $N=1000$ is worse than at $N=500$).
+
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/G4_ablations.pdf}\\
+    {\small Figure G.6: Left two panels: DDPM reverse-variance ablation ($W_1$ and signed variance bias). Right two panels: NCSN $W_1$ versus $M$ at fixed $h_\ell$, and versus $\gamma$ at fixed $Mh_\ell$.}
+    \end{center}
+    \begin{center}
+    \includegraphics[width=0.62\textwidth]{figures/G4_ncsn_levels.pdf}\\
+    {\small Figure G.7: NCSN relative variance excess $\widehat{\Var}(Y)/\Var(q_{\sigma_\ell})-1$ at the end of each level (oracle score). Small $M$ freezes the chain at a too-broad distribution. The dashed line is a Gaussian-proxy ULA equilibrium inflation using the mixture's total variance, not an exact bimodal stationary-law calculation; it is far too small to account for the lag.}
+    \end{center}
+
+    \textbf{Summary of error attribution.} With exact fields: DDPM's residual is reverse-kernel approximation at small $K$ (repairable by the moment-matched variance), NCSN's is finite mixing (repairable by larger $M$, not by smaller $h$), FM/PF Euler's is integration error at $N=100$ (Heun removes it), and initialization, endpoint truncation and posterior-mean cleanup are all negligible at these budgets. With learned fields: learning error dominates everywhere, and it is structured---a coherent bias in the medium-time/low-noise region, which a deterministic ODE propagates into a variance error and an SDE into a mean/mode-weight error. More NFE cannot fix that; more training helps only partly.
+
+    % =====================================================================
+    \hwpart{H}{A focused research proposal}
+
+    \textbf{Title: does a straight (quantile-coupled) flow buy low-NFE accuracy when the field is learned?} (Extension I.1.)
+
+    \textbf{(i) Question and hypothesis.} Conditional flow matching with independent pairs $(Z,D)$ learns the marginal velocity $u^*$ of (13), whose ODE trajectories are curved (E.2: the path from $x_0=1$ first moves left and then turns right). If instead $Z$ and $D$ are paired through one common uniform, $Z=\Phi^{-1}(U_0)$, $D=\Fdata^{-1}(U_0)$, every interpolation $V_r=(1-r)Z+rD$ is a monotone function of $U_0$, the regression target becomes deterministic, and the paths become straight lines. \emph{Question:} at a matched network, training budget and NFE, how much of the Euler sampling error of a \emph{learned} flow is removed by this change of path, and does the change alter the terminal transport map? \emph{Hypothesis H1 (falsifiable):} with learned fields, quantile-coupled FM sampled with Euler at NFE $\le8$ has at least $3\times$ smaller $W_1$ to $\pdata$ than independent-coupling FM, while at NFE $=100$ the two are equal within the between-seed uncertainty, because the exact terminal maps coincide. H1 is rejected if the gap at NFE $\le8$ is below $3\times$ or if it is within the uncertainty.
+
+    \textbf{(ii) Mechanism.} Euler's local error is $\frac{h^2}{2}\ddot x_r$ with $\ddot x_r=\partial_ru+u\,\partial_xu$ along the trajectory. For the quantile coupling $x_r=(1-r)z+rT(z)$ with $T=\Fdata^{-1}\circ\Phi$, so $\dot x_r=T(z)-z$ is constant and $\ddot x_r=0$: even a single Euler step is exact for the exact field. On the other hand, in one dimension every marginal-preserving ODE flow is order preserving, and (as I prove in Part I) $F_r(x_r)$ is conserved, so the exact terminal map of the independent-coupling ODE is \emph{also} $T$. Changing the coupling therefore changes only the path (curvature, kinetic energy $\E\int_0^1\dot x_r^2\,\dd r$, conditional-target variance), not where each noise sample ends. By the Benamou--Brenier formula the kinetic energy is at least $W_2^2(\N(0,1),\pdata)$, with equality exactly for straight constant-speed paths.
+
+    \textbf{(iii) Baseline and controlled intervention.} Baseline: the three independent-coupling FM models of G.2 (same MLP, Adam $10^{-3}$, batch 256, 5{,}000 updates, checkpoint by held-out objective). Intervention: change \emph{only} the pairing to the quantile coupling. This is an oracle construction, because it uses the known $\Fdata$; to see whether the effect survives without the oracle, I add a data-only variant that sorts the 256 noise draws and the 256 data points of each minibatch and pairs them by rank (the one-dimensional minibatch optimal-transport coupling).
+
+    \textbf{(iv) Success criterion, budget, uncertainty.} Exact-CDF $W_1$ and KS to $\pdata$ at Euler NFE $\in\{1,2,4,8,16,32,100\}$, $n=20{,}000$, the same initial noise for every field (common random numbers), three training seeds $\times$ three sampling seeds; I report the between-model and within-model standard deviations separately and compare with the iid baseline ($W_1=0.0166\pm0.0049$). Secondary measurements: kinetic energy and curvature of oracle and learned trajectories, the held-out loss floor, and a \emph{paired} convergence control using identical initial samples for Euler/Heun at 100 NFE and Heun at 1000/2000 NFE, which separates integration error from learned-field/terminal-map error. Budget: six extra models (about one CPU-minute of training) and seven sampling budgets.
+
+    \textbf{(v) Failure mode and what a negative result would teach.} The quantile velocity $u_q(x,r)=T(z)-z$ is steep near the density valley: there $T'(z)=\phi(z)/\pdata(T(z))\approx7$, so at small $r$ the field changes by several units within a narrow $x$-window. A smooth MLP may round this step off and leak mass into the valley. If H1 fails for that reason, the lesson is that the bottleneck has moved from \emph{numerical integration} to \emph{function approximation}: a straight exact path does not guarantee an easy-to-learn field. The minibatch variant may fail for a different reason (finite-batch pairing noise), which would show how much of the effect needs the oracle CDF.
+
+    % =====================================================================
+    \hwpart{I}{Optional research appendix: coupling, quantile transport, and straightness}
+
+    This part is additional to the required experiments: it implements exactly the proposal of Part H, with the independent-coupling FM models of G.2 as the baseline and two new couplings trained under the identical protocol (three seeds each, so six extra models).
+
+    \subpart{I.1. Construction, rank conservation, and the exact terminal map}
+    \textbf{Quantile coupling.} Draw $U_0\sim\Unif(0,1)$ and set $Z=\Phi^{-1}(U_0)$, $D=\Fdata^{-1}(U_0)$, i.e.\ $D=T(Z)$ with $T=\Fdata^{-1}\circ\Phi$. I construct $\Fdata^{-1}$ by scalar root finding: solve $\log\Fdata(x)=\log\Phi(z)$ for $z\le0$ and $\log(1-\Fdata(x))=\log\Phi(-z)$ for $z>0$ by bisection (log-space on both tails, so the map is accurate far out), and tabulate $T$ on $360{,}001$ points of $[-9,9]$. Because $(1-r)z+rT(z)$ is strictly increasing in $z$, the exact velocity of this path is
+    \[ u_q(x,r)=T(z)-z,\qquad (1-r)z+rT(z)=x, \]
+    which I evaluate by inverting that monotone map. \textbf{This is an oracle construction: it uses the known $\Fdata$.} The data-driven variant sorts the noise and the data inside each minibatch of 256 and pairs them by rank (1D minibatch optimal transport), which needs no CDF.
+
+    \textbf{Rank conservation.} Let $\dot x_r=u_r(x_r)$ in one dimension, let $\rho_r$ be the transported density, and assume the flux $\rho_ru_r$ vanishes at $\pm\infty$. Then, using the continuity equation,
+    \[ \frac{\dd}{\dd r}F_r(x_r)=\rho_r(x_r)\,u_r(x_r)+\int_{-\infty}^{x_r}\partial_r\rho_r\,\dd y=\rho_ru_r-\int_{-\infty}^{x_r}\partial_y(\rho_ru_r)\,\dd y=\rho_ru_r-\bigl[\rho_ru_r\bigr]_{-\infty}^{x_r}=0, \]
+    so $F_r(x_r)=F_0(x_0)$ for the whole trajectory. Consequently, if (a) the initial law is exact ($F_0=\Phi$), (b) the field is exact so that the marginals are the prescribed ones ($F_1=\Fdata$, continuous and strictly increasing), and (c) the flow is well posed and integrated exactly, then the terminal map is forced to be
+    \[ x_1=\Fdata^{-1}\bigl(\Phi(x_0)\bigr)=T(x_0). \]
+    Notice that the coupling plays no role in this argument: the independent-coupling ODE has the \emph{same} exact terminal map $T$, only a different path. For a learned field the same statement holds with its own induced density $\rho^\theta_r$ instead of $\rho_r$, which need not equal the interpolation density of Part E.
+
+    \textbf{Numerical check.} Integrating the independent-coupling oracle ODE with an adaptive Runge--Kutta solver (rtol $10^{-11}$, atol $10^{-12}$) from 25 initial points in $[-3,3]$ gives $\max_z|x_1(z)-T(z)|=1.54\times10^{-11}$. So the terminal maps agree to solver tolerance, exactly as the theorem says. (E.2's example $x_0=1\mapsto2.2621$ is one of these points.)
+
+    \subpart{I.2. Conditional-target variance, kinetic energy, curvature}
+    For independent pairing, Gaussian conditioning gives $\Var(D-Z\mid V_r,C)=2-(2r-1)^2/v_r=1/v_r$, and the between-component part adds $((1-r)/v_r)^2\Var(\mu_C\mid V_r)$, so
+    \[ \E\bigl[\Var(D-Z\mid V_r)\bigr]=\frac1{v_r}+\Bigl(\frac{1-r}{v_r}\Bigr)^2\cdot16\,\E\bigl[R_+(V_r)R_-(V_r)\bigr], \]
+    which is $\Var(D)=4.84$ at $r=0$, peaks at $5.78$ near $r=0.2$, and falls to $1$ at $r=1$. Quadrature and integration over $r$ give the CFM loss floor $\E[\Var(D-Z\mid V_r)]=3.3114$, consistent with the measured irreducible loss $3.2953$ in G.2. For the quantile coupling, $V_r$ is a deterministic function of $Z$, so the conditional target is deterministic and this variance is exactly $0$. The measured held-out losses at the selected checkpoints reflect this: $3.328$ (independent), $0.0395$ (minibatch-sorted), $3\times10^{-5}$ (quantile).
+
+    \Needspace{12\baselineskip}
+    \begin{center}
+    {\small Table I.1: Path statistics from 20{,}000 trajectories with common initial noise (fine Heun grid). Kinetic energy $\E\int_0^1\dot x_r^2\dd r$, curvature $\E\int_0^1\ddot x_r^2\dd r$, and $W_2^2=\E[(T(Z)-Z)^2]=1.7262$ for comparison.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lccc}
+        \toprule
+        field & kinetic energy & curvature & remark \\
+        \midrule
+        independent, oracle $u^*$ & $2.6973$ & $17.179$ & curved paths, $\approx1.56\times$ the minimum energy \\
+        quantile, oracle $u_q$ & $1.7262$ & $0.0000$ & straight paths, energy $=W_2^2$ exactly \\
+        independent, learned (3 seeds) & $2.7683\pm0.0323$ & $16.83\pm1.36$ & \\
+        quantile, learned (3 seeds) & $1.7239\pm0.0027$ & $0.0217\pm0.0050$ & nearly straight \\
+        minibatch-sorted, learned (3 seeds) & $1.7157\pm0.0152$ & $0.278\pm0.125$ & almost straight, but not exactly \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    The Benamou--Brenier picture is visible numerically: the straight coupling attains the minimum kinetic energy $W_2^2$, and the independent coupling uses about $56\%$ more. This lower bound is a statement about exact transport between the true endpoint laws; for learned fields $W_2^2$ is only a reference value, because their induced endpoint laws need not equal $\pdata$. The learned fields nevertheless reproduce the geometry of their own coupling, which is the mechanism behind the sampling results below.
+
+    \subpart{I.3. Error at matched NFE}
+    \begin{center}
+    {\small Table I.2: $W_1$ to $\pdata$ for Euler sampling at matched NFE (mean $\pm$ between-model sd for learned fields; $n=20{,}000$). Different NFE budgets use independent evaluation noise; fields at the same NFE share the same initial particles. The separate paired integrator/convergence control is Table I.3.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lccccc}
+        \toprule
+        NFE & independent oracle & quantile oracle & independent learned & quantile learned & sorted learned \\
+        \midrule
+        1 & $1.9501$ & $0.0148$ & $1.8429\pm0.0654$ & $0.0216\pm0.0031$ & $0.1035\pm0.0118$ \\
+        2 & $1.0502$ & $0.0137$ & $1.0177\pm0.0778$ & $0.0194\pm0.0033$ & $0.0789\pm0.0095$ \\
+        4 & $0.5340$ & $0.0172$ & $0.5062\pm0.0468$ & $0.0190\pm0.0005$ & $0.0587\pm0.0075$ \\
+        8 & $0.2809$ & $0.0156$ & $0.2572\pm0.0335$ & $0.0183\pm0.0017$ & $0.0490\pm0.0054$ \\
+        16 & $0.1403$ & $0.0147$ & $0.1217\pm0.0298$ & $0.0149\pm0.0003$ & $0.0475\pm0.0145$ \\
+        32 & $0.0689$ & $0.0194$ & $0.0566\pm0.0244$ & $0.0199\pm0.0008$ & $0.0437\pm0.0101$ \\
+        100 & $0.0233$ & $0.0154$ & $0.0373\pm0.0076$ & $0.0155\pm0.0003$ & $0.0407\pm0.0146$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \Needspace{14\baselineskip}
+    \begin{center}
+    {\small Table I.3: Paired integrator/convergence control. Within each of three repetitions, every field and integrator uses the same 20{,}000 initial particles. Learned entries are mean $\pm$ sd across three models; oracle entries are mean $\pm$ sd across the three repetitions.}\\[2pt]
+    \footnotesize
+    \begin{tabular}{lcccc}
+        \toprule
+        field & Euler, 100 NFE & Heun, 100 NFE & Heun, 1000 NFE & Heun, 2000 NFE \\
+        \midrule
+        independent, oracle & $0.0282\pm0.0024$ & $0.0157\pm0.0053$ & $0.0157\pm0.0054$ & $0.0157\pm0.0054$ \\
+        quantile, oracle & $0.0157\pm0.0054$ & $0.0157\pm0.0054$ & $0.0157\pm0.0054$ & $0.0157\pm0.0054$ \\
+        independent, learned & $0.0376\pm0.0060$ & $0.0419\pm0.0077$ & $0.0420\pm0.0078$ & $0.0420\pm0.0078$ \\
+        quantile, learned & $0.0167\pm0.0010$ & $0.0166\pm0.0010$ & $0.0166\pm0.0010$ & $0.0166\pm0.0010$ \\
+        sorted, learned & $0.0372\pm0.0123$ & $0.0368\pm0.0127$ & $0.0368\pm0.0128$ & $0.0368\pm0.0128$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    For every field, the mean absolute $|W_1(\mathrm{Heun}\ 1000)-W_1(\mathrm{Heun}\ 2000)|$ is below $1.2\times10^{-6}$, and the largest individual difference is $1.44\times10^{-6}$. Thus the last two columns are converged for practical purposes. The quantile oracle changes by less than $6\times10^{-15}$ between these two budgets, as expected for straight paths.
+
+\Needspace{20\baselineskip}
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/I1_curves.pdf}\\
+    {\small Figure I.1: $W_1$ and KS to $\pdata$ versus Euler NFE for the three couplings (oracle and learned), grey band = iid baseline; right: the conditional-target variance of independent pairing (zero for the quantile coupling).}
+    \end{center}
+    \begin{center}
+    \includegraphics[width=\textwidth]{figures/I1_paths.pdf}\\
+    {\small Figure I.2: Trajectories from the same initial noise under the independent and quantile couplings, oracle and learned. The quantile paths are straight lines; the independent paths bend. The grey background in every panel is the independent-coupling reference $\rho_r$, included only for orientation: quantile-coupled and learned paths have different intermediate marginal laws.}
+    \end{center}
+
+    \textbf{Findings.} (1) With exact fields the mechanism is exactly as predicted: the independent-coupling Euler error decays like $1/N$ (0.281, 0.140, 0.069 at NFE $=8,16,32$), while the quantile-coupling Euler sampler is already at the iid baseline at \textbf{NFE $=1$}---a single Euler step is exact because the paths are straight. (2) The effect survives learning, and it is large: at NFE $=8$ the learned quantile model has $W_1=0.0183$ against $0.2572$ for independent pairing, a factor of $14$, and at NFE $=1$ it is $0.0216$ against $1.8429$ (independent coupling collapses all particles near $\E[D]=-0.4$ in one step). (3) The data-driven sorted coupling recovers only part of the benefit ($0.0490$ at NFE $=8$, $0.0407$ at NFE $=100$): its finite-batch pairing leaves a field error that straightness alone cannot remove. (4) Straightness does not change the exact terminal map: both oracle fields converge to the same $W_1=0.0157$ in Table I.3. Learned terminal maps need not agree: the converged values are $0.0420$ (independent), $0.0166$ (quantile) and $0.0368$ (sorted). The Euler/Heun shift is small relative to those learned--oracle gaps, so the remaining error is predominantly learned-field error rather than integration error.
+
+    \textbf{Was H1 confirmed?} The low-NFE part is confirmed with a much larger margin than the $3\times$ I asked for. The predicted equality at NFE $=100$ is \emph{not} confirmed: quantile $0.0155$ versus independent $0.0373$. It would also be unjustified to infer parity merely by increasing NFE: rank conservation applies to exact fields with their prescribed marginals, whereas learned ODEs have different induced endpoint laws, and larger NFE only removes discretization error. The paired control makes this explicit---even at Heun-2000 the independent learned model has $W_1=0.0420$ versus $0.0166$ for quantile, with Heun-1000/2000 differences below $1.5\times10^{-6}$. Thus the large-budget equality in H1 is not supported for these trained models; the earlier expectation of parity at larger NFE was too strong.
+
+    \textbf{Failure modes, observed versus predicted.} The valley-smoothing failure I predicted for the quantile field did \emph{not} occur in this 1D example: the deterministic target is easy to fit (field MSE $3\times10^{-5}$, versus $0.0065$ for independent pairing), and the learned paths are almost perfectly straight. The data-driven sorted coupling is less accurate (field MSE $0.0018$ against its large-batch limit), and the paired control shows why this is not primarily an integrator problem: its $W_1$ changes only from $0.0372$ at Euler-100 to $0.0368$ at Heun-2000. What this experiment cannot establish: the particular one-dimensional monotone quantile construction and the path-independence argument do not directly extend to higher dimensions, where there is no unique scalar quantile map and the terminal map can depend on the coupling. Steep-field effects may also be more serious there; a minibatch-OT batch-size sweep would be the next controlled experiment.
+
+    % =====================================================================
+    \par\bigskip{\noindent\Large\textbf{Conclusion}}\par\medskip
+
+    \textbf{Answer to the opening question.} All five samplers target the same non-Gaussian distribution because they are five ways of using \emph{one} object: a time-indexed family of Gaussian corruptions of $\pdata$, together with a conditional expectation taken given the noisy state. DDPM predicts $\E[Z\mid X_j]$, NCSN predicts $\E[-Z/\sigma\mid Y_\sigma]$ (a rescaled score), and CFM predicts $\E[D-Z\mid V_r]$. Exact sampling additionally requires the correct initial law and exact reverse kernels or exact integration, or the appropriate continuum/mixing limits, with the endpoint treatment made explicit. Under those conditions, discrete denoising, annealed Langevin dynamics, the reverse SDE, the probability-flow ODE and the flow-matching ODE all transport probability to $\pdata$ (or to an explicitly identified smoothed/truncated version of it). They differ in the probability path they choose and in the approximations they make, and those differences are exactly what the experiments measure.
+
+    \textbf{The six checklist questions.}
+    \begin{enumerate}[(i)]
+        \item \textbf{Common principle.} Regression toward a conditional expectation, with the orthogonal decomposition $\E[(U-g)^2]=\E[\Var(U\mid V)]+\E[(\E[U\mid V]-g)^2]$ (A.3). The noisy conditional target has irreducible variance, the learned optimum is the deterministic field $\E[U\mid V]$, and a positive weight depending only on the conditioning time/noise level does not move that optimum. DDPM, NCSN, VP and CFM are four instances of this single statement.
+        \item \textbf{Shared paths versus shared endpoints.} The DDPM chain and the VP SDE share \emph{exactly} the same marginals $p_t$, because (3) is the exact transition of the SDE; hence DDPM, the VP reverse SDE and the PF-ODE live on one path. NCSN's $q_\sigma$ is the same smooth family up to the rescaling $x=a(t)y$ (D.4), but its discrete levels, its Langevin sampler and its endpoint $\sigma_L=0.05$ differ. Linear FM uses a genuinely different path $\rho_r$ (component variance dipping to $1/2$), so it only shares the endpoint $\pdata$ with the others; FM on the reversed VP path would recover the PF-ODE exactly (E.4).
+        \item \textbf{Exact fields can still give wrong samples.} Only the exact reverse-mixture DDPM with the exact initial law $p_K$ is exact at every grid size (proved by induction and verified at intermediate times). Gaussian DDPM has a reverse-kernel error (visible at $K=100$), NCSN has finite-mixing and step-size errors plus residual smoothing at $\sigma_L$, the VP SDE and PF-ODE have discretization error and the $\delta$ truncation, and FM has ODE discretization error. Exact fields, correct initial law and exact integration are all needed for an exactness claim.
+        \item \textbf{SDE versus ODE.} With the exact score, the exact initial law and exact integration, the reverse SDE and the PF-ODE have the same one-time marginals $p_{1-\tau}$ but different paths (deterministic and order preserving in 1D versus stochastic). With a shared \emph{approximate} score they need not agree, and in my runs they do not: the same VP network produces mainly a mean/mode-weight shift under the SDE and a large variance distortion under the ODE, because their Fokker--Planck operators differ unless $\hat s$ is the score of the current marginal.
+        \item \textbf{What the finite-sample baseline buys.} At $n=20{,}000$ the iid baseline is $W_1=0.0166\pm0.0049$, KS $=0.0059\pm0.0013$. Differences below that scale are not resolved by my current repetitions, rather than being meaningless in principle; sharper paired tests or more samples could resolve them. The baseline lets me say that the good oracle methods are already at the sampling-noise floor by $N\approx250$, and that the NCSN and learned-model errors are real. Quality-versus-compute claims must be made against that floor, with between-run and within-run uncertainty separated.
+        \item \textbf{Research question and further evidence.} The observation that most directly suggested a question was the curvature of the FM trajectories together with the large Euler error at low NFE: does a straighter path remove it? Part I responds yes, for exact and learned fields, and also shows the limits (a data-driven coupling only partly helps, and the exact terminal map is unchanged). The second question raised by my results---why the learned VP/ODE models produce biased mode weights, and why more training only partly fixes it---is not resolved here; it would need mode-resolved field errors, a learning-rate/weighting study, and experiments in higher dimension where the valley between modes is harder to fit.
+    \end{enumerate}
+
+\end{homeworkProblem}
+\extramarks{Appendix}{Appendix}
+
+\section*{Appendix A: reproducibility record}
+
+\subpart{One command, code layout, execution order}
+From this directory: \texttt{.venv/bin/python run\_all.py} (about 40--45 minutes on a many-core CPU, no GPU needed), then \texttt{make} to compile the report. \texttt{run\_all.py} executes, in order, \texttt{hw4.partAF} (Parts A, C, E, F checks and Figure A.1), \texttt{hw4.partG} (pilot, oracle validation, training, learned samplers, field errors, budget check, ablations), \texttt{hw4.figures\_g}, \texttt{hw4.partI} (research extension and paired convergence control), and \texttt{hw4.figures\_i}. Each stage can also be run alone with \texttt{python -m hw4.<module>}. The package versions are pinned in \texttt{requirements.txt}.
+
+\begin{center}
+{\small Table A.2: Source files and their roles.}\\[2pt]
+\footnotesize\begin{tabular}{@{}l@{\quad}p{10.2cm}@{}}
+    \toprule
+    file & contents \\
+    \midrule
+    \texttt{hw4/data.py} & data generator, exact mixture laws, density/CDF, quantiles, sampling \\
+    \texttt{hw4/fields.py} & schedules, the single \texttt{corruption\_fields} routine, oracle fields \\
+    \texttt{hw4/samplers.py} & exact DDPM mixture, Gaussian DDPM, Langevin, VP SDE, PF-ODE, FM-ODE \\
+    \texttt{hw4/metrics.py} & exact-CDF $W_1$ (tails included), KS, moment/mass/responsibility diagnostics \\
+    \texttt{hw4/train.py} & MLP, objectives, conditioning, checkpoint selection, learned-field wrappers \\
+    \texttt{hw4/partAF.py}, \texttt{partG.py}, \texttt{partI.py} & experiments, writing CSV/JSON tables and checkpoints \\
+    \texttt{hw4/figures.py}, \texttt{figures\_g.py}, \texttt{figures\_i.py} & every figure in this report \\
+    \texttt{run\_all.py}, \texttt{requirements.txt}, \texttt{Makefile} & reproduction, pinned versions, report build \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\subpart{Environment, seeds, and compute}
+\textbf{Environment:} Python 3.13.9, NumPy 2.5.4, SciPy 1.18.1, PyTorch 2.14.1+cpu, pandas 3.1.0, Matplotlib 3.11.2; Linux x86\_64, AMD EPYC 9684X (CPU only, no GPU used). Training runs 12 jobs in parallel with 4 threads each; sampling and evaluation use 16 threads. Wall-clock times therefore describe this machine and this parallel layout, not a single-thread benchmark.
+
+\textbf{Seeds:} data 2026; training seeds 0, 1, 2; validation-noise seed 2027; field-error noise 2028 (Part I: 2029); NCSN pilot seed 31415. Part G sampling uses \texttt{SeedSequence([family, sampler\_id, N, model\_seed, rep])}: family 1 = oracle G.1, 2 = learned/oracle G.2 pairs (common random numbers), 3 = iid baseline, 4 = ablations; trajectory figures use 6/7. Part I NFE curves use \texttt{SeedSequence([5, nfe, rep])} (common initial particles across fields at the same NFE), path statistics use \texttt{SeedSequence([5, 0, 99])}, and the paired convergence control uses \texttt{SeedSequence([8, rep])} with the same initial particles across all fields and integrators within each repetition.
+
+\textbf{Model and optimizer:} 8{,}833 parameters per model ($6\to64\to64\to64\to1$, SiLU), the conditioning features listed in G.0; Adam with default betas, lr $10^{-3}$, batch 256, 5{,}000 updates per model and seed (20{,}000 in the documented budget check), validation every 250 updates on a fixed held-out batch of $4\times10{,}000$ perturbed points, checkpoint with the smallest held-out objective (Table G.1 lists the selected steps). Training wall time: 6--9 s per model at 5{,}000 updates, 28--37 s at 20{,}000.
+
+\textbf{Schedules, grids, tolerances:} VP $\beta(t)=0.1+19.9t$, $B(t)=0.1t+9.95t^2$, $\delta=10^{-3}$, uniform grid from $t=1$ to $\delta$; DDPM $K_{\mathrm{train}}=1000$ and $K=N$ at sampling with schedule (3), physical time $t_j=j/K$ passed to the network, $v_j=\tilde\beta_j$ for $j\ge2$, deterministic last step; NCSN $L=25$ geometric levels from 10 to $0.05$, $\gamma=0.1$ (pilot in Table C.1), $M=N/25$, $h_\ell=\gamma\sigma_\ell^2$; FM uniform grid in $r$ from 0 to 1. Heun uses $N/2$ steps and two evaluations per step. The only adaptive solve in the report is the Part I terminal-map check (RK45, rtol $10^{-11}$, atol $10^{-12}$). Bisection tolerances: $10^{-13}$ for $W_1$ crossings, $10^{-14}$ for the quantile transport map; the quantile field is tabulated on $360{,}001$ points in $[-9,9]$.
+
+\textbf{NFE accounting:} DDPM $K=N$ calls (including the deterministic last step), NCSN $25M=N$, VP reverse SDE $N$, PF-ODE/FM Euler $N$, Heun $N$ (two calls per step), posterior-mean cleanup $+1$ (reported at NFE $=1001$ and kept out of the main curves). The exact DDPM control is counted in transitions, not NFE. Sampling wall time at $N=1000$ per 20{,}000 samples: oracle $0.03$--$0.57$ s, learned $8$--$9$ s; see Tables G.3 and G.9.
+
+\textbf{Runtime:} the recorded full pipeline took 1{,}863 s (G.1 88 s, training of 12 models in parallel 13 s, G.2 samplers and field-swap 1{,}198 s, training-budget check 178 s, G.4 ablations 167 s, Part I 180 s, figures about 60 s). The additional paired convergence control took 570 s when run separately with the saved checkpoints, giving about 2{,}433 s (41 minutes) in total on this machine.
+
+\subpart{Machine-readable outputs}
+All numerical tables are in \texttt{results/}, grouped as follows:
+{\footnotesize\emergencystretch=3em\sloppy
+\begin{itemize}
+    \item Parts A, C, E, F: \texttt{partA\_checks.csv}, \texttt{partC\_checks.csv}, \texttt{partE\_checks.csv}, \texttt{partF.csv}; NCSN pilot: \texttt{C2\_gamma\_pilot.csv}.
+    \item G.1 and baseline: \texttt{G1\_oracle.csv}, \texttt{G1\_exact\_ddpm\_intermediate.csv}, \texttt{G3\_iid\_baseline.csv}.
+    \item G.2: \texttt{G2\_samplers.csv}, \texttt{G2\_field\_errors.csv}, \texttt{G2\_endpoint\_score\_errors.csv}, \texttt{G2\_field\_swap.csv}, \texttt{G2\_budget\_check.csv}, \texttt{G2\_budget\_check\_field\_errors.csv}.
+    \item G.4: \texttt{G4\_ddpm\_variance.csv}, \texttt{G4\_ncsn\_mixing.csv}, \texttt{G4\_ncsn\_levels.csv}.
+    \item Part I: \texttt{I1\_terminal\_map.csv}, \texttt{I1\_conditional\_variance.csv}, \texttt{I1\_nfe\_curves.csv}, \texttt{I1\_convergence\_reference.csv}, \texttt{I1\_path\_statistics.csv}, \texttt{I1\_field\_errors.csv}, \texttt{I1\_summary.json}.
+    \item Checkpoints \texttt{results/models/*.pt} (\texttt{long\_*}, \texttt{fmq\_*}, \texttt{fms\_*}); training histories and the full record in \texttt{train\_info.json}, \texttt{long\_train\_info.json}, \texttt{I1\_train\_info.json}, \texttt{repro.json}; run log \texttt{results/run\_all.log}.
+\end{itemize}\par}
+
+\section*{Appendix B: additional experimental notes}
+
+\textbf{Metric validation.} The exact $W_1$ routine was checked against brute-force trapezoid integration on $[-30,30]$ with $3\times10^6$ grid points (agreement to $\sim10^{-7}$) and against the two-sample estimator \texttt{scipy.stats.wasserstein\_distance} to the 200{,}000-point reference sample: the two agree up to $0.005$ in either direction, which is the reference sample's own noise. This is why the reported $W_1$ values use the exact CDF rather than a finite reference or a plotting window.
+
+\textbf{What is not shown in the main text.} Every budget, every repetition and every cleaned variant is in the CSVs, including the per-repetition values behind each mean $\pm$ sd. In particular the NCSN and VP cleaned outputs at NFE $=1001$ differ from the raw ones by less than $0.002$ in $W_1$, and the exact-DDPM intermediate checks at $K=100,250,500$ look like Table G.4.
+
+\Needspace{20\baselineskip}
+\begin{center}
+{\small Table B.1: Learned samplers at $N=1000$: mean $\pm$ model-to-model sd for the absolute-error and KS diagnostics in Tables G.8--G.9. The three sampling repetitions are averaged within each model first; the sd is then computed across the three model means with $\mathrm{ddof}=1$. Variance error is the absolute variance error, not the signed variance bias.}\\[2pt]
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+    \toprule
+    sampler & $|$mean err$|$ & $|$var err$|$ & KS & pos.\ mass err & resp.\ err \\
+    \midrule
+    DDPM & $0.0256\pm0.0205$ & $0.1494\pm0.0612$ & $0.0176\pm0.0032$ & $0.0111\pm0.0069$ & $0.0097\pm0.0072$ \\
+    NCSN & $0.1195\pm0.0694$ & $0.3368\pm0.1689$ & $0.0398\pm0.0147$ & $0.0258\pm0.0226$ & $0.0254\pm0.0228$ \\
+    VP-SDE & $0.1335\pm0.0087$ & $0.1582\pm0.1693$ & $0.0374\pm0.0026$ & $0.0240\pm0.0107$ & $0.0248\pm0.0106$ \\
+    PF-ODE Euler & $0.0506\pm0.0519$ & $0.6337\pm0.2817$ & $0.0411\pm0.0121$ & $0.0162\pm0.0132$ & $0.0171\pm0.0141$ \\
+    PF-ODE Heun & $0.0681\pm0.0682$ & $0.6168\pm0.2806$ & $0.0432\pm0.0132$ & $0.0197\pm0.0147$ & $0.0203\pm0.0158$ \\
+    FM Euler & $0.0176\pm0.0102$ & $0.1165\pm0.0547$ & $0.0156\pm0.0010$ & $0.0055\pm0.0026$ & $0.0054\pm0.0034$ \\
+    FM Heun & $0.0213\pm0.0056$ & $0.1017\pm0.0604$ & $0.0137\pm0.0023$ & $0.0045\pm0.0006$ & $0.0036\pm0.0004$ \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\section*{References}
+\begin{enumerate}[{[}1{]}]
+    \item J. Ho, A. Jain, P. Abbeel. \emph{Denoising Diffusion Probabilistic Models}. NeurIPS 2020 (DDPM construction, Algorithm 2, simplified objective).
+    \item Y. Song, S. Ermon. \emph{Generative Modeling by Estimating Gradients of the Data Distribution}. NeurIPS 2019 (NCSN, annealed Langevin, half-drift convention).
+    \item Y. Song et al. \emph{Score-Based Generative Modeling through Stochastic Differential Equations}. ICLR 2021 (reverse-time SDE, probability-flow ODE).
+    \item Y. Lipman et al. \emph{Flow Matching for Generative Modeling}. ICLR 2023 (conditional flow matching theorem).
+    \item P. Vincent. \emph{A Connection Between Score Matching and Denoising Autoencoders}. Neural Computation 2011 (denoising score matching).
+    \item A. Tong et al. \emph{Improving and Generalizing Flow-Based Generative Models with Minibatch Optimal Transport}. TMLR 2024 (the data-driven rank coupling used in Part I).
+\end{enumerate}
+
+
+\end{document}

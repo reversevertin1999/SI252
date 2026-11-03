@@ -1,0 +1,90 @@
+/home/jiangye/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-5b_988b1 because there was an issue with the default path (/home/jiangye/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+cell-1:111: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+                mean  variance           ess  mcse_mean  ess_per_second  acceptance  mean_error  variance_error  mcse_variance
+method                                                                                                                        
+MH          0.014833  0.987804   4613.493658   0.014633    5.444750e+04     0.44365    0.014833       -0.012196       0.021379
+HMC         0.000648  1.005719  14556.701335   0.008312    1.112340e+05     0.99695    0.000648        0.005719       0.010780
+Box-Muller -0.008474  0.979425  19737.571135   0.007044    2.457548e+07         NaN   -0.008474       -0.020575       0.009744
+CELL 1 elapsed 0.3529076129780151
+cell-1:111: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+                 mean  variance           ess  mcse_mean  ess_per_second  acceptance  mean_error  variance_error  mcse_variance
+method                                                                                                                         
+MH           0.497949  0.022496   3592.546136   0.002502    4.087458e+04    0.643850   -0.002051       -0.000232       0.000391
+HMC (logit)  0.500833  0.022607  17904.763092   0.001124    7.550972e+04    0.988850    0.000833       -0.000121       0.000267
+AR           0.500770  0.022832  20000.000000   0.001068    2.166164e+07    0.407231    0.000770        0.000105       0.000201
+AR theoretical acceptance: 0.40634920634920635
+CELL 4 elapsed 0.43700640404131263
+cell-7:36: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+        mean_X    mean_Y     var_X     var_Y   corr_XY        ESS_X        ESS_Y    MCSE_X    MCSE_Y   seconds
+rho                                                                                                           
+ 0.6 -0.001146  0.001875  1.014448  1.008947  0.600829  9518.187289  9611.601092  0.010324  0.010246  0.036506
+-0.6 -0.006885  0.005069  0.993856  0.994071 -0.604136  9083.501822  9453.684227  0.010460  0.010254  0.036574
+CELL 7 elapsed 0.16486122197238728
+cell-1:111: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+Quadrature reference: posterior mean=0.68448114, variance=0.03199973
+                    mean  variance          ess  mcse_mean  ess_per_second  acceptance  mean_error  variance_error  mcse_variance
+method                                                                                                                           
+Gibbs           0.689249  0.031995  5843.371393   0.002340   214048.019994         NaN    0.004768       -0.000005       0.000314
+MH (collapsed)  0.685042  0.032486  4115.688024   0.002809    45922.894653      0.5831    0.000560        0.000486       0.000522
+CELL 9 elapsed 0.2199784200056456
+cell-12:35: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+              mean  variance           ess  mcse_mean  exact_mean  exact_variance  MCSE_variance
+variable                                                                                        
+X         1.993630  3.262242  12518.501931   0.016143         2.0        3.333333       0.045115
+P         0.498905  0.083276  20270.647357   0.002027         0.5        0.083333       0.000317
+N         4.000020  3.940259  24453.610246   0.012694         4.0        4.000000       0.031062
+Empirical covariance matrix (X,P,N):
+ [[ 3.26224205e+00  3.31239526e-01  1.93212945e+00]
+ [ 3.31239526e-01  8.32760179e-02 -3.00948900e-03]
+ [ 1.93212945e+00 -3.00948900e-03  3.94025940e+00]]
+Exact covariance matrix (X,P,N):
+ [[3.33333333 0.33333333 2.        ]
+ [0.33333333 0.08333333 0.        ]
+ [2.         0.         4.        ]]
+CELL 12 elapsed 0.3566595279844478
+cell-14:29: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+cell-14:36: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+            mean  variance           ess  mcse_mean  ess_per_second  acceptance  mean_error  variance_error  mcse_variance
+method                                                                                                                    
+d=0.1   2.398495  0.694527     38.642723   0.134064      158.293991     0.97908   -0.001505       -0.105473       0.084576
+d=0.5   2.402512  0.820250    949.416826   0.029393     3881.869892     0.88642    0.002512        0.020250       0.032568
+d=1     2.377897  0.761747   3528.301605   0.014693    14264.323864     0.78066   -0.022103       -0.038253       0.013435
+d=5     2.403206  0.794974  11136.762117   0.008449    45537.912830     0.28494    0.003206       -0.005026       0.012231
+d=10    2.393697  0.801246   4866.910681   0.012831    19820.291938     0.14400   -0.006303        0.001246       0.018946
+d=100   2.405304  0.757014    371.346624   0.045150     1520.033948     0.01420    0.005304       -0.042986       0.061338
+Largest measured ESS per second: d=5
+Small-step versus moderate-step ESS: {'d=0.1': 38.64272283206675, 'd=1': 3528.3016049703488, 'd=5': 11136.762117405802}
+CELL 14 elapsed 1.656486973981373
+cell-1:111: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+            mean  variance           ess  mcse_mean  ess_per_second  acceptance  mean_error  variance_error  mcse_variance
+method                                                                                                                    
+MH      0.003302  1.687775   3461.195773   0.022082    3.984274e+04    0.468250    0.003302        0.021108       0.073663
+MALA    0.024156  1.557841   6217.511008   0.015829    5.158736e+04    0.830550    0.024156       -0.108826       0.047428
+HMC     0.003681  1.613288  13986.260891   0.010740    9.611050e+04    0.993800    0.003681       -0.053379       0.046984
+AR     -0.009704  1.716131  19848.814357   0.009298    1.362321e+07    0.725425   -0.009704        0.049464       0.040215
+AR envelope M=1.38028887; exact acceptance=0.72448602
+        P(|X|>3)  exact_tail      ESS_tail  ESS_X_squared
+method                                                   
+MH       0.03315    0.030099   4087.928936    2821.956082
+MALA     0.02765    0.030099   6402.003614    4576.095237
+HMC      0.02690    0.030099   9265.257992    5580.955857
+AR       0.03040    0.030099  19662.381842   19644.197831
+CELL 17 elapsed 0.48055001196917146
+cell-1:111: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+            mean  variance           ess  mcse_mean  ess_per_second  acceptance  mean_error  variance_error  mcse_variance
+method                                                                                                                    
+MH     -0.381263  4.802122   3489.675885   0.037096    3.719227e+04     0.49310    0.018737       -0.037878       0.058755
+MALA   -0.383564  4.840221    837.450652   0.076024    5.987286e+03     0.75985    0.016436        0.000221       0.071052
+HMC    -0.376961  4.888145   2260.380013   0.046503    6.751713e+03     0.99645    0.023039        0.048145       0.044714
+AR     -0.406742  4.849031  20000.000000   0.015571    4.997200e+06     0.26020   -0.006742        0.009031       0.031538
+         P(X>0)  exact_P(X>0)  MCSE_P(X>0)      ESS_sign  sign_changes
+method                                                                
+MH      0.40935       0.40455     0.007925   3849.460055          3396
+MALA    0.40940       0.40455     0.017919    753.086428           817
+HMC     0.40970       0.40455     0.012070   1660.082219          2567
+AR      0.40515       0.40455     0.003478  19918.988072          9621
+AR exact acceptance=0.25960026
+CELL 20 elapsed 0.6989395769778639
+TOTAL SECONDS 4.368028111988679
+PASS: all code cells execute and sample means are within six MCSEs.

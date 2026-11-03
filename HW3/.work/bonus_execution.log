@@ -1,0 +1,44 @@
+bonus_ executing code 1, cell 0: import sys
+  complete in 0.27s, 1 outputs
+Python: 3.13.9 | NumPy: 2.2.6 | SciPy: 1.16.3 | Matplotlib: 3.10.0
+Platform: Linux-6.8.0-90-generic-x86_64-with-glibc2.39 | machine: x86_64
+Fixed seeds are specified beside each experiment. All reported outputs are executed.
+
+bonus_ executing code 2, cell 2: import os
+  complete in 0.09s, 4 outputs
+CPU: x86_64 | logical CPUs: 384
+model name	: AMD EPYC 9684X 96-Core Processor
+Independent chain seeds: [16101, 16202, 16303, 16404, 16505, 16606, 16707, 16808]
+Warm-up / retained per chain: 5000 20000 | chains: 8
+Enumeration + function-definition setup seconds: 0.02334028296172619
+
+All-state exact-score / gradient-score equality verified.
+
+bonus_ executing code 3, cell 3: p16_methods = ['Gibbs','Uniform-Flip MH','Locally Balanced MH','GwG']
+  complete in 54.44s, 5 outputs
+J=0.20, Gibbs: retained sampling 11.13s
+J=0.20, Uniform-Flip MH: retained sampling 0.96s
+J=0.20, Locally Balanced MH: retained sampling 5.51s
+J=0.20, GwG: retained sampling 4.61s
+
+J=0.20; MH accept. NaN means N/A for Gibbs
+
+J=0.80, Gibbs: retained sampling 10.70s
+J=0.80, Uniform-Flip MH: retained sampling 0.94s
+J=0.80, Locally Balanced MH: retained sampling 5.40s
+J=0.80, GwG: retained sampling 4.47s
+
+J=0.80; MH accept. NaN means N/A for Gibbs
+
+LB and GwG retained trajectories match exactly at both interaction strengths.
+
+bonus_ executing code 4, cell 4: # Four required figure types for each interaction strength.
+  complete in 1.58s, 14 outputs
+All-chain mode diagnostics, J=0.2:
+
+All-chain mode diagnostics, J=0.8:
+
+bonus_ executing code 5, cell 7: p16_sensitivity = {0.0:p16_runs[0.2,'GwG']}
+  complete in 11.32s, 2 outputs
+bonus_ executing code 6, cell 10: p16_research_rows = []; p16_research_refs = {}; p16_research_runs = {}
+  complete in 25.45s, 3 outputs
