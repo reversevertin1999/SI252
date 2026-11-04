@@ -1,0 +1,2 @@
+pairwise detailed-balance checks: 470448  max relative violation: 0.0
+=> BD generator is reversible w.r.t. hard-core pi; stationary is exact.

@@ -1,0 +1,1565 @@
+\documentclass{article}
+
+\usepackage{fancyhdr}
+\usepackage{extramarks}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{amssymb,booktabs,array,needspace}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage[plain]{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumerate}
+\usepackage{hyperref}
+\usetikzlibrary{automata,positioning}
+
+%
+% Basic Document Settings
+%  
+                    
+\topmargin=-0.45in
+\evensidemargin=0in
+\oddsidemargin=0in
+\textwidth=6.5in
+\textheight=9.0in
+\headsep=0.25in
+
+\linespread{1.1}
+
+\pagestyle{fancy}
+\lhead{\hmwkAuthorName}
+\chead{\hmwkClass : \hmwkTitle}
+\rhead{\firstxmark}
+\lfoot{\lastxmark}
+\cfoot{\thepage}
+
+\renewcommand\headrulewidth{0.4pt}
+\renewcommand\footrulewidth{0.4pt}
+
+\setlength\parindent{0pt}
+
+%
+% Create Problem Sections
+%
+
+\newcommand{\enterProblemHeader}[1]{
+    \nobreak\extramarks{}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+    \nobreak\extramarks{Problem \arabic{#1} (continued)}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+}
+
+\newcommand{\exitProblemHeader}[1]{
+    \nobreak\extramarks{Problem \arabic{#1} (continued)}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+    \stepcounter{#1}
+    \nobreak\extramarks{Problem \arabic{#1}}{}\nobreak{}
+}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+		\node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
+
+
+\setcounter{secnumdepth}{0}
+\newcounter{partCounter}
+\newcounter{homeworkProblemCounter}
+\setcounter{homeworkProblemCounter}{1}
+
+%
+% Homework Problem Environment
+%
+% This environment takes an optional argument. When given, it will adjust the
+% problem counter. This is useful for when the problems given for your
+% assignment is not sequential.
+%
+
+\newenvironment{homeworkProblem}[1][-1]{
+    \ifnum#1>0
+        \setcounter{homeworkProblemCounter}{#1}
+    \fi
+    \section{Problem \arabic{homeworkProblemCounter}}
+    \setcounter{partCounter}{1}
+    \enterProblemHeader{homeworkProblemCounter}
+}{
+    \exitProblemHeader{homeworkProblemCounter}
+}
+
+%
+% Homework Details
+%   - Title
+%   - Class
+%   - Due date
+%   - Name
+%   - Student ID
+
+\newcommand{\hmwkTitle}{Homework 5}
+\newcommand{\hmwkClass}{SI252 Reinforcement Learning}
+\newcommand{\hmwkDueDate}{November 8, 2026}
+\newcommand{\hmwkAuthorName}{Jiangye}
+\newcommand{\hmwkAuthorID}{2026133019}
+
+
+%
+% Title Page
+%
+
+\title{
+    \vspace{2in}
+    \textmd{\textbf{\hmwkClass:\\  \hmwkTitle}}\\
+    \normalsize\vspace{0.1in}\small{Due\ on\ \hmwkDueDate\ at 22:59}\\
+	\vspace{4in}
+}
+
+\author{
+	Name: \textbf{\hmwkAuthorName} \\
+	Student ID: \hmwkAuthorID}
+\date{}
+
+\renewcommand{\part}[1]{\textbf{\large Part \Alph{partCounter}}\stepcounter{partCounter}\\}
+
+%
+% Various Helper Commands
+%
+
+% Useful for algorithms
+\newcommand{\alg}[1]{\textsc{\bfseries \footnotesize #1}}
+% For derivatives
+\newcommand{\deriv}[1]{\frac{\mathrm{d}}{\mathrm{d}x} (#1)}
+% For partial derivatives
+\newcommand{\pderiv}[2]{\frac{\partial}{\partial #1} (#2)}
+% Integral dx
+\newcommand{\dx}{\mathrm{d}x}
+% Alias for the Solution section header
+\newcommand{\solution}{\par\medskip\noindent\textbf{\large Solution}\par\smallskip}
+% Probability commands: Expectation, Variance, Covariance, Bias
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Bias}{\mathrm{Bias}}
+
+
+% Layout and helper commands.
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\hypersetup{hidelinks}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\subpart}[1]{\par\medskip\Needspace{5\baselineskip}\textbf{#1}\par\smallskip}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\maketitle
+\thispagestyle{empty}
+\clearpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+
+
+\begin{homeworkProblem}[1]
+\solution
+
+\subpart{(a) Interior stationary point via Lagrange multipliers.}
+Maximize $H(\mathbf p)=-\sum_{i=1}^n p_i\log p_i$ subject to $g(\mathbf p)=\sum_i p_i-1=0$.
+On the interior $p_i>0$, $H$ is smooth with $\partial H/\partial p_i=-(\log p_i+1)$.
+Introduce $L(\mathbf p,\lambda)=H(\mathbf p)-\lambda(\sum_i p_i-1)$. Stationarity gives
+\[
+-(1+\log p_i)-\lambda=0\quad\forall i
+\qquad\Longrightarrow\qquad
+p_i=e^{-1-\lambda}=:c\ \text{ for all }i,
+\]
+i.e.\ every stationary point is uniform. The constraint $\sum_i p_i=1$ pins $c=1/n$.
+So the only interior candidate is $\mathbf p^\star=(1/n,\dots,1/n)$, the uniform distribution.
+
+\emph{Status of the candidate.} $H$ is continuous on the compact simplex and strictly
+concave (Problem 4A2 or direct computation), so $\mathbf u$ is the unique global
+maximizer; parts (b)--(c) below give a self-contained proof of global optimality.
+
+\subpart{(b) Entropy as a KL divergence to the uniform.}
+For any $\mathbf p\in\Delta_n$,
+\[
+D_{\mathrm{KL}}(\mathbf p\,\|\,\mathbf u)
+=\sum_{i:p_i>0}p_i\log\frac{p_i}{1/n}
+=\sum_{i:p_i>0}p_i\log p_i+\log n\sum_{i:p_i>0}p_i
+=-H(\mathbf p)+\log n,
+\]
+using $\sum_{i:p_i>0}p_i=1$ and the convention $0\log 0=0$ (terms with $p_i=0$
+contribute nothing to either side). Rearranging,
+\[
+\boxed{\,H(\mathbf p)=\log n-D_{\mathrm{KL}}(\mathbf p\,\|\,\mathbf u).\,}
+\]
+
+\subpart{(c) Nonnegativity of $D_{\mathrm{KL}}$ and $H\le\log n$.}
+\emph{Step 1: $\log t\le t-1$ for $t>0$, with equality iff $t=1$} (strict concavity of
+$\log$; at $t=1$ both sides vanish). Put $r_i=p_i/u_i=n\,p_i\ge 0$. Then
+\[
+-D_{\mathrm{KL}}(\mathbf p\|\mathbf u)
+=\sum_{i:p_i>0}p_i\log\frac{u_i}{p_i}
+\le\sum_{i:p_i>0}p_i\Big(\frac{u_i}{p_i}-1\Big)
+=\sum_{i:p_i>0}u_i-\sum_{i:p_i>0}p_i
+\le 1-1=0 ,
+\]
+Each step is finite because the sum ranges over $p_i>0$ only; if $p_i=0$ the term is
+excluded by definition. Hence $D_{\mathrm{KL}}(\mathbf p\|\mathbf u)\ge 0$ for all
+$\mathbf p$, including boundary points, and by (b), $H(\mathbf p)\le\log n$.
+
+\emph{Step 2: equality.} Equality forces (i) $t=u_i/p_i=1$ whenever $p_i>0$, i.e.\
+$p_i=u_i=1/n$ on the support, and (ii) $\sum_{i:p_i>0}u_i=\sum_{i:p_i>0}p_i=1$, i.e.\
+the support is all of $\{1,\dots,n\}$. Both hold simultaneously iff $p_i=1/n$ for every
+$i$. Conversely $\mathbf u$ trivially achieves $D_{\mathrm{KL}}=0$, $H=\log n$.
+
+\emph{Conclusion.} $H(\mathbf p)\le\log n$ with equality iff $\mathbf p=\mathbf u$: the
+discrete uniform distribution is the unique global maximum-entropy distribution on a
+fixed finite support of size $n$. \hfill$\blacksquare$
+
+\subpart{(d) Why a fixed finite support is essential.}
+On $\mathcal X=\{1,\dots,n\}$ the number $n$ is fixed, and $\log n$ bounds the entropy;
+the normalizing constant $n$ is what makes ``uniform'' well defined. If the support is
+allowed to grow, uniformity no longer pins down a distribution: the uniform law on
+$\{1,\dots,m\}$,
+\[
+p^{(m)}_i=\frac1m\,\ind\{1\le i\le m\},
+\qquad
+H(p^{(m)})=\log m\xrightarrow[m\to\infty]{}\infty .
+\]
+So on a countably infinite support there is \emph{no} uniform probability distribution
+(a constant pmf cannot sum to 1), and the maximum-entropy problem has no solution:
+entropy can be increased without bound by spreading mass over more and more points.
+Maximizing entropy over distributions on $\mathbb N$ is ill-posed -- one must add
+constraints (e.g.\ a fixed mean, which leads to the geometric distribution) or
+regularize. In short: ``maximum entropy'' is meaningful only relative to a fixed
+reference measure with \emph{finite} partition function; $\log n= \log Z$ with
+$Z=n<\infty$ is exactly that condition.
+
+\end{homeworkProblem}
+
+\begin{homeworkProblem}[2]
+\solution
+
+\subpart{(a) Variational derivation of the Gaussian.}
+With functional Lagrange multipliers $a,b,c$ for normalization, mean, and variance,
+consider
+\[
+\mathcal L[p]=\int_{\RR} -p\log p\,\dx
+-a\Big(\int p\,\dx-1\Big)
+-b\Big(\int x p\,\dx-\mu\Big)
+-c\Big(\int (x-\mu)^2 p\,\dx-\sigma^2\Big).
+\]
+Taking a pointwise (G\^ateaux) variation $p\to p+\varepsilon\eta$ with
+$\int\eta\,\dx=0$ and setting the first variation to zero for all such $\eta$ gives,
+wherever $p(x)>0$,
+\[
+-(1+\log p(x))-a-bx-c(x-\mu)^2=0
+\quad\Longrightarrow\quad
+p(x)=\exp\!\big(a'+b'x+c'x^2\big)
+\]
+for constants $a',b',c'$ (absorbing the linear relabeling of $b,c$ into $b',c'$).
+Hence any interior stationary density has the form $p(x)=\exp(a+bx+cx^2)$.
+
+\emph{Matching the constraints.} Normalizability forces $c<0$. Matching mean $\mu$ and
+variance $\sigma^2$: write $p(x)=\exp(a+bx+cx^2)$; completing the square gives
+$p(x)=K\exp(c(x-x_0)^2)$ with $x_0=-b/2c$; this is a $N(x_0,s^2)$ density with
+$1/(2s^2)=-c$, so necessarily $x_0=\mu$, $s^2=\sigma^2$. The unique stationary density
+is
+\[
+\boxed{\;q(x)=\frac{1}{\sqrt{2\pi\sigma^2}}\exp\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big).\;}
+\]
+(Any other $(a,b,c)$ satisfying the constraints equals this one; the constraints
+determine $b,c$ uniquely and then $a$ by normalization.)
+
+\subpart{(b) From KL to entropy.}
+\[
+D_{\mathrm{KL}}(p\|q)=\int p(x)\log\frac{p(x)}{q(x)}\dx
+=\int p\log p-\int p\log q
+=-h(p)-\int p\log q .
+\]
+Now $\log q(x)=-\tfrac12\log(2\pi\sigma^2)-\frac{(x-\mu)^2}{2\sigma^2}$, so using
+$\int p=1$, $\int x p=\mu$, $\int(x-\mu)^2p=\sigma^2$:
+\[
+-\int p\log q=\tfrac12\log(2\pi\sigma^2)+\frac{\sigma^2}{2\sigma^2}
+=\tfrac12\log(2\pi\sigma^2)+\tfrac12=\tfrac12\log(2\pi e\sigma^2).
+\]
+Therefore
+\[
+\boxed{\;D_{\mathrm{KL}}(p\|q)=\tfrac12\log(2\pi e\sigma^2)-h(p).\;}
+\]
+
+\subpart{(c) Global optimality.}
+$D_{\mathrm{KL}}(p\|q)\ge0$ (same proof as in 1(c), now with densities; equality iff
+$p=q$ a.e.). By (b),
+\[
+h(p)=\tfrac12\log(2\pi e\sigma^2)-D_{\mathrm{KL}}(p\|q)\le\tfrac12\log(2\pi e\sigma^2),
+\]
+with equality iff $p=q$ a.e.\ (both constraints are satisfied by $q$ itself). Hence
+among all densities on $\RR$ with mean $\mu$ and variance $\sigma^2$, the Gaussian
+$N(\mu,\sigma^2)$ is the unique maximum-entropy distribution, up to equality a.e.
+\hfill$\blacksquare$
+
+\subpart{(d) Why fixing the variance is essential.}
+The upper bound $\tfrac12\log(2\pi e\sigma^2)$ \emph{diverges} as $\sigma^2\to\infty$.
+With only the mean fixed, take $X_s\sim N(\mu,s^2)$ (all feasible):
+\[
+h(X_s)=\tfrac12\log(2\pi e\,s^2)\xrightarrow[s\to\infty]{}\infty .
+\]
+No density maximizes entropy under a mean constraint alone: the supremum is $+\infty$
+and it is not attained. Constraints on the ``spread'' (variance, or another moment
+making $Z(\lambda)$ finite) are exactly what make the maximum-entropy problem on $\RR$
+well posed -- this is the $Z(\lambda)<\infty$ condition of Problem 3.
+
+\end{homeworkProblem}
+
+\begin{homeworkProblem}[3]
+\solution
+Throughout, $Z(\boldsymbol\lambda)=\int_\mathcal X\exp(\sum_k\lambda_k f_k)\,\mathrm d\mu$,
+and all candidate densities below exist only where $Z(\boldsymbol\lambda)<\infty$.
+
+\subpart{(a) Variational derivation.}
+Let
+\[
+\mathcal L[p]=H(p)+\lambda_0\Big(\int p\,\mathrm d\mu-1\Big)
++\sum_{k=1}^m\lambda_k\Big(\int f_kp\,\mathrm d\mu-c_k\Big).
+\]
+For a strictly positive interior stationary solution, set the G\^ateaux variation
+$p\to p+\varepsilon\eta$ (with $\eta$ arbitrary, $\int\eta\,d\mu=0$) to zero:
+\[
+-(1+\log p(x))+\lambda_0+\sum_k\lambda_k f_k(x)=0\quad\text{for all }x,
+\]
+i.e.\ $\log p(x)=\lambda_0-1+\sum_k\lambda_k f_k(x)$. Exponentiating and normalizing,
+\[
+p_{\boldsymbol\lambda}(x)=\frac{\exp\big(\sum_{k=1}^m\lambda_k f_k(x)\big)}{Z(\boldsymbol\lambda)},
+\]
+where the additive constant $\lambda_0-1$ is absorbed into $Z$. Such a density exists
+only when $0<Z(\boldsymbol\lambda)<\infty$: $Z=0$ is impossible ($e^{(\cdot)}>0$);
+$Z=\infty$ means $p_\lambda$ is not normalizable, i.e.\ no probability density of this
+form exists.
+
+\subpart{(b) Moment matching $\iff$ $\nabla A(\lambda)=c$.}
+With $A(\boldsymbol\lambda)=\log Z(\boldsymbol\lambda)$ and differentiation under the
+integral sign,
+\[
+\frac{\partial A}{\partial\lambda_k}
+=\frac1Z\int f_k(x)\exp\Big(\sum_l\lambda_lf_l(x)\Big)\,\mathrm d\mu
+=\E_{p_\lambda}[f_k(X)] .
+\]
+Therefore the moment constraints $\E_p[f_k]=c_k$, $k=1,\dots,m$, hold at
+$p=p_\lambda$ \emph{if and only if} $\nabla A(\boldsymbol\lambda)=\mathbf c$.
+
+\subpart{(c) Global optimality via KL.}
+Let $\lambda^\star$ satisfy $\nabla A(\lambda^\star)=\mathbf c$ and
+$p^\star=p_{\lambda^\star}$. For any feasible $p$ (i.e.\ $\int p=1$, $\int f_kp=c_k$):
+\[
+D_{\mathrm{KL}}(p\|p^\star)
+=\int p\log\frac{p}{p^\star}\,\mathrm d\mu
+=\int p\log p-\int p\log p^\star
+=-H(p)-\int p\Big({-}\log Z(\lambda^\star)+\sum_k\lambda^\star_k f_k\Big)\mathrm d\mu .
+\]
+The last integral equals $-\int p\log Z\,\mathrm d\mu+\sum_k\lambda_k^\star\int f_kp\,\mathrm d\mu
+=-A(\lambda^\star)+(\lambda^\star)^\top\mathbf c$ by feasibility. Hence
+\[
+\boxed{\;H(p)=A(\lambda^\star)-(\lambda^\star)^\top\mathbf c-D_{\mathrm{KL}}(p\|p^\star)\;}
+\]
+Since $D_{\mathrm{KL}}(p\|p^\star)\ge0$ with equality iff $p=p^\star$ a.e.\ (Problem
+1(c) argument, valid for densities; note $\{p>0\}$ suffices for the inequality chain),
+\[
+H(p)\le A(\lambda^\star)-(\lambda^\star)^\top\mathbf c
+\quad\text{with equality iff } p=p^\star \text{ a.e.}
+\]
+So whenever the moment-matching exponential family member exists, it is the unique
+maximum-entropy solution (up to a.e.\ equality). \hfill$\blacksquare$
+
+\subpart{(d) Convex dual.}
+Differentiating twice under the integral,
+\[
+\frac{\partial^2A}{\partial\lambda_i\partial\lambda_j}
+=\Cov_{p_\lambda}\big(f_i(X),f_j(X)\big),
+\]
+because $\partial^2Z/\partial\lambda_i\partial\lambda_j=\int f_if_je^{(\cdot)}d\mu$ and
+combining with first derivatives yields the covariance. The covariance matrix of a
+random vector is positive semidefinite, so $\nabla^2A\succeq0$ and $A$ is convex.
+
+Define $g(\lambda)=A(\lambda)-\lambda^\top\mathbf c$. Then
+$\nabla g(\lambda)=\E_{p_\lambda}[\mathbf f(X)]-\mathbf c$,
+which vanishes exactly at the moment-matching $\lambda^\star$. Since $g$ is convex, any
+root of $\nabla g$ is a global minimizer, so
+\[
+\min_\lambda\; A(\lambda)-\lambda^\top\mathbf c
+\]
+solves the moment-matching problem. Moreover the minimum value equals the maximum
+entropy:
+\[
+g(\lambda^\star)=A(\lambda^\star)-(\lambda^\star)^\top\mathbf c
+=\max_p H(p),
+\]
+where the last equality is part (c). The maximum-entropy primal problem and this convex
+dual are equivalent (strong duality holds under the stated regularity: the primal is
+feasible, the exponential-family solution exists, and both optima are attained at the
+same object).
+
+\subpart{(e) Familiar special cases.}
+\textbf{(i)} $m=0$: $Z=n$, $p^\star_i=1/n$: uniform. \quad
+\textbf{(ii)} $f_1=x,f_2=x^2$: $p^\star\propto e^{\lambda_1x+\lambda_2x^2}$; finiteness
+of $Z$ needs $\lambda_2<0$; completing the square yields
+$N(\mu,\sigma^2)$ with the constraints fixing $\lambda_1=+\mu/\sigma^2$,
+$\lambda_2=-1/(2\sigma^2)$. \quad
+\textbf{(iii)} $X=[0,\infty)$, $\E X=m$: $p^\star(x)=\frac1m e^{-x/m}$ ($x\ge0$),
+i.e.\ $\mathrm{Exp}(1/m)$ (mean $m$), $H=1+\log m$.
+
+\end{homeworkProblem}
+
+
+\begin{homeworkProblem}[4]
+\solution
+Notation: $\Delta(\mathcal X)=\{\pi\in\RR^{\mathcal X}:\pi_x\ge0,\ \sum_x\pi_x=1\}$,
+$H(\pi)=-\sum_x\pi_x\log\pi_x$ (with $0\log0=0$),
+$J_\beta(\pi)=\E_\pi[\varphi]+\frac1\beta H(\pi)$,
+$G_\beta=\frac1\beta\log\sum_xe^{\beta\varphi(x)}$, $N=|\mathcal X|\ge2$.
+We will repeatedly use
+\[
+\pi_{\beta,x}:=\frac{e^{\beta\varphi(x)}}{Z_\beta},\qquad Z_\beta=\sum_xe^{\beta\varphi(x)} .
+\]
+
+\part{Part A: existence and strict concavity}
+
+\subpart{A1: continuity and attainment.}
+On $\Delta(\mathcal X)$, $x\mapsto x\log x$ (extended by $0\log0=0$) is continuous on
+$[0,1]$: as $x\downarrow0$, $x\log x\to0$, matching the defined value. Hence
+$H(\pi)=-\sum_x\pi_x\log\pi_x$, a finite sum of continuous functions, is continuous on
+$\Delta(\mathcal X)$, and so is the linear $\E_\pi[\varphi]=\sum_x\pi_x\varphi(x)$;
+therefore $J_\beta$ is continuous on $\Delta(\mathcal X)$, \emph{including at boundary
+points} where some $\pi_x=0$ (the convention $0\log0=0$ is exactly what makes the
+entropy term continuous there). The simplex $\Delta(\mathcal X)$ is closed and bounded
+in $\RR^N$, hence compact. A continuous function on a compact set attains its maximum
+(Weierstrass). So $\max_{\pi\in\Delta}J_\beta(\pi)$ exists and is achieved at some
+$\pi^\star\in\Delta(\mathcal X)$ (a fortiori the supremum in (V) is a maximum).
+
+\subpart{A2: strict concavity and uniqueness.}
+\emph{$H$ is strictly concave.} Let $\pi\ne\pi'$ in $\Delta$, $\alpha\in(0,1)$, and
+$\pi''=\alpha\pi+(1-\alpha)\pi'$.
+\emph{Claim: $h(t):=t\log t$ is strictly convex on $[0,\infty)$ (with $h(0)=0$).}
+On $(0,\infty)$, $h''(t)=1/t>0$, so $h$ is strictly convex on the open half-line. It
+remains to check segments touching the endpoint $t=0$: for $s>0$ and $\alpha\in(0,1)$,
+\[
+h\big((1-\alpha)s\big)=(1-\alpha)h(s)+(1-\alpha)s\log(1-\alpha)<(1-\alpha)h(s)
++(1-\alpha)\underbrace{h(0)}_{=0},
+\]
+since $\log(1-\alpha)<0$. So $h$ is strictly convex on $[0,\infty)$ including $t=0$.
+Applying this coordinatewise, for every $x$ with $\pi_x\ne\pi'_x$,
+\[
+\pi''_x\log\pi''_x<\alpha\,\pi_x\log\pi_x+(1-\alpha)\pi'_x\log\pi'_x ,
+\]
+and for $\pi_x=\pi'_x$ equality holds trivially. Since $\pi\ne\pi'$, some coordinate
+differs, and summing the strict inequalities over the differing coordinates yields
+\[
+H(\pi'')>\alpha H(\pi)+(1-\alpha)H(\pi').
+\]
+So $H$ is strictly concave on $\Delta(\mathcal X)$ (full boundary included).
+
+\emph{$J_\beta$ has at most one maximizer.} $J_\beta=\E_\pi[\varphi]+\frac1\beta H(\pi)$
+is a linear functional plus a positive multiple of a strictly concave function, hence
+strictly concave. If $\pi^\star\ne\pi^{\star\star}$ were both maximizers with value
+$J^\star$, strict concavity at $\alpha=\tfrac12$ gives
+$J_\beta(\tfrac12\pi^\star+\tfrac12\pi^{\star\star})>J^\star$, contradicting maximality.
+Hence at most one maximizer; with A1, exactly one, and (V)'s max is attained uniquely.
+
+\emph{Why a Hessian on strictly positive coordinates is not a complete boundary
+argument.} The Hessian $\nabla^2J_\beta=\frac1\beta\,\mathrm{diag}(-1/\pi_x)$ is defined
+only where $\pi_x>0$ for all $x$; at $\pi_x=0$ the second derivative blows up. Strict
+concavity on the \emph{relative interior} $\{\pi:\pi_x>0\ \forall x\}$ does not rule out
+maximizers on lower-dimensional faces, since the interior is not compact and the
+boundary is not covered by any Hessian computation. One needs either a global argument
+valid on the closed simplex (as above: strict concavity of $t\log t$ up to $t=0$) or an
+explicit boundary exclusion (Part C1). A2 provides the former.
+
+\part{Part B: Method I -- Fenchel biconjugation}
+
+\subpart{B1: gradient, Hessian, convexity of $g_\beta$.}
+$g_\beta(u)=\frac1\beta\log\sum_xe^{\beta u_x}$ is smooth (log-sum-exp). Writing
+$\sigma_x(u)=e^{\beta u_x}/\sum_y e^{\beta u_y}$ (the softmax weights),
+\[
+\frac{\partial g_\beta}{\partial u_x}=\sigma_x(u),
+\qquad
+\frac{\partial^2g_\beta}{\partial u_x\partial u_y}
+=\beta\,\sigma_x(u)\big(\ind\{x=y\}-\sigma_y(u)\big).
+\]
+The Hessian equals $\beta(\mathrm{diag}(\sigma)-\sigma\sigma^\top)$, the covariance
+matrix of the random vector that equals $e_x$ with probability $\sigma_x$. It is
+positive semidefinite: $v^\top\nabla^2g_\beta\,v
+=\beta\big[\sum_x\sigma_xv_x^2-(\sum_x\sigma_xv_x)^2\big]
+=\beta\,\Var_\sigma[V]\ge0$. So $g_\beta$ is convex. It is finite everywhere, hence
+proper; it is continuous, hence closed (lsc); being a convex lsc proper function,
+Fenchel--Moreau applies: $g_\beta=g_\beta^{**}$.
+
+\emph{Not strictly convex.} $g_\beta(u+c\mathbf 1)=\frac1\beta\log\big(e^{\beta c}\sum_xe^{\beta u_x}\big)
+=g_\beta(u)+c$ for any $c\in\RR$: along the direction $\mathbf 1=(1,\dots,1)$,
+$g_\beta$ is affine, with second derivative $\beta\,\Var_\sigma[\text{constant}]=0$.
+So $\nabla^2g_\beta$ has the null direction $\mathbf1$, and $g_\beta$ is \emph{not}
+strictly convex on $\RR^{\mathcal X}$. (It is strictly convex modulo additive constants,
+i.e.\ on the quotient $\RR^{\mathcal X}/\RR\mathbf1$; this is exactly the additive
+freedom that will appear in B3.)
+
+\subpart{B2: $g_\beta^*(\pi)=+\infty$ off the simplex.}
+By definition $g_\beta^*(\pi)=\sup_{u\in\RR^{\mathcal X}}
+\big[\langle\pi,u\rangle-g_\beta(u)\big]$.
+
+\emph{Case $\sum_x\pi_x\ne1$.} Take $u=c\mathbf1$; then
+$g_\beta(c\mathbf1)=\frac1\beta\log\big(N\,e^{\beta c}\big)=c+\frac{\log N}{\beta}$,
+so the objective equals $c\big(\sum_x\pi_x-1\big)-\frac{\log N}\beta$, which tends to
+$+\infty$ as $c\to+\infty$ if $\sum_x\pi_x>1$, and to $+\infty$ as $c\to-\infty$ if
+$\sum_x\pi_x<1$. Hence $g_\beta^*(\pi)=+\infty$.
+
+\emph{Case $\sum_x\pi_x=1$ with some $\pi_i<0$.} Take $u=u^{(-t)}$ with $u_i=-t$,
+$u_x=0$ for $x\ne i$, and let $t\to+\infty$. Then
+\[
+\langle\pi,u^{(-t)}\rangle-g_\beta(u^{(-t)})
+=-\pi_i\,t-\frac1\beta\log\big(e^{-\beta t}+N-1\big)
+\ \longrightarrow\ +\infty ,
+\]
+because $-\pi_i>0$ makes $-\pi_it\to+\infty$ while
+$\frac1\beta\log(e^{-\beta t}+N-1)\to\frac1\beta\log(N-1)$ stays bounded. Hence
+$g_\beta^*(\pi)=+\infty$. \hfill$\blacksquare$
+
+\subpart{B3: conjugate at interior $\pi$.}
+Let $\pi\in\Delta$ with $\pi_x>0$ for all $x$. Maximize
+$f(u)=\langle\pi,u\rangle-g_\beta(u)$ over all $u\in\RR^{\mathcal X}$. Stationarity:
+$\pi_x=\sigma_x(u)$ for every $x$, i.e.\ $e^{\beta u_x}/\sum_ye^{\beta u_y}=\pi_x$,
+i.e.
+\[
+u_x=\frac1\beta\log\pi_x+c\ \text{ for a common }c\in\RR .
+\]
+Conversely every $u$ of this form is stationary. \emph{All maximizers are of this
+form and the supremum is attained:} since $f(u+c\mathbf1)=f(u)$ (objective invariant
+under adding constants: $\langle\pi,\mathbf1\rangle=1$, $g_\beta(u+c\mathbf1)=g_\beta(u)+c$),
+we may quotient by $\RR\mathbf1$; on the quotient $g_\beta$ is strictly convex (B1),
+so $f$ is strictly concave on the quotient and its stationary point is the unique
+global maximizer there; lifting back, the maximizer set is
+$\{\,u^\star+c\mathbf1: c\in\RR\,\}$ with $u^\star_x=\frac1\beta\log\pi_x$.
+Evaluating:
+\[
+g_\beta^*(\pi)=\langle\pi,u^\star\rangle-g_\beta(u^\star)
+=\frac1\beta\sum_x\pi_x\log\pi_x-\frac1\beta\log\sum_x\pi_x
+=\frac1\beta\sum_x\pi_x\log\pi_x ,
+\]
+using $\sum_x\pi_x=1$. Global optimality is certified by strict concavity on the
+quotient (equivalently: by concavity, any stationary point of a concave function is a
+global maximizer; no boundary escape is possible since along $\RR\mathbf1$ the
+objective is constant and along transverse directions the strict concavity forces
+decay).
+
+\subpart{B4: conjugate at boundary $\pi$.}
+Let $S=\mathrm{supp}(\pi)=\{x:\pi_x>0\}$, $|S|=s<N$, $\pi\in\Delta$.
+
+\emph{Upper bound.} For any $u$, using $e^{\beta u_x}\le\sum_{y}e^{\beta u_y}$,
+\[
+g_\beta(u)=\frac1\beta\log\sum_xe^{\beta u_x}\ \ge\ \frac1\beta\log\sum_{x\in S}e^{\beta u_x},
+\]
+and the same calculation as B3 applied to the smaller log-sum-exp over $S$ (with
+$\sum_{x\in S}\pi_x=1$) gives
+\[
+\langle\pi,u\rangle-\frac1\beta\log\sum_xe^{\beta u_x}
+\le\langle\pi,u\rangle-\frac1\beta\log\sum_{x\in S}e^{\beta u_x}
+\le\frac1\beta\sum_{x\in S}\pi_x\log\pi_x=\frac1\beta\sum_{x}\pi_x\log\pi_x .
+\]
+So $g_\beta^*(\pi)\le\frac1\beta\sum_x\pi_x\log\pi_x$.
+
+\emph{Lower bound (matching).} Following the hint: fix $u^{(c)}$ with
+$\beta u^{(c)}_x=\log\pi_x$ for $x\in S$ and $\beta u^{(c)}_x=-c$ for $x\notin S$,
+$c>0$. Then
+\[
+g_\beta^*(\pi)\ge f(u^{(c)})
+=\frac1\beta\sum_{x\in S}\pi_x\log\pi_x
+-\frac1\beta\log\Big(\underbrace{\sum_{x\in S}\pi_x}_{=1}+(N-s)e^{-c}\Big)
+\xrightarrow[c\to\infty]{}\frac1\beta\sum_{x\in S}\pi_x\log\pi_x .
+\]
+Hence $g_\beta^*(\pi)=\frac1\beta\sum_x\pi_x\log\pi_x$ also at boundary points.
+\emph{The supremum is not attained by any finite $u$:} stationarity $\pi_x=\sigma_x(u)$
+would force $\sigma_x(u)=0$, impossible for finite $u$ (softmax weights are strictly
+positive). So at boundary $\pi$ the conjugate is a supremum approached but not attained
+-- consistent with $g_\beta$ being differentiable everywhere.
+
+\subpart{B5: biconjugation gives (V).}
+Combining B2--B4:
+\[
+g_\beta^*(\pi)=
+\begin{cases}
+\dfrac1\beta\displaystyle\sum_{x\in\mathcal X}\pi_x\log\pi_x, & \pi\in\Delta(\mathcal X),\\[2mm]
++\infty, & \pi\notin\Delta(\mathcal X).
+\end{cases}
+\]
+Since $g_\beta$ is proper, convex, and closed, Fenchel--Moreau gives $g_\beta=g_\beta^{**}$
+everywhere. Evaluate at $u=\boldsymbol\varphi=(\varphi(x))_x$: for $\pi\notin\Delta$,
+$g_\beta^*(\pi)=+\infty$, so the objective $\langle\pi,\boldsymbol\varphi\rangle
+-g_\beta^*(\pi)=-\infty$ and such $\pi$ never attain the sup; hence
+\[
+g_\beta(\boldsymbol\varphi)
+=\sup_{\pi}\Big[\langle\pi,\boldsymbol\varphi\rangle-g_\beta^*(\pi)\Big]
+=\sup_{\pi\in\Delta}\Big[\sum_x\pi_x\varphi(x)+\frac1\beta\Big(-\sum_x\pi_x\log\pi_x\Big)\Big]
+=\sup_{\pi\in\Delta}J_\beta(\pi).
+\]
+Dividing by $\beta$'s partner: $g_\beta(\boldsymbol\varphi)=\frac1\beta\log\sum_xe^{\beta\varphi(x)}
+=G_\beta$. This is exactly (V). The supremum is a \emph{maximum} by A1 (continuity on
+the compact simplex). The maximizer: by A2 it is unique; and it is attained in the
+relative interior -- from B3, the unique stationary point of
+$\pi\mapsto\langle\pi,\varphi\rangle-g_\beta^*(\pi)$ computed there is
+$\pi_x=e^{\beta\varphi(x)}/\sum_ye^{\beta\varphi(y)}=\pi_{\beta,x}$
+(take $u=\boldsymbol\varphi$ in the stationarity relation $\pi=\sigma(u)$).
+Hence $\pi_\beta$ is the unique maximizer and $G_\beta=J_\beta(\pi_\beta)$. \hfill$\blacksquare$
+
+\part{Part C: Method II -- Lagrange multipliers}
+
+\subpart{C1: no boundary maximizer.}
+Let $\pi\in\Delta$ with $\pi_i=0<\pi_j$ and
+$\pi^{(\varepsilon)}=\pi+\varepsilon e_i-\varepsilon e_j$, feasible for
+$0<\varepsilon<\pi_j$. Since $\varphi$ is linear in $\pi$,
+\[
+J_\beta(\pi^{(\varepsilon)})-J_\beta(\pi)
+=\varepsilon\big(\varphi(i)-\varphi(j)\big)+\frac1\beta\Big[
+h(\varepsilon)-h(0)+\big(h(\pi_j-\varepsilon)-h(\pi_j)\big)\Big],
+\]
+where $h(t)=-t\log t$. Here $h(0)=0$, and as $\varepsilon\downarrow0$
+\[
+h(\varepsilon)=-\varepsilon\log\varepsilon>0\ \text{(dominant)},
+\qquad
+h(\pi_j-\varepsilon)-h(\pi_j)=-\varepsilon h'(\pi_j)+O(\varepsilon^2)
+\]
+with $h'(\pi_j)=-\log\pi_j-1$ bounded near $\pi_j>0$. So
+\[
+\frac{J_\beta(\pi^{(\varepsilon)})-J_\beta(\pi)}{\varepsilon}
+=\varphi(i)-\varphi(j)+\frac1\beta\Big[\frac{h(\varepsilon)}{\varepsilon}-h'(\pi_j)\Big]+O(\varepsilon)
+\xrightarrow[\varepsilon\downarrow0]{}+\infty,
+\]
+because $\frac{h(\varepsilon)}{\varepsilon}=-\log\varepsilon\to+\infty$. Hence the
+difference quotient diverges to
+$+\infty$: for small $\varepsilon$, $J_\beta(\pi^{(\varepsilon)})>J_\beta(\pi)$, and no
+$\pi$ with a zero coordinate and a positive coordinate can be a maximizer. Since
+$N\ge2$, every boundary point of the simplex has some zero and some positive
+coordinate, so \emph{every maximizer lies in the relative interior} (all coordinates
+positive).
+
+\emph{Why one cannot simply differentiate $-\pi_x\log\pi_x$ at $\pi_x=0$:} the map
+$t\mapsto t\log t$ is not differentiable-extendible at $0$ in the sense needed: its
+derivative $\log t+1\to-\infty$ as $t\downarrow0$. The first-order expansion used
+above is one-sided and unbounded, so a KKT stationarity computation performed under
+the assumption of differentiability at the boundary is illegitimate; C1 replaces it
+with a direct perturbation argument.
+
+\subpart{C2: stationarity equations and their solution.}
+With the sign convention
+\[
+L(\pi,\lambda)=\sum_x\pi_x\varphi(x)+\frac1\beta\sum_x\big(-\pi_x\log\pi_x\big)
++\lambda\Big(1-\sum_x\pi_x\Big),
+\]
+any interior maximizer $\pi^\star$ (exists by A1, interior by C1) satisfies, for every
+$x$,
+\[
+0=\frac{\partial L}{\partial\pi_x}=\varphi(x)-\frac1\beta(\log\pi_x+1)-\lambda .
+\]
+(Here differentiating $-\pi_x\log\pi_x$ is legitimate because C1 guarantees
+$\pi^\star_x>0$.) Solving,
+\[
+\log\pi^\star_x=\beta\big(\varphi(x)-\lambda\big)-1
+\quad\Longrightarrow\quad
+\pi^\star_x=C\,e^{\beta\varphi(x)},\qquad C=e^{-1-\beta\lambda}.
+\]
+Normalization $\sum_x\pi^\star_x=1$ gives $C=1/Z_\beta$ with
+$Z_\beta=\sum_xe^{\beta\varphi(x)}$, i.e.\ $e^{-1-\beta\lambda}=1/Z_\beta$, so
+$\lambda=(\log Z_\beta-1)/\beta$. Explicitly,
+\[
+\pi^\star_x=\pi_{\beta,x}=\frac{e^{\beta\varphi(x)}}{\sum_ye^{\beta\varphi(y)}} .
+\]
+
+\emph{Sign and scaling check.} The stationarity equation carries the factor
+$+\frac1\beta$ on the entropy bonus, and the exponential enters with $+\beta\varphi(x)$:
+with the opposite sign on $\beta$ the ``stationary'' distribution would concentrate on
+the \emph{minimum} of $\varphi$, contradicting the direct evaluation
+$J_\beta(\pi_\beta)$ below. The multiplier $\lambda$ is a Lagrange multiplier for the
+normalization constraint; its value is $(\log Z_\beta-1)/\beta$, which is \emph{not}
+the optimal value $G_\beta$ -- one must compute $J_\beta(\pi^\star)$ explicitly, as
+follows.
+
+\subpart{C3: certification of the optimum and the value.}
+By A1 a maximizer $\pi^\star$ exists; by C1 it is interior; by C2 the only interior
+stationary point is $\pi_\beta$; hence $\pi^\star=\pi_\beta$. This chain -- existence
+(Weierstrass), boundary exclusion (C1), stationarity (C2) -- already identifies the
+unique maximizer; strict concavity (A2) is then an independent certificate that no
+\emph{other} stationary point or boundary point can tie, and that the stationary point
+is a global maximum (a concave function's stationary point is a global maximizer).
+
+Value: using $\sum_x\pi_{\beta,x}\varphi(x)$ and
+$\log\pi_{\beta,x}=\beta\varphi(x)-\log Z_\beta$,
+\[
+J_\beta(\pi_\beta)=\E_{\pi_\beta}[\varphi]+\frac1\beta\E_{\pi_\beta}[-\log\pi_\beta]
+=\E_{\pi_\beta}[\varphi]+\frac1\beta\Big(\log Z_\beta-\beta\,\E_{\pi_\beta}[\varphi]\Big)
+=\frac{\log Z_\beta}{\beta}=G_\beta .
+\]
+Together: $\max_{\pi\in\Delta}J_\beta(\pi)=G_\beta$ attained uniquely at $\pi_\beta$,
+which is (V). \hfill$\blacksquare$
+
+\part{Part D: Method III -- KL divergence}
+
+\subpart{D1: nonnegativity.}
+For $\pi\in\Delta$ and strictly positive $q\in\Delta$,
+\[
+D_{\mathrm{KL}}(\pi\|q)=\sum_{x:\pi_x>0}\pi_x\log\frac{\pi_x}{q_x}.
+\]
+Using $\log t\le t-1$ ($t>0$, equality iff $t=1$) with $t=q_x/\pi_x$:
+\[
+-D_{\mathrm{KL}}(\pi\|q)=\sum_{x:\pi_x>0}\pi_x\log\frac{q_x}{\pi_x}
+\le\sum_{x:\pi_x>0}(q_x-\pi_x)\le\sum_xq_x-\sum_{x:\pi_x>0}\pi_x=1-1=0 .
+\]
+So $D_{\mathrm{KL}}\ge0$, including when some $\pi_x=0$ (those terms are simply
+absent; the final inequality only becomes tighter). Equality requires
+$q_x/\pi_x=1$ for all $x$ with $\pi_x>0$ \emph{and} $\sum_{x:\pi_x>0}q_x=1$, i.e.\
+$\mathrm{supp}(\pi)=\mathcal X$ and $q=\pi$ there; since $q$ is strictly positive and
+$\pi$ has the same support, $\pi=q$. Conversely $\pi=q$ gives $D_{\mathrm{KL}}=0$. So
+equality iff $\pi=q$.
+
+\subpart{D2: the exact gap identity.}
+Let $q=\pi_\beta$ (strictly positive). Expand
+$\log\pi_{\beta,x}=\beta\varphi(x)-\log Z_\beta=\beta\varphi(x)-\beta G_\beta$:
+\[
+D_{\mathrm{KL}}(\pi\|\pi_\beta)
+=\sum_{x:\pi_x>0}\pi_x\log\pi_x-\sum_{x:\pi_x>0}\pi_x\log\pi_{\beta,x}
+=\sum_x\pi_x\log\pi_x-\beta\sum_x\pi_x\varphi(x)+\log Z_\beta\sum_x\pi_x ,
+\]
+where extending the first two sums to all $x$ is safe because terms with $\pi_x=0$
+vanish ($0\log0=0$ and $\pi_x\cdot\text{finite}=0$). Using $\sum\pi_x=1$,
+$\log Z_\beta=\beta G_\beta$:
+\[
+D_{\mathrm{KL}}(\pi\|\pi_\beta)
+=-H(\pi)-\beta\,\E_\pi[\varphi]+\beta G_\beta
+=\beta\big(G_\beta-J_\beta(\pi)\big),
+\]
+i.e.
+\[
+\boxed{\ G_\beta-J_\beta(\pi)=\tfrac1\beta D_{\mathrm{KL}}(\pi\|\pi_\beta)\ },\qquad\pi\in\Delta .
+\]
+Every zero coordinate is handled by the exclusion in the defining sum plus the
+continuous extension $0\log0=0$, as noted.
+
+\subpart{D3: conclusion of (V).}
+By D1, $D_{\mathrm{KL}}(\pi\|\pi_\beta)\ge0$; by D2,
+\[
+J_\beta(\pi)=G_\beta-\tfrac1\beta D_{\mathrm{KL}}(\pi\|\pi_\beta)\le G_\beta,
+\]
+for every $\pi\in\Delta$, with equality iff $\pi=\pi_\beta$ (D1's equality condition;
+$\pi_\beta$ itself is feasible and strictly positive). Hence
+$\max_{\pi\in\Delta}J_\beta(\pi)=G_\beta$, the maximum is attained, and the maximizer
+is unique: $\pi_\beta=e^{\beta\varphi}/Z_\beta$. This proves (V) with attainment and
+uniqueness, without differentiating $J_\beta$ and without reference to Parts B--C.
+\hfill$\blacksquare$
+
+\part{Part E: unification}
+
+\subpart{E1: the Fenchel--Young gap is the KL gap.}
+By B5, $g_\beta^*(\pi)=\frac1\beta\sum_x\pi_x\log\pi_x$ on $\Delta$. The Fenchel--Young
+gap at $(\varphi,\pi)$ is
+\[
+g_\beta(\varphi)+g_\beta^*(\pi)-\langle\pi,\varphi\rangle
+=G_\beta+\frac1\beta\sum_x\pi_x\log\pi_x-\E_\pi[\varphi]
+=G_\beta-J_\beta(\pi)
+\]
+(after multiplying through: $J_\beta=\E_\pi[\varphi]+\frac1\beta H$ and
+$H=-\sum\pi\log\pi$). By D2 this equals $\frac1\beta D_{\mathrm{KL}}(\pi\|\pi_\beta)$.
+\emph{Agreement with C's stationarity equations:} the gap vanishes iff $\pi=\pi_\beta$;
+and differentiating $\langle\pi,\varphi\rangle-g_\beta^*(\pi)$ (B-route optimality)
+gives $\varphi(x)-\frac1\beta(\log\pi_x+1)=\mu$, i.e.\ $\pi_x\propto e^{\beta\varphi(x)}$
+-- precisely C2's normalized stationarity condition. The three routes thus meet at the
+same point: the Gibbs distribution $\pi_\beta$.
+
+\subpart{E2: bounds on $G_\beta$ and exactness of (V).}
+Let $M=\max_x\varphi(x)$ and let $x^\star$ achieve it.
+
+\emph{Upper bound.} $Z_\beta=\sum_xe^{\beta\varphi(x)}\le N e^{\beta M}$, so
+$G_\beta\le M+\frac{\log N}{\beta}$. Equality iff every summand attains the bound,
+i.e.\ $e^{\beta\varphi(x)}=e^{\beta M}$ for all $x$, i.e.\ $\varphi$ is constant on
+$\mathcal X$; then $G_\beta=M+\frac{\log N}\beta$ exactly. If $\varphi$ is non-constant,
+the inequality is strict.
+
+\emph{Lower bound.} $Z_\beta\ge e^{\beta M}$, so $G_\beta\ge M$. For finite $\beta$ and
+$N\ge2$, equality requires $\sum_xe^{\beta\varphi(x)}=e^{\beta M}$, i.e.\
+$\varphi(x)=-\infty$ off the maximizers -- impossible since $\varphi$ is finite
+everywhere. So the lower bound is never attained at finite $\beta$ (it is approached as
+$\beta\to\infty$: $G_\beta\to M$).
+
+\emph{Exact vs approximate.} (V) is an exact variational identity:
+$G_\beta=\max_\pi J_\beta(\pi)$ with no gap, attained by $\pi_\beta$. Replacing $M$ by
+$G_\beta$ (i.e.\ using $G_\beta$ as a surrogate for the hard max
+$M=\max_x\varphi(x)$) is an \emph{approximation}: it incurs the error
+$0\le G_\beta-M\le\frac{\log N}\beta$, vanishing only in the zero-temperature limit
+$\beta\to\infty$. This is exactly the ``soft-max vs max'' trade-off that underlies, for
+instance, the annealing algorithms of Problem 5.
+
+\end{homeworkProblem}
+
+\begin{homeworkProblem}[5]
+\solution
+\textbf{Setup.} The conflict graph (Figure~\ref{fig:graph}) has $|V|=24$, $|E|=36$,
+every vertex of degree $3$:
+\begin{itemize}\itemsep2pt
+\item \emph{Inner vertices $1$--$12$}: four vertex-disjoint triangles
+  $T_1=\{1,5,9\}$, $T_2=\{2,6,10\}$, $T_3=\{3,7,11\}$, $T_4=\{4,8,12\}$;
+\item \emph{Outer vertices $13$--$24$}: the $12$-cycle $13\!-\!14\!-\cdots-\!24\!-\!13$;
+\item \emph{Spokes} $i\leftrightarrow i{+}12$, $i=1,\dots,12$.
+\end{itemize}
+A schedule is an independent set $x\subseteq V$ (no two scheduled links conflict);
+the objective is $\max|x|$. Because each inner triangle is a clique, a feasible
+schedule activates \emph{at most one} vertex per triangle, so $|x\cap\{1,\dots,12\}|\le
+4$; the outer cycle contributes at most $6$; hence $\alpha(G)\le 10$. To sharpen,
+suppose $|x\cap V_{\mathrm{out}}|=6$: on the $12$-cycle this forces exactly the
+alternating pattern, i.e.\ all even or all odd positions $\{13,\dots,24\}$ (the only
+$6$-subsets of a cycle with no two adjacent). The $6$ busy outer vertices block their
+$6$ spokes. Triangle $T_1=\{1,5,9\}$ has spokes landing on $\{13,17,21\}$,
+$T_2=\{2,6,10\}$ on $\{14,18,22\}$, $T_3=\{3,7,11\}$ on $\{15,19,23\}$, $T_4=\{4,8,12\}$
+on $\{16,20,24\}$. Each alternating set (even or odd positions) meets each of these
+spoke triples in either all $3$ or $0$ vertices: e.g.\ the odd set $\{13,15,\dots,23\}$ covers $\{13,17,21\}$ and
+$\{15,19,23\}$ entirely, leaving $T_1,T_3$ fully blocked and $T_2,T_4$ fully free (the
+even set is symmetric). Thus exactly two triangles can contribute an inner vertex,
+one each: $|x|\le6+2=8<10$ whenever the outer part is maximal. Hence $|x|=10$ is impossible:
+if $|x_{\mathrm{out}}|=6$ then $|x|\le8$; if $|x_{\mathrm{out}}|\le5$ then
+$|x|\le5+4=9$. Either way $\alpha\le9$. Exhaustive enumeration (code) confirms
+$\alpha(G)=9$ with exactly \emph{168} optimal schedules, each using $4$ inner vertices
+(one per triangle) and $5$ outer vertices. The independence polynomial
+(Table~\ref{tab:indpoly}) has $10$ nonzero coefficients; their sum is
+$P_G(1)=30{,}247$, the total number of independent sets.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{fig/conflict_graph.png}
+\caption{The 24-link conflict graph: inner triangles $\{1,5,9\}$, $\{2,6,10\}$,
+$\{3,7,11\}$, $\{4,8,12\}$; outer cycle $13$--$24$; spokes $i\leftrightarrow i{+}12$.
+Red vertices form one of the $168$ maximum independent sets,
+$\{1,2,4,7,15,17,20,22,24\}$ ($|S|=9$).}
+\label{fig:graph}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{l|rrrrrrrrrr}
+$s$ & 0&1&2&3&4&5&6&7&8&9\\ \hline
+$\#$ IS of size $s$ & 1&24&240&1300&4152&7980&9038&5652&1692&168
+\end{tabular}
+\caption{Independence polynomial $P_G(x)=\sum_{s=0}^{9}c_sx^s$, computed exactly by
+depth-first enumeration with pruning (integer arithmetic, no truncation). Coefficients
+sum to $P_G(1)=30{,}247$ independent sets; $\alpha=9$; $\#$MIS $=c_9=168$.}
+\label{tab:indpoly}
+\end{table}
+
+\textbf{Common framework.} All algorithms sample the hard-core (Gibbs) measure
+\[
+\pi_\lambda(x)=\frac{\lambda^{|x|}\,\ind\{x\ \text{independent}\}}{Z_\lambda},
+\qquad Z_\lambda=\sum_{x\ \mathrm{IS}}\lambda^{|x|},
+\]
+with activity $\lambda=e^{\beta}$. This is the Gibbs distribution of Problem 4 with
+potential $\varphi(x)=|x|$: $\pi_\lambda(x)\propto e^{\beta\varphi(x)}$, and by
+Problem 4E2, drawing from $\pi_\lambda$ at large $\lambda$ returns near-maximal sets
+(Table~\ref{tab:lam}: at $\lambda=20$ a stationary sample is optimal with probability
+$0.63$; at $\lambda=100$, $0.91$). All the dynamics below are reversible w.r.t.\
+$\pi_\lambda$, verified in code against the exact pmf of $|S|$ obtained from
+$P_G$ (Figure~\ref{fig:tv}). Mixing then differs \emph{by algorithm}, which is
+the subject of (d).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{l|cccccc}
+$\lambda$ & 1 & 5 & 10 & 20 & 50 & 100\\ \hline
+$E_{\pi_\lambda}|S|$ & 5.612 & 7.699 & 8.225 & 8.565 & 8.811 & 8.903\\
+$P_{\pi_\lambda}(|S|=9)$ & 0.006 & 0.205 & 0.416 & 0.627 & 0.823 & 0.906
+\end{tabular}
+\caption{Exact hard-core statistics from the independence polynomial
+(Table~\ref{tab:indpoly}). The inverse temperature is $\beta=\log\lambda$
+($\pi_\lambda(x)\propto e^{\beta|x|}$): sampling and optimization meet at large
+$\lambda$ (Problem 6).}
+\label{tab:lam}
+\end{table}
+
+\subpart{(a) DTMC algorithm: single-site Metropolis--Hastings.}
+\textbf{Design.} State space $\Omega=\{$independent sets$\}$. One step: pick site
+$i\sim\mathrm{Unif}\{1,\dots,24\}$; if $x_i=1$, propose removal; if $x_i=0$ and no
+neighbor of $i$ is active, propose addition; otherwise the move is rejected (the
+hard-core constraint makes the flip infeasible). Accept a feasible removal with
+probability $\min\{1,1/\lambda\}$ and a feasible addition with probability
+$\min\{1,\lambda\}$.
+
+\textbf{Transition probabilities.} For $y=x\oplus e_i$ (symmetric difference) and
+$y$ feasible:
+\[
+P(x,y)=\tfrac1{24}\min\Big\{1,\frac{\pi_\lambda(y)}{\pi_\lambda(x)}\Big\}
+=\begin{cases}\frac1{24}\min\{1,\lambda\}, & x_i=0,\\[1mm]
+\frac1{24}\min\{1,\lambda^{-1}\}, & x_i=1,\end{cases}
+\]
+and $P(x,x)=1-\sum_{y\ne x}P(x,y)\ge0$: rejected and infeasible proposals produce
+self-loops. (Since $\pi_\lambda(y)/\pi_\lambda(x)=\lambda^{|y|-|x|}=\lambda^{\pm1}$ for
+single-site moves.)
+
+\textbf{Stationary distribution.} $\pi_\lambda$ satisfies detailed balance: for a
+feasible pair $x,y=x\oplus e_i$,
+\[
+\pi_\lambda(x)P(x,y)=\frac{\lambda^{|x|}}{Z_\lambda}\cdot\frac1{24}\min\{1,\lambda^{|y|-|x|}\}
+=\frac{\lambda^{|y|}}{Z_\lambda}\cdot\frac1{24}\min\{1,\lambda^{|x|-|y|}\}
+=\pi_\lambda(y)P(y,x),
+\]
+using $\min\{1,a\}=\min\{1,a^{-1}\}\,a$ for $a>0$. The chain is irreducible on
+$\Omega$ (any independent set reaches $\emptyset$ by removals, and $\emptyset$ reaches
+any independent set by feasible additions), and aperiodic (self-loops). Hence
+$\pi_\lambda$ is the unique stationary distribution and
+$d_{\mathrm{TV}}(\mathcal L(X_t),\pi_\lambda)\to0$ geometrically fast on the finite
+state space; the practical convergence rate is governed by the spectral gap, see (d).
+
+\textbf{Convergence for optimization.} Let $T_{\mathrm{hit}}=\min\{t:|X_t|=9\}$. By
+irreducibility on the finite state space, $\PP(T_{\mathrm{hit}}<\infty)=1$ and
+$\E T_{\mathrm{hit}}<\infty$. Two standard benchmarks:
+\emph{(i) Kac's lemma} -- if the chain is started from the stationary distribution
+\emph{conditioned on being at a MIS} (the return-time experiment), the expected return
+time to the MIS class is
+\[
+\E_{\pi_\lambda(\cdot\mid\mathrm{MIS})}\bigl[T^+_{\mathrm{MIS}}\bigr]
+=\frac{1}{\pi_\lambda(\mathrm{MIS})}\approx 1.6\quad(\lambda=20),
+\]
+and one \emph{unconditioned} stationarity draw hits a MIS with probability $0.63$.
+\emph{(ii) The cold-start hitting time} is a genuinely different quantity: it has no
+simple closed form, but is finite for every algorithm by irreducibility, and we
+measure it directly -- the cold-start mean is $3.7\times10^2$ steps for DTMC-MH
+(Table~\ref{tab:results}). Note it exceeds $1/\pi$ even though $\pi$-draws would give
+exactly the geometric mean $1/\pi$: the chain must first climb from $\emptyset$ and
+its autocorrelation slows the search relative to fresh independent draws.
+
+\subpart{(b) Four CTMC algorithms.}
+In continuous time, links carry independent Poisson clocks; a uniformization viewpoint
+makes all constructions exact and simulatable. We present \emph{five} chains --
+Glauber (b1), color-class block (b2), birth--death (b3), triangle heat-bath (b4),
+spoke-pair heat-bath (b5) -- and prove at the generator level that they realize
+\emph{four genuinely different dynamics}: (b3) is exactly (b1) on a faster clock
+(proved entrywise), while (b2), (b4), (b5) have pairwise-distinct jump supports that
+no rescaling of a single-site generator can reproduce. For each we derive the
+generator $q(x,y)$ (diagonal included) and verify detailed balance. Below
+$\mathcal N(i)$
+denotes the neighbors of $i$, $n_i(x)=\sum_{j\in\mathcal N(i)}x_j$, and
+$x\oplus\{i\}$ flips site $i$.
+
+\textbf{(b1) Glauber / heat-bath dynamics.} Link $i$ rings at rate $1$
+($\mathrm{Exp}(1)$ clock); at a ring, $x_i$ is \emph{resampled} from its conditional
+distribution under $\pi_\lambda$ given all other coordinates:
+\[
+\PP(x_i=1\mid x_{-i})=\frac{\lambda\,\ind\{n_i(x)=0\}}{1+\lambda\,\ind\{n_i(x)=0\}}
+=: p_i(x).
+\]
+Generator:
+\[
+q(x,y)=\begin{cases}
+p_i(x), & y=x\cup\{i\},\ x_i=0,\\
+1-p_i(x), & y=x\setminus\{i\},\ x_i=1,\\
+-\sum_{i}\big[\ind\{x_i=0\}p_i(x)+\ind\{x_i=1\}(1-p_i(x))\big], & y=x .
+\end{cases}
+\]
+(If a neighbor is active, $p_i=0$: the link switches off at its next ring.)
+\emph{Stationarity:} for the pair $(x,\,x\cup\{i\})$ with $n_i(x)=0$,
+\[
+\pi_\lambda(x)\,p_i(x)=\frac{\lambda^{|x|}}{Z}\cdot\frac{\lambda}{1+\lambda}
+=\frac{\lambda^{|x|+1}}{Z}\cdot\frac{1}{1+\lambda}
+=\pi_\lambda(x\cup\{i\})\,\big(1-p_i(x\cup\{i\})\big),
+\]
+and both sides vanish when $n_i(x)>0$: detailed balance, hence reversibility.
+\emph{Distributed:} each link needs only its own clock and its neighbors' states.
+
+\textbf{(b2) Block heat-bath on ring color classes.} The outer cycle $13$--$24$ is
+$2$-colorable: $C_{\mathrm{odd}}=\{13,15,17,19,21,23\}$ and
+$C_{\mathrm{even}}=\{14,16,18,20,22,24\}$; vertices within a class are pairwise
+non-adjacent, so \emph{conditional on the rest, the six class coordinates are
+independent}. Each class carries a rate-$1$ clock; at a ring the whole class is
+resampled from its conditional law (a product of per-vertex heat-bath conditionals,
+each vertex's feasibility depending on its neighbors). Inner vertices $1$--$12$ keep
+rate-$2$ per-site heat-bath clocks (they have no color class -- the triangles make the
+inner graph non-bipartite), which keeps the chain irreducible. A class event can flip
+\emph{several} sites at once: e.g.\ from $x=\{13\}$ (all else idle) the chain jumps to
+$y=\{15,19,23\}$ in a single event with rate
+\[
+q(x,y)=\Big(\tfrac{\lambda}{1+\lambda}\Big)^{3}\Big(\tfrac{1}{1+\lambda}\Big)^{3}>0,
+\]
+a rate that no single-site chain has ($q_{(b1)}(x,y)=0$ since $|x\oplus y|>1$):
+\emph{the generator is not a multiple of any single-site generator}.
+\emph{Generator, general form:} for a class $C$ with clock rate $r_C=1$ and any two
+states $x\ne y$ agreeing outside $C$ ($y_{-C}=x_{-C}$),
+\[
+q(x,y)=r_C\,\pi_\lambda(y_C\mid x_{-C})
+:=r_C\,\prod_{v\in C}\frac{\lambda^{\ind\{y_v=1\}\ind\{n_v(x)=0\}}\ (1+\lambda)^{\ind\{n_v(x)>0,\ y_v=0\}}}{1+\lambda}
+\]
+(the per-vertex conditionals are independent given the rest because $C$ is an
+independent set and each $v\in C$ sees only $x_{-C}$), summed over the two class
+clocks and the $12$ inner per-site clocks (rate $2$ each). Writing $K_C(x,y)$ for the
+conditional resampling probability and letting $\mathcal B$ denote the $14$ blocks
+(two classes of rate $1$, twelve inner sites of rate $2$), the diagonal is
+\emph{not} $-\sum_B r_B$: a ring may redraw the current block state, so the true exit
+rate discounts the self-redraw probability,
+\[
+q(x,x)=-\sum_{B\in\mathcal B}r_B\bigl[1-K_B(x,x)\bigr],
+\qquad q(x,y)=\sum_{B\supseteq\text{ supp}(x\oplus y)}r_B\,K_B(x,y)\ \ (y\ne x),
+\]
+with rows summing to zero by construction (our simulator keeps null rings as self-loops
+exactly as specified). \emph{Detailed balance:} both $q(x\mid y)$ and $q(y\mid x)$ factor as products of the same per-site
+conditionals evaluated at the shared boundary; for each vertex $v\in C$ the local
+balance $\pi_v(1\,|\,\text{rest})\pi_v(\text{rest})=\pi_v(0\,|\,\text{rest}\cup\{v\})
+\pi_v(\text{rest}\cup\{v\})$ holds as in (b1), and multiplying over the (conditionally
+independent) vertices of the class gives $\pi_\lambda(x)q(x,y)=\pi_\lambda(y)q(y,x)$;
+the inner single-site part is (b1) restricted to inner vertices. Verified numerically
+on the full $30{,}247$-state space (zero violations in $2\times10^5$ sampled pairs).
+\emph{Distributed:} class updates are synchronous per bank; six outer links update
+concurrently.
+
+\textbf{(b3) Birth--death dynamics (time-rescaling control).} Each addable idle link ($x_i=0$, $n_i(x)=0$)
+carries a birth clock of rate $\lambda$; each active link carries a death clock of
+rate $1$:
+\[
+q(x,y)=\begin{cases}\lambda,& y=x\cup\{i\},\ x_i=0,\ n_i(x)=0,\\
+1,& y=x\setminus\{i\},\ x_i=1,\end{cases}
+\qquad q(x,x)=-\big(\lambda\,c(x)+|x|\big),
+\]
+with $c(x)=\#\{$addable sites$\}$. \emph{Stationarity:} for a feasible pair
+$x\leftrightarrow y=x\oplus\{i\}$,
+\[
+\pi_\lambda(x)\,q(x,y)=\frac{\lambda^{|x|}}{Z}\cdot\lambda
+=\frac{\lambda^{|x|+1}}{Z}\cdot1=\pi_\lambda(y)\,q(y,x),
+\]
+so $\pi_\lambda$ is reversible. \emph{But:} comparing rates pair by pair,
+\[
+\frac{q_{\mathrm{BD}}(x,\,x\cup\{i\})}{q_{\mathrm{Glauber}}(x,\,x\cup\{i\})}
+=\frac{\lambda}{\lambda/(1+\lambda)}=1+\lambda,\qquad
+\frac{q_{\mathrm{BD}}(x,\,x\setminus\{i\})}{q_{\mathrm{Glauber}}(x,\,x\setminus\{i\})}
+=\frac{1}{1/(1+\lambda)}=1+\lambda,
+\]
+\emph{and} the diagonals satisfy $r_{\mathrm{BD}}(x)=\lambda c(x)+|x|
+=(1+\lambda)\,r_{\mathrm{Glauber}}(x)$ identically in $x$. So
+\[
+q_{\mathrm{BD}}=(1+\lambda)\,q_{\mathrm{Glauber}}\quad\text{for \emph{all} } \lambda>0
+\ \text{(every entry, on every state)}:
+\]
+\textbf{BD is exactly the Glauber dynamics run on a $\,(1{+}\lambda)\times$ faster
+clock} -- one dynamics, two clocks. The identity involves no case split: heat-bath
+rates $\lambda/(1{+}\lambda)$ and $1/(1{+}\lambda)$ carry the factor $1{+}\lambda$
+against $\lambda$ and $1$ regardless of whether $\lambda\gtrless1$. (The naive
+MH-\emph{flip} CTMC, with per-site rate-1 clocks and acceptance
+$\min\{1,\lambda\}$/$\min\{1,\lambda^{-1}\}$, is also a rescaling: for $\lambda\ge1$
+its rates are $1$ and $\lambda^{-1}$, so $q_{\mathrm{flip}}=\frac1\lambda
+q_{\mathrm{BD}}=\frac{1+\lambda}{\lambda}q_{\mathrm{Glauber}}$; for $\lambda<1$ its
+rates are $\lambda$ and $1$, which is exactly $q_{\mathrm{BD}}$.) This is a
+\emph{cautionary result}
+and it is why BD serves below as the designated time-rescaling control. We verified
+the identity numerically over all $30{,}247$ states: the ratio
+$q_{\mathrm{BD}}/q_{\mathrm{Glauber}}$ is the constant $1+\lambda$ on every sampled
+off-diagonal entry and both diagonals.
+
+\textbf{(b4) Triangle heat-bath (clique resampling).} Each inner triangle $T_k$,
+$k=1,\dots,4$, carries a rate-$1$ clock; at a ring, the occupation of the whole
+triangle is resampled from its conditional law given the rest. Since $T_k$ is a clique,
+the feasible patterns are $\{\emptyset,\{i\},\{j\},\{k\}\}$ (at most one vertex), and
+vertex $i$'s singleton is allowed iff its \emph{spoke partner} $i{+}12$ is idle. With
+$F(x,T)=\{v\in T:\ x_{v+12}=0\}$ (feasible singletons) the conditional law is
+\[
+\PP(x_T=\{v\}\mid x_{-T})=\frac{\lambda\ind\{v\in F\}}{1+\lambda|F|},\qquad
+\PP(x_T=\emptyset\mid x_{-T})=\frac{1}{1+\lambda|F|}.
+\]
+Outer vertices keep rate-$1$ per-site heat-bath clocks (irreducibility). A triangle
+event moves mass between \emph{different} size-$9$ (MIS) modes in one jump: e.g.\ in
+the MIS $x=\{1,2,4,7,15,17,20,22,24\}$, vertex $17$ is active (so $5$ is blocked by
+the spoke $5{-}17$) while $13$ and $21$ are idle, giving $F(x,T_1)=\{1,9\}$; the chain
+jumps $T_1:\{1\}\to\{9\}$ in one triangle event at rate
+\[
+q(x,y)=\frac{\lambda}{1+2\lambda}>0 \quad\text{while}\quad q_{(b1)}(x,y)=0,
+\]
+a two-site move no single-site generator contains ($y=x\setminus\{1\}\cup\{9\}$
+is again a MIS). \emph{Detailed balance:} here the three triangle coordinates are
+\emph{not} conditionally independent given the rest (the triangle is a clique), so
+(b2)'s per-coordinate product argument does not apply; instead we use the block
+conditional directly. Let $\mu_T(\cdot\mid x_{-T})$ denote the conditional law of the
+block $T$ under $\pi_\lambda$: since $\pi_\lambda(x)=\pi_\lambda(x_{-T})\,
+\mu_T(x_T\mid x_{-T})$ by definition of conditioning, a generator of the form
+$q(x,y)=r\,\mu_T(y_T\mid x_{-T})$ for $y_{-T}=x_{-T}$ (clock rate $r=1$) satisfies,
+for any two block states $a\ne b$,
+\[
+\pi_\lambda(x)\,q(x,y)=\pi_\lambda(x_{-T})\mu_T(a\mid x_{-T})\cdot r\,
+\mu_T(b\mid x_{-T})=\pi_\lambda(y)\,q(y,x),
+\]
+a symmetric expression -- detailed balance holds \emph{regardless of the internal
+structure of the block} (clique or not). The formula displayed above is exactly
+\emph{Generator, general form:} for $x\ne y$ with
+$y_{-T}=x_{-T}$ and block clock rate $r_T=1$ (outer sites keep their per-site
+$r=1$): $q(x,y)=\mu_T(y_T\mid x_{-T})=\lambda^{|y_T|}
+\big/\big(1+\lambda|F(x,T)|\big)$ for $|y_T|\le1$, and $0$ otherwise. The diagonal
+follows the (b2) convention with $\mathcal B$ the four triangles (rate $1$) plus the
+$12$ outer sites (rate $1$):
+$q(x,x)=-\sum_{B\in\mathcal B}r_B\bigl[1-K_B(x,x)\bigr]\ne -16$ in general -- e.g.\
+at $x=\emptyset$, all three vertices of each triangle are feasible
+($|F|=3$), so $q(x,x)=-4\cdot\frac{3\lambda}{1+3\lambda}-12\cdot
+\frac{\lambda}{1+\lambda}$, which tends to $-16$ only as $\lambda\to\infty$;
+a redraw of the same pattern is a self-loop, not a departure. \emph{Distributed:}
+each triangle needs only the states of its three spoke partners.
+
+\textbf{(b5) Spoke-pair heat-bath.} Each spoke pair $P_i=\{i,\,i{+}12\}$,
+$i=1,\dots,12$, carries a rate-$1$ clock; at a ring the \emph{pair} is resampled from
+its conditional law given the rest. The pair is an edge (the spoke), so at most one
+endpoint is active: the feasible patterns are $\emptyset,\{i\},\{i{+}12\}$, with
+singleton $\{v\}$ allowed iff $v$'s neighbors outside the pair are idle. With
+$F(x,P)=\{v\in P:\ x_w=0\ \forall w\in\mathcal N(v)\setminus P\}$,
+\[
+\PP(x_P=\{v\}\mid x_{-P})=\frac{\lambda\ind\{v\in F(x,P)\}}{1+\lambda|F(x,P)|},
+\qquad \PP(x_P=\emptyset\mid x_{-P})=\frac{1}{1+\lambda|F(x,P)|}.
+\]
+Total clock rate $12$; generator $q(x,y)=\mu_P(y_P\mid x_{-P})$ for $y_{-P}=x_{-P}$,
+and the diagonal follows the same convention --
+$q(x,x)=-\sum_{i}\bigl[1-K_{P_i}(x,x)\bigr]$, e.g.\ at $x=\emptyset$, $\lambda=20$:
+$q(x,x)=-12\cdot\frac{40}{41}=-\frac{480}{41}$, \emph{not} $-12$: redraws are
+self-loops, not departures -- exactly the block-conditional
+form proved reversible in (b4) (the argument is block-structure-agnostic, clique or
+edge).
+\emph{Irreducibility:} from $\emptyset$ all singletons are reachable, and any
+independent set is reachable by switching one pair at a time. \emph{Not a rescaling:}
+the move $x=\{1,\dots\}\to y=(x\setminus\{1\})\cup\{13\}$ \emph{flips two vertices}
+(deactivate $1$, activate its spoke partner $13$) whenever $1$ active, $13$'s other
+neighbors idle; $|x\oplus y|=2$ so no single-site generator has this jump; and the
+jump support differs from (b2) (outer-class multi-flips only) and from (b4) (within
+inner triangles only) -- pairs cross the inner/outer boundary. \emph{Distributed:}
+each pair needs only the states of the two endpoints' other neighbors: $i$'s two
+triangle-mates and $i{+}12$'s two ring neighbors -- all local.
+
+\emph{Coordination and atomicity of block updates.} A block clock treats its block as
+a single critical section: the update reads the block's \emph{boundary} (for (b2) the
+neighbors of each class member, all outside the class; for (b4) the three spoke
+partners; for (b5) the endpoints' other neighbors), computes the conditional law, and
+commits the new block state in one atomic write. In a distributed deployment this is a
+handshake among the block's members (carrier-sense semantics): a block event freezes
+its members' states, the boundary is read once, and either the whole block state
+changes or nothing does -- no intermediate state in which a neighbor observes a
+half-updated block. No global synchronization is needed: simultaneous rings of
+distinct blocks have probability zero in continuous time, and overlapping-in-time
+blocks with disjoint boundaries never conflict, so independent asynchronous Poisson
+clocks realize exactly the generator above.
+
+\textbf{Genuinely different dynamics vs.\ clock rescalings.} Two CTMCs with generators
+$q,\tilde q$ implement the same dynamics up to time rescaling iff
+$\tilde q=\gamma q$ \emph{entrywise} for a constant $\gamma>0$ (diagonals included).
+Under this criterion: (b3) is a time rescaling of (b1) -- proved above; the naive
+MH-flip CTMC is a time rescaling of both. By contrast, (b2), (b4), and (b5) each
+assign positive rate to pairs $(x,y)$ with $|x\oplus y|\ge2$, where every single-site
+generator's rate is exactly $0$; no rescaling can create a jump that does not exist.
+Moreover their jump \emph{supports} differ pairwise: (b2) flips outer vertices only,
+(b4) flips within an inner triangle only, (b5) flips across a spoke (inner$\to$outer);
+a common $\gamma$-multiple would need identical supports. So the five generators
+fall into four equivalence classes:
+\[
+\underbrace{(b1)\ \sim\ (b3)}_{\text{same dynamics, } (1{+}\lambda)\times\text{ clock}},\qquad
+(b2),\qquad (b4),\qquad (b5),
+\]
+giving \emph{four genuinely different CTMC dynamics} (b1/b3 counting once, plus b2,
+b4, b5), with (b3) retained as the designated time-rescaling control. All are
+reversible w.r.t.\ the same $\pi_\lambda$ but with different jump supports and
+hence different mixing -- quantified in (d).
+
+\subpart{(c) Simulated annealing.}
+\textbf{Algorithm.} Run the DTMC-MH mechanism with time-varying activity
+$\lambda(t)$ increasing from $\lambda_0=1$ (hot: $\pi_1$ is the uniform distribution
+over all $30{,}247$ independent sets) to $\lambda_1=500$ (cold: $\pi_{500}$ puts mass
+$0.98$ on MIS): acceptance $\min\{1,\lambda(t)^{\pm1}\}$, feasibility-preserved
+proposals as in (a). Three schedules, compared in the natural parameter
+$\beta(t)=\log\lambda(t)$ (the parameter in which $\pi$ changes exponentially):
+\[
+\texttt{geo:}\ \ \beta(t)=\beta_0+\tfrac{t}{n}(\beta_1-\beta_0);\qquad
+\texttt{linear:}\ \lambda(t)=\lambda_0+\tfrac{t}{n}(\lambda_1-\lambda_0);\qquad
+\texttt{slow:}\ \beta(t)=\beta_0+\sqrt{\tfrac{t}{n}}\,(\beta_1-\beta_0).
+\]
+Note \texttt{linear} in $\lambda$ corresponds to $\beta=\log\lambda$ that rises fast
+early and slows late (concave in $t$); \texttt{slow} has $\beta(t)$ concave as well
+($\sqrt{t}$ is concave) but rises \emph{faster} than linear in $t$ early on and
+flattens late -- so it reaches intermediate $\beta$ quickly and then spends most
+\emph{steps} at large $\beta$/low temperature. Best state seen is tracked; the answer
+is the best, not the last, state.
+
+\textbf{Why annealing helps.} At low $\lambda$ the chain mixes rapidly over the
+$30{,}247$ configurations; as $\lambda$ grows, the stationary law $\pi_{\lambda(t)}$
+progressively concentrates on large sets (Table~\ref{tab:lam}) and the chain tracks it
+-- a homotopy from exploration to exploitation. If cooling is slow enough that the
+chain stays near-stationary until $P_{\pi_\lambda}(\mathrm{MIS})$ is sizable, the
+optimum is hit with high probability: at $\lambda\ge50$, $\pi_\lambda$ puts $\ge0.82$
+mass on the $168$ MIS modes. This is the ``soft max $\to$ max'' limit of Problem 4:
+$G_\beta\to M$ as $\beta\uparrow\infty$, with gap $\le\log N/\beta$; here the endpoint
+$\beta_1=\log500$ gives a worst-case gap bound $\log(30{,}247)/\log500\approx1.66$,
+which is loose -- by exact enumeration the endpoint mass on MIS is $0.98$. The
+best-seen state is returned because a finite-budget run need not be near-stationary
+at the endpoint, not because the endpoint under-concentrates.
+
+\textbf{Cooling-schedule experiments} (same budget $B=5\times10^4$ steps as (d),
+$30$ seeds, cold start $\emptyset$): all three schedules find a MIS in $30/30$ runs at
+$B=5\times10^4$. The schedules separate at tight budgets ($30$ seeds each):
+\begin{center}\small
+\begin{tabular}{l|ccccc}
+$P(\text{hit})$ & $B{=}200$ & $B{=}500$ & $B{=}1000$ & $B{=}2000$ & $B{=}5000$\\ \hline
+\texttt{geo} & 0.57 & 0.63 & 0.97 & 1.00 & 1.00\\
+\texttt{linear} & 0.43 & 0.43 & 0.53 & 0.70 & 0.83\\
+\texttt{slow} & 0.43 & 0.43 & 0.67 & 0.97 & 1.00
+\end{tabular}
+\end{center}
+\texttt{geo} dominates: linear-in-$\beta$ cooling crosses the critical window
+($\lambda\in[5,50]$, where $P_{\pi_\lambda}(\mathrm{MIS})$ climbs from $0.21$ to
+$0.82$) at a roughly constant rate; \texttt{linear}-in-$\lambda$ blows through it
+early (few steps spent in the window), quenching into suboptimal maximal sets
+($E[\text{best}]=8.37$ at $B{=}500$); \texttt{slow} wastes most of a small budget
+frozen at low temperature and only catches up when the budget is large. This matches
+the classical picture (logarithmic cooling is provably safe but impractically slow;
+geometric is the practical compromise).
+
+\subpart{(d) Systematic comparison of the six algorithms.}
+Fair budgets: one \emph{unit of work} = one proposal/update for every algorithm,
+including SA (all run $B=5\times10^4$); all runs start \emph{cold} at $\emptyset$ (a
+random-greedy start would hit a MIS immediately with probability ${\approx}0.4$ and
+flatter the comparison); $30$ seeds; $\lambda=20$ for the fixed-activity samplers.
+CTMCs are additionally reported in generator time; note this does \emph{not} quotient
+out clock rescaling in general (rescaling a generator rescales the clock), so the
+event view, where every algorithm spends the same number of proposals, is the primary
+axis.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{l|cccccc}
+Algorithm & $P(\text{hit})$ & events & time & $E[\text{best}]$ & TV@$B$ & \#MIS visited\\ \hline
+DTMC-MH (a) & 1.00 & $3.7\times10^2$ & -- & 9.00 & 0.005 & 96\\
+Glauber (b1) & 1.00 & $4.1\times10^2$ & $4.4$ & 9.00 & 0.008 & 87\\
+Block (b2) & 1.00 & $6.0\times10^2$ & $12.5$ & 9.00 & 0.010 & 100\\
+BD (b3) & 1.00 & $\mathbf{1.8\times10^1}$ & $\mathbf{0.14}$ & 9.00 & 0.002 & 168\\
+Swap (b4) & 1.00 & $1.3\times10^2$ & $3.6$ & 9.00 & 0.001 & 164\\
+SpokePair (b5) & 1.00 & $5.2\times10^1$ & $2.9$ & 9.00 & 0.001 & 155\\
+SA geo (c) & 1.00 & -- & -- & 9.00 & -- & --
+\end{tabular}
+\caption{Fair-budget comparison ($B=5\times10^4$ proposals, cold start,
+$\lambda=20$). Hit statistics (columns ``$P(\text{hit})$'', ``events'', ``time'')
+use $30$ seeds; TV and ``\#MIS visited'' use $10$ seeds over the \emph{full}
+trajectory. ``events'' = mean proposals to first hit $|S|=9$; ``time'' = median
+continuous time of first hit; TV = total variation between the empirical size
+distribution (whole run; time-weighted for CTMCs) and the exact
+$\pi_{20}$ pmf of $|S|$; ``\#MIS visited'' = mean number of \emph{distinct} size-$9$
+configurations visited (of $168$).}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{fig/tv_success.png}
+\caption{Left: TV distance between the empirical size distribution and the exact
+$\pi_{20}$ pmf vs.\ budget in \emph{events} (cold start; time-weighted for CTMCs;
+$10$ seeds, full trajectory). Right: probability of having hit a MIS by budget $B$
+in events ($30$ seeds, cold start). The event axis flatters BD: its events are
+counted only where a clock sits (changeable sites), so null redraws that Glauber
+would count never occur, and its per-event cost is higher (table in the complexity
+paragraph); its law is the same dynamics on a $(1{+}\lambda)\times$ clock (b3).}
+\label{fig:tv}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{fig/mobility.png}
+\caption{Configuration-level mobility ($B=5\times10^4$, $10$ seeds): distinct size-$9$
+configurations visited (of $168$) and mode-switch counts.}
+\label{fig:mob}
+\end{figure}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{fig/sa_schedules.png}
+\caption{Simulated annealing. Left: the three schedules in $\beta=\log\lambda$.
+Right: representative $|S|$ trajectories (SA schedules vs.\ fixed-$\lambda=20$
+Glauber), cold start.}
+\label{fig:sa}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{fig/is_stats.png}
+\caption{Left: the exact independence census (Table~\ref{tab:indpoly}) with the
+$\pi_{20}$ size pmf rescaled for comparison. Right: hard-core size pmf at
+$\lambda=1$ (uniform over independent sets) and $\lambda=20$.}
+\label{fig:lam}
+\end{figure}
+
+\textbf{Solution quality.} At $\lambda=20$ every algorithm -- the six fixed-activity
+chains of Table~\ref{tab:results} (DTMC + five CTMCs; four dynamics) and all three
+SA schedules -- finds a MIS in $30/30$ runs within
+$B=5\times10^4$ proposals from the cold start. The reason is visible in the problem's
+statistics: $\pi_{20}$ itself puts $0.63$ mass on the optimum and, crucially, the
+\emph{mode structure is benign} -- the $168$ MIS configurations are connected through
+size-$8$ states (computed exactly by a minimax-path search on the $30{,}247$-state
+configuration graph: every MIS is reachable from every other with $|S|\ge8$ en route,
+i.e.\ the barrier depth is a single unit of objective). There is no entropic trap on
+this instance, so ``hit the optimum'' is easy for everything once the budget covers
+warm-up; differences appear only at small budgets
+(Figure~\ref{fig:tv}, right: at $B=100$, BD $97\%$, SpokePair $90\%$, Swap $77\%$,
+SA-geo $67\%$, Glauber/DTMC-MH $57\%$, Block $37\%$).
+
+\textbf{Convergence and mixing.} Event view: BD reaches the MIS fastest
+($1.8\times10^1$ mean events), SpokePair second ($5.2\times10^1$), then Swap
+($1.3\times10^2$). Two separate effects must not be conflated here.
+\emph{(i) Counting convention.} By (b3), $q_{\mathrm{BD}}=(1+\lambda)\,
+q_{\mathrm{Glauber}}$, i.e.\ BD is Glauber on a $(1{+}\lambda)\times$ faster clock;
+rescaling a generator does \emph{not} change the jump chain, so BD's per-event
+superiority is not explained by the rescaling. The honest accounting: Glauber
+events include \emph{null} transitions -- an occupied site redraws itself with
+probability $\lambda/(1{+}\lambda)$ -- while BD's clocks sit only on
+\emph{changeable} sites (birth clocks on addable sites, death clocks on active
+sites), so every BD ring is a true state change; per \emph{actual move} the two are
+identical (they have the same jump chain). Also, block events update several
+vertices at once, so ``equal event counts'' is not equal computational work; we
+report the measured per-event costs below.
+\emph{(ii) Genuine mechanism.} Swap's triangle moves transport mass \emph{between}
+MIS modes in one jump (both endpoints of the move are MIS: e.g.\ $\{1\}\to\{9\}$ in
+$T_1$ above). SpokePair cannot jump between two MIS directly -- every MIS has
+exactly $4$ inner and $5$ outer vertices (verified by enumeration), and a spoke
+exchange changes both counts, so its endpoints cannot both be optimal. What SpokePair
+adds is cheap \emph{cross-ring} rearrangement (inner$\leftrightarrow$outer
+swaps in one event), which accelerates the initial climb to $|S|=9$ (Table
+\ref{tab:results}: second-fastest first hit) while its mode switches go through
+intermediate sizes like any single-site chain. Configuration-level diagnostics
+(Figure~\ref{fig:mob}) make the differences precise: at $B=5\times10^4$, Swap visits
+$164/168$ distinct MIS with $3{,}043$ mode switches, BD $168/168$ with $5{,}333$
+(same jump chain, fast clock), SpokePair $155/168$ with $494$, while the
+single-site chains (DTMC-MH, Glauber) visit only ${\sim}90$ with ${\sim}180$
+switches, and Block $100$ with $253$. Note the size-distribution TV (all
+$\le0.01$ at $B$) cannot see this difference at all: matching the \emph{marginal of
+$|S|$} does not mean matching the law over configurations. Same stationary
+distribution, genuinely different mixing -- the operational content of (b)'s generator
+analysis.
+
+\textbf{Time view.} Continuous-time medians scale the event counts by the total
+\emph{clock/event rates} (Glauber $24$, Block $26$, Swap $16$, SpokePair $12$, BD
+$\lambda c(x)+|x|$, which is ${\approx}200$ in mid-size states) -- the clock rate,
+not the exit rate, since redraws are null; per unit time the
+CTMCs deliver comparable mixing quality, with the small-rate chains making more
+focused moves per tick. Reporting time does not ``cancel the clock'': it simply
+presents the same trajectories on a common axis.
+
+\textbf{Computational complexity / fair compute budget.} Since one ``event'' is not
+one unit of work for every algorithm, we measure the wall-clock cost per event/step
+for all six core algorithms (Python, same machine, $B=2\times10^4$, $30$ runs each).
+The null-event fraction is computed \emph{exactly}: for each chain we evaluate the
+per-event self-transition probability on every one of the $30{,}247$ states and
+average with the stationary weights $\pi_{20}$ (cross-checked against long simulated
+trajectories); SA has no fixed stationary distribution under its moving
+$\lambda(t)$, so no null fraction is reported for it:
+\begin{center}
+\begin{tabular}{lccccccc}
+\hline
+ & DTMC-MH & Glauber & Block & BD & Swap & SpokePair & SA (geo)\\ \hline
+$\mu$s/event & $1.5$ & $3.0$ & $2.4$ & $7.1$ & $5.3$ & $13.7$ & $4.0$\\
+null fraction & $0.964$ & $0.966$ & $0.956$ & $0$ & $0.871$ & $0.913$ & --\\
+$\mu$s/true move & $42.0$ & $88.3$ & $54.6$ & $7.1$ & $41.0$ & $156.6$ & --\\ \hline
+\end{tabular}
+\end{center}
+Per event, the single-site chains cost $O(\Delta)$ (check $\deg(v)$ neighbors); block
+events cost $O(\text{block size}\times\Delta)$; our BD implementation additionally
+scans all sites to pick its next move, $O(n)$ per event -- an implementation
+artifact (per-site clocks restore $O(1)$ amortized and would shrink its
+$7.1\ \mu$s). Note the large null fractions: at $\lambda=20$ a typical event leaves
+the state unchanged for every chain except BD -- which is why counting \emph{rings}
+flatters chains with expensive-but-informative events. The fair-budget picture
+(mean events to first hit $\times$ $\mu$s/event): BD
+$17.9\times7.1\approx130\ \mu$s, Swap $132.5\times5.3\approx700\ \mu$s, SpokePair
+$52.3\times13.7\approx720\ \mu$s, DTMC-MH $365.7\times1.5\approx550\ \mu$s, Glauber
+$407.5\times3.0\approx1200\ \mu$s, Block $600.1\times2.4\approx1400\ \mu$s, SA-geo
+$625.8\times4.0\approx2500\ \mu$s$=2.5$ ms -- BD wins on raw compute too. No
+algorithm needs the $30{,}247$-state space or $Z_\lambda$; that is the point of MCMC.
+
+\textbf{Communication and distributed implementation.} DTMC-MH and SA as specified use
+a global proposal distribution: centralized. The CTMCs are natively distributed: each
+link runs its own clock and reads only neighbors at ring times -- $O(\deg)=O(3)$
+messages per event, purely local. Block dynamics batches six outer updates behind one
+class clock (the class banks can run on independent hardware with no intra-class
+conflicts); triangle dynamics batches three inner updates behind one triangle clock.
+
+\textbf{Scalability.} For $n$ vertices of max degree $\Delta$: per-event cost is
+$O(\Delta)$ for the single-site chains and $O(\text{block size}\times\Delta)$ for
+the block chains (on this graph $\Delta=3$, blocks $\le6$, i.e.\ constant; our BD
+scan is $O(n)$ as noted). Mixing degrades differently: single-site chains must
+cross between optimal
+modes through single-site paths, whose bottleneck is the minimax barrier depth of the
+configuration graph; block/clique updates shorten those paths by moving several sites
+at once. On this instance the barrier is shallow ($\Delta_{\mathrm{barrier}}=1$: all
+$168$ optima connected through size-$8$ states), so every algorithm succeeds; on
+instances where optima are separated by deep valleys (e.g.\ two $\alpha$-optimal
+families joined only through $|S|\approx n/2$ states), block moves and annealing are
+the ones that survive. Practical summary of (d): \emph{for fast event-progress choose
+BD (but remember it is a clock-rescaled Glauber); for configuration-space mobility
+choose Swap/Block/SpokePair; for simplicity and distributedness choose Glauber; SA
+trades a mixing requirement for a schedule hyperparameter.}
+
+\textbf{Algorithmic design vs.\ time rescaling.} Comparing per \emph{events}
+isolates proposal efficiency but overrates BD: its clocks ring only on changeable
+sites, so its events are all true moves, while Glauber/DTMC events include null
+transitions; and per-event cost is not equal either (block events touch several
+vertices). Comparing per \emph{continuous time} presents trajectories on a common
+axis but does not quotient out rate rescalings either. The design degrees of freedom
+that survive any such reparametrization are the \emph{jump supports}: which state
+pairs $(x,y)$ have $q(x,y)>0$ at all. By that invariant: $\{(b1),(b3)\}$ are one
+dynamics; (b2), (b4), and (b5) are genuinely new, and pairwise distinct from each
+other.
+
+\subpart{(e) Improvements and extensions.}
+\begin{itemize}
+\item \textbf{Parallel tempering / replica exchange.} Run $K$ chains at
+$\lambda_1<\cdots<\lambda_K$; periodically propose swapping neighboring replicas and
+accept with the Metropolis--Hastings probability
+$\min\{1,\pi_{\lambda_k}(x_{k+1})\pi_{\lambda_{k+1}}(x_k)/
+\pi_{\lambda_k}(x_k)\pi_{\lambda_{k+1}}(x_{k+1})\}$, which keeps the product chain's
+target $\prod_k\pi_{\lambda_k}$ invariant. Hot replicas
+cross energy barriers freely (at small $\lambda$ the chain still visits small $|S|$
+states); swaps import that
+mobility into the cold chain. The method of choice when distinct optima are
+Hamming-far.
+\item \textbf{Block / chromatic Gibbs updates.} Generalize (b4): a proper coloring of
+the conflict graph defines independent color classes; resample an entire class
+\emph{jointly} (dynamic programming along the outer cycle, as in our exact census) at each ring of a
+class clock. Moves $|S|$ by more than $\pm1$ per event, attacking the bimodality
+barrier directly; on ring-like topologies the class update is exact and still local.
+\item \textbf{Lifting and non-reversible dynamics.} Add momentum (a mode index) so the
+chain is guided around the barrier rather than over it; on suitable instances
+non-reversible lifting visibly speeds up mixing (empirically), at the cost of a
+harder-to-analyze kernel.
+\item \textbf{Adaptive / learning schedules.} Treat the cooling schedule as a control
+problem: adapt $\lambda(t)$ to measured acceptance or mode-switch frequency (bandit
+feedback); connect to entropy-regularized RL where the $1/\beta$ bonus of Problem 4 is
+the exploration bonus.
+\item \textbf{Fully distributed implementation.} Replace ``one global clock ring'' by
+per-link Poisson clocks plus CSMA-style backoff: each link transmits iff its clock
+rings and the channel (neighbors) is idle; $\lambda$ becomes the aggressiveness.
+Within one color class of (b2) the six outer links are mutually non-adjacent, so
+they can update in parallel; a coloring does not by itself let all $\chi$ classes
+fire simultaneously without conflicts (classes interact through their boundaries),
+so the realized speed-up depends on the schedule. Analyze with
+randomized clocking to avoid synchronization false steps.
+\item \textbf{Verification at scale.} Use exact enumeration where feasible (as done
+here for $n=24$: DFS with pruning); on larger loopy graphs, belief propagation gives
+an \emph{approximate} $Z_\lambda$ estimate useful as a sanity check, not ground
+truth.
+\end{itemize}
+
+\textbf{Code.} \texttt{code/mis\_lib.py} (graph structure, feasibility),
+\texttt{code/exact.py} (independence polynomial by DFS enumeration, hard-core
+statistics), \texttt{code/algorithms.py} (DTMC-MH, Glauber, Block, BD, Swap,
+SpokePair, SA + validation),
+\texttt{code/experiments.py} (all experiments and figures).
+Validation: every chain's time-weighted empirical size distribution matches the exact
+$\pi_\lambda$ pmf (TV $\le0.012$ at $\lambda=5$, $B=4\times10^5$); detailed balance
+for Block, Swap, and SpokePair verified numerically on the enumerated state space;
+the $q_{\mathrm{BD}}=(1+\lambda)\,q_{\mathrm{Glauber}}$ identity verified entrywise.
+
+\end{homeworkProblem}
+
+
+\begin{homeworkProblem}[6]
+\solution
+Sampling and optimization are two views of the same object: a parametric family of
+distributions interpolating between exploration and exploitation, with entropy and
+energy trading off through a single knob. The connections below are the through-line
+of Problems 1--5.
+
+\subpart{(i) The Gibbs variational principle is the bridge.}
+Problem 4 gives, exactly,
+\[
+G_\beta=\max_{\pi\in\Delta}\Big\{\E_\pi[\varphi]+\tfrac1\beta H(\pi)\Big\},
+\qquad
+G_\beta=\tfrac1\beta\log\sum_xe^{\beta\varphi(x)}\xrightarrow[\beta\to\infty]{}\max_x\varphi(x)=M .
+\]
+Optimization ($\max\varphi$) is the zero-temperature limit of sampling from
+$\pi_\beta(x)\propto e^{\beta\varphi(x)}$: sampling from $\pi_\beta$ returns $x$ with
+probability proportional to its ``fitness'', and as $\beta$ grows the samples collapse
+onto the maximizers (Problem 4E2: $M\le G_\beta\le M+\frac{\log N}\beta$). Conversely
+the log-partition $G_\beta$ is a smooth (convex-analytic) approximation of the
+non-smooth $\max$ -- the soft-max -- whose gradient $\nabla g_\beta=\sigma$ is exactly
+the sampling distribution (Problem 4B1). \emph{To sample is to evaluate the gradient of
+a smoothed optimizer; to optimize is to sample at low temperature.}
+
+\subpart{(ii) MCMC turns the identity into an algorithm.}
+The identity above is static; MCMC makes it dynamical. A Markov chain with stationary
+distribution $\pi_\beta$ (Problem 5: Metropolis--Hastings, Glauber dynamics,
+birth--death chains) produces samples from $\pi_\beta$ without enumerating
+$\mathcal X$; when $\beta$ is large, those samples are near-optimal solutions of
+$\max\varphi$. All the machinery of Problem 5 is an instance: the hard-core measure
+$\pi_\lambda(x)\propto\lambda^{|x|}$ is the Gibbs distribution for
+$\varphi(x)=|x|$, $\beta=\log\lambda$; the MIS problem $\max|x|$ is solved by sampling
+from $\pi_\lambda$ at large $\lambda$. The experimental facts we observed all reflect
+the theory: at $\lambda=20$, $P_{\pi_\lambda}(\mathrm{MIS})=0.63$, so \emph{one} sample
+from stationarity hits an optimum most of the time -- sampling \emph{is} optimization once
+mixing is achieved; the difficulty is entirely in the mixing time.
+
+\subpart{(iii) Annealing: optimization by controlled sampling.}
+Simulated annealing makes the $\beta$-schedule explicit: run an MCMC sampler whose
+stationary distribution is $\pi_{\beta(t)}$ with $\beta(t)\uparrow\infty$. Slow
+cooling keeps the chain near equilibrium at each temperature (quasi-static). Two
+zero-temperature facts sharpen the picture. First, in the limit, \emph{sampling does
+not become optimization on a single point}: $\pi_\beta$ converges to the uniform
+distribution on the set of maximizers $\arg\max\varphi$, so the zero-temperature
+entropy is $H(\pi_\infty)=\log\#\arg\max\varphi$ -- the residual entropy counts the
+optima (Problem 5: $\log 168$ over the $168$ MIS). Second, the schedule: the
+classical result (Hajek 1988, \emph{Mathematics of Operations Research} 13(2)) shows
+that for simulated annealing whose proposal chain is irreducible and allows reaching
+every state, the \emph{temperature} schedule
+\[
+T(t)=\frac{c}{\log(1+t)},\qquad c\ge D
+\]
+with $D$ the \emph{critical depth} (the maximum depth of a local non-global minimum
+of the energy) guarantees convergence in probability to the global optimum, while
+for $c<D$ convergence fails on instances with depth-$D$ traps -- i.e.\ schedules
+decreasing \emph{faster} than $1/\log t$ cannot be guaranteed safe in general, while
+slower ones only lose efficiency (a faster schedule can still work on a specific
+benign instance, as our Problem 5c runs show).
+In inverse temperature, $\beta(t)=\log(1+t)/c$. The trade-off is exactly entropy vs energy:
+high temperature = high entropy = exploration over the $N$ states; low temperature =
+low entropy = exploitation of the best states found. Our SA experiments (Problem 5c)
+show the same thing empirically: $\beta$ growing \emph{linearly} ($\lambda$ growing
+geometrically -- constant rate in the natural parameter) reached the MIS in every run
+and dominated at every budget, while linear-in-$\lambda$ cooling quenched through the
+critical window and froze in suboptimal configurations.
+
+\subpart{(iv) Duality: from the optimization side.}
+Problems 1--3 derive the same structure from the entropy side: maximum entropy =
+minimum KL divergence to a reference (1b: $H=\log n-D_{\mathrm{KL}}(p\|u)$; 2b:
+$h=\frac12\log(2\pi e\sigma^2)-D_{\mathrm{KL}}(p\|q)$; 3c:
+$H(p)=A(\lambda^\star)-{\lambda^\star}^\top c-D_{\mathrm{KL}}(p\|p^\star)$), and the
+exponential family that solves the entropy program is the same Gibbs form that solves
+the variational program of Problem 4. Fenchel duality glues them: $g_\beta$ (log-sum-exp,
+convex) and $g_\beta^*$ (negative entropy) are conjugates (4B), so that
+\[
+\text{sampling objective }J_\beta
+\quad=\quad
+\text{entropy objective (max-ent)}\quad+\quad\text{linear energy term},
+\]
+and the Fenchel--Young gap of the optimization problem equals the KL gap of the
+sampling problem (4E1: $g_\beta(\varphi)+g_\beta^*(\pi)-\langle\pi,\varphi\rangle
+=\frac1\beta D_{\mathrm{KL}}(\pi\|\pi_\beta)$). Zero gap is simultaneously
+``$\pi$ is the Gibbs sampler's stationary distribution'' and ``$\pi$ solves the
+variational optimization.''
+
+\subpart{(v) Summary.}
+\begin{itemize}
+\item \textbf{Sampling $\to$ optimization}: draw from $\pi_\beta$ at large $\beta$;
+near-optimal states dominate -- a stationary sample is an (approximately) optimal
+solution with probability $P_{\pi_\beta}(\text{optimum})$ (0.63 at $\lambda{=}20$ in
+Problem 5), and $\to1$ as $\beta\to\infty$.
+\item \textbf{Optimization $\to$ sampling}: soft-max/log-partition $G_\beta$ smooths
+$\max$, its gradient is a distribution; optimizing convex duals
+$\min_\lambda A(\lambda)-\lambda^\top c$ (3d) is moment matching, i.e.\ finding the
+parameters of a sampler.
+\item \textbf{One knob, two regimes}: $\beta$ (equivalently $\lambda=e^\beta$,
+temperature $T=1/\beta$) interpolates exploration (uniform sampling, maximal entropy,
+Problems 1--2) and exploitation (mass concentrating on $\arg\max$; in the limit the
+uniform distribution on the optima, residual entropy $\log\#\arg\max$ as shown above).
+MCMC at
+fixed $\beta$ solves the sampling problem; MCMC with $\beta\uparrow$ solves the
+optimization problem; the convergence-rate question on each side is the mixing-time /
+annealing-schedule question.
+\end{itemize}
+In short: \emph{optimization is the zero-temperature limit of sampling, sampling is the
+entropy-regularized form of optimization, and MCMC/annealing are the algorithms that
+walk this interpolation on spaces too large to enumerate} -- precisely the situation of
+the 24-link conflict graph, whose $2^{24}$ candidate schedules collapse to the
+30{,}247-feasible hard-core model sampled by the six algorithms of Problem 5.
+
+\end{homeworkProblem}
+
+\end{document}
