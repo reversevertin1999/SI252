@@ -84,11 +84,13 @@ def run_experiment(tr, va, te, rng, n_starts=5, tag=""):
     return out
 
 def main():
-    rng = np.random.default_rng(MASTER)
+    # separate recorded streams: data generation vs EM initialization
+    data_rng, init_rng = [np.random.default_rng(k)
+                          for k in np.random.SeedSequence(MASTER).spawn(2)]
     all_out = []
     for j in range(5):
-        tr, va, te = gen_dataset(rng)          # data stream
-        res = run_experiment(tr, va, te, rng, tag=f"ds{j}")
+        tr, va, te = gen_dataset(data_rng)     # data stream
+        res = run_experiment(tr, va, te, init_rng, tag=f"ds{j}")
         res['dataset'] = j
         all_out.append(res)
         la = res['learned_aligned']
@@ -96,10 +98,12 @@ def main():
               f"oracle={res['oracle']['nll']:.4f} accV={la['acc_v']:.3f}+-{la['acc_v_se']:.3f} "
               f"accM={la['acc_m']:.3f}+-{la['acc_m_se']:.3f} (oracle {res['oracle']['acc_v']:.3f}/{res['oracle']['acc_m']:.3f}) "
               f"perm={res['perm']} errA={res['err_A']:.3f} errB={res['err_B']:.3f} niters={res['niters']}")
-    # (d) five-sequence subset of dataset 0
-    rng2 = np.random.default_rng(MASTER)
-    tr, va, te = gen_dataset(rng2)
-    sub = run_experiment(tr[:5], va, te, rng2, tag="sub5")
+    # (d) five-sequence subset of dataset 0: replay both streams so the data
+    # and the five EM starts are exactly those of dataset 0
+    data_rng2, init_rng2 = [np.random.default_rng(k)
+                            for k in np.random.SeedSequence(MASTER).spawn(2)]
+    tr, va, te = gen_dataset(data_rng2)
+    sub = run_experiment(tr[:5], va, te, init_rng2, tag="sub5")
     print(f"sub5: learned NLL/obs={sub['learned']['nll']:.4f}+-{sub['learned']['nll_se']:.4f} "
           f"spread val_ll={min(sub['val_lls']):.1f}..{max(sub['val_lls']):.1f}")
     full0 = all_out[0]
