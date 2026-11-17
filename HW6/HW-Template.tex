@@ -1,0 +1,591 @@
+\documentclass{article}
+
+\usepackage{fancyhdr}
+\usepackage{extramarks}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{amssymb,booktabs,array,needspace,mathtools}
+\usepackage{tikz}
+\usepackage[plain]{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumerate}
+\usepackage{hyperref}
+\usetikzlibrary{automata,positioning}
+
+%
+% Basic Document Settings
+%  
+                    
+\topmargin=-0.45in
+\evensidemargin=0in
+\oddsidemargin=0in
+\textwidth=6.5in
+\textheight=9.0in
+\headsep=0.25in
+
+\linespread{1.1}
+
+\pagestyle{fancy}
+\lhead{\hmwkAuthorName}
+\chead{\hmwkClass : \hmwkTitle}
+\rhead{\firstxmark}
+\lfoot{\lastxmark}
+\cfoot{\thepage}
+
+\renewcommand\headrulewidth{0.4pt}
+\renewcommand\footrulewidth{0.4pt}
+
+\setlength\parindent{0pt}
+
+%
+% Create Problem Sections
+%
+
+\newcommand{\enterProblemHeader}[1]{
+    \nobreak\extramarks{}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+    \nobreak\extramarks{Problem \arabic{#1} (continued)}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+}
+
+\newcommand{\exitProblemHeader}[1]{
+    \nobreak\extramarks{Problem \arabic{#1} (continued)}{Problem \arabic{#1} continued on next page\ldots}\nobreak{}
+    \stepcounter{#1}
+    \nobreak\extramarks{Problem \arabic{#1}}{}\nobreak{}
+}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+		\node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
+
+
+\setcounter{secnumdepth}{0}
+\newcounter{partCounter}
+\newcounter{homeworkProblemCounter}
+\setcounter{homeworkProblemCounter}{1}
+
+%
+% Homework Problem Environment
+%
+% This environment takes an optional argument. When given, it will adjust the
+% problem counter. This is useful for when the problems given for your
+% assignment is not sequential.
+%
+
+\newenvironment{homeworkProblem}[1][-1]{
+    \ifnum#1>0
+        \setcounter{homeworkProblemCounter}{#1}
+    \fi
+    \section{Problem \arabic{homeworkProblemCounter}}
+    \setcounter{partCounter}{1}
+    \enterProblemHeader{homeworkProblemCounter}
+}{
+    \exitProblemHeader{homeworkProblemCounter}
+}
+
+%
+% Homework Details
+%   - Title
+%   - Class
+%   - Due date
+%   - Name
+%   - Student ID
+
+\newcommand{\hmwkTitle}{Homework 6: State-Space Models}
+\newcommand{\hmwkClass}{SI252 Reinforcement Learning}
+\newcommand{\hmwkDueDate}{November 22, 2026}
+\newcommand{\hmwkAuthorName}{Jiangye}
+\newcommand{\hmwkAuthorID}{2026133019}
+
+
+%
+% Title Page
+%
+
+\title{
+    \vspace{2in}
+    \textmd{\textbf{\hmwkClass:\\  \hmwkTitle}}\\
+    \normalsize\vspace{0.1in}\small{Due\ on\ \hmwkDueDate\ at 10:59pm}\\
+	\vspace{4in}
+}
+
+\author{
+	Name: \textbf{\hmwkAuthorName} \\
+	Student ID: \hmwkAuthorID}
+\date{}
+
+\renewcommand{\part}[1]{\textbf{\large Part \Alph{partCounter}}\stepcounter{partCounter}\\}
+
+%
+% Various Helper Commands
+%
+
+% Useful for algorithms
+\newcommand{\alg}[1]{\textsc{\bfseries \footnotesize #1}}
+% For derivatives
+\newcommand{\deriv}[1]{\frac{\mathrm{d}}{\mathrm{d}x} (#1)}
+% For partial derivatives
+\newcommand{\pderiv}[2]{\frac{\partial}{\partial #1} (#2)}
+% Integral dx
+\newcommand{\dx}{\mathrm{d}x}
+% Alias for the Solution section header
+\newcommand{\solution}{\par\medskip\noindent\textbf{\large Solution}\par\smallskip}
+% Probability commands: Expectation, Variance, Covariance, Bias
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Bias}{\mathrm{Bias}}
+
+
+% Layout and helper commands.
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\hypersetup{hidelinks}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\subpart}[1]{\par\medskip\Needspace{5\baselineskip}\textbf{#1}\par\smallskip}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\maketitle
+\thispagestyle{empty}
+\clearpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+
+
+\begin{homeworkProblem}
+\part{A Unified State-Space Framework}
+
+\subpart{A1 Conditional independence and inference targets}
+The factorization $p_\theta(z_{0:T},x_{1:T})=\mu_\theta(z_0)\prod_{t=1}^T f_{\theta,t}(z_t\mid z_{t-1})\,g_{\theta,t}(x_t\mid z_t)$ encodes exactly two assumptions:
+\begin{enumerate}[(i)]
+\item \textbf{Markov state evolution}: $z_t\perp z_{0:t-2},x_{1:t-1}\mid z_{t-1}$, i.e.\ the state is a sufficient statistic of the past for the future: $p(z_t\mid z_{0:t-1},x_{1:t-1})=f_{\theta,t}(z_t\mid z_{t-1})$.
+\item \textbf{Observational independence given the state}: $x_t\perp z_{0:t-1},x_{1:t-1},x_{t+1:T},z_{t+1:T}\mid z_t$ and $p(x_t\mid z_{0:T},x_{-t})=g_{\theta,t}(x_t\mid z_t)$.
+\end{enumerate}
+Observations are only \emph{conditionally} independent given the full state sequence. After marginalizing $z$, $p(x_{1:T})=\sum_{z_{0:T}}\mu\prod f\,g$ couples successive observations through the shared hidden state, so $x_{1:T}$ is generally neither independent (as it would be for a mixture of i.i.d.\ draws) nor first-order Markov: for an HMM, $p(x_{t+1}\mid x_{1:t})=\sum_{i,j}\Pr(z_t=i\mid x_{1:t})a_{ij}b_{j,x_{t+1}}$ depends on the entire history through the filtered mode distribution; the induced observation process is Markov only of order up to $K$ (and higher for continuous states).
+
+The state-estimation targets and the information each uses:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Target & Definition & Information used \\
+\midrule
+Prediction & $p(z_t\mid x_{1:t-1})$ & observations strictly before $t$ \\
+Filtering & $p(z_t\mid x_{1:t})$ & observations up to and including $t$ \\
+Smoothing & $p(z_t\mid x_{1:T})$ & all observations, including future ones \\
+Joint-path MAP & $\arg\max_{z_{1:T}}p(z_{1:T}\mid x_{1:T})$ & all observations, whole-path objective \\
+ML learning & $\arg\max_\theta\log p_\theta(x_{1:T})$ & observations only (states never observed) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subpart{A2 Prediction, correction, and evidence}
+\textbf{Prediction (Chapman--Kolmogorov)}: summing/integrating the joint over $z_{t-1}$,
+$p(z_t\mid x_{1:t-1})=\int f_{\theta,t}(z_t\mid z_{t-1})\,p(z_{t-1}\mid x_{1:t-1})\,\mathrm dz_{t-1}$.
+\textbf{Correction (Bayes)}: $p(z_t\mid x_{1:t})=\frac{g_{\theta,t}(x_t\mid z_t)\,p(z_t\mid x_{1:t-1})}{c_t}$, where the normalizer
+$c_t=p(x_t\mid x_{1:t-1})=\int g_{\theta,t}(x_t\mid z_t)p(z_t\mid x_{1:t-1})\,\mathrm dz_t$
+follows from the law of total probability. Chaining the telescoping product $\prod_{t=1}^T c_t=\prod_t p(x_t\mid x_{1:t-1})=p(x_{1:T})$ gives $\log p(x_{1:T})=\sum_{t=1}^T\log c_t$. For a discrete observation $c_t$ is a probability, a number in $[0,1]$. For a continuous observation $c_t$ is the value of a density with respect to Lebesgue measure; densities integrate to one but are not bounded by one (e.g.\ $\mathcal N(0,0.01)$ has height $\approx 3.99$ at $0$), which is why log-likelihoods of continuous models may be positive and why evidence values across models with different observation representations are not directly comparable.
+
+\subpart{A3 Exact finite representations and approximations}
+\textbf{HMM}: the filter $p(z_t\mid x_{1:t})$ is a vector of $K$ numbers (plus a running log-scale); prediction multiplies by $A$ (a stochastic matrix maps the simplex to itself) and correction multiplies entrywise by $b_{\cdot,x_t}$ and renormalizes --- both closed on the simplex, so the representation is exact and finite.
+\textbf{Scalar linear Gaussian}: the filter is Gaussian $\mathcal N(m_t,P_t)$; prediction of a Gaussian under an affine map plus independent Gaussian noise is Gaussian with mean $am_{t-1}$, variance $a^2P_{t-1}+Q$, and correction is a product of two Gaussians (exponential of a quadratic), again Gaussian --- closure under both steps, so $(m_t,P_t)$ is an exact sufficient statistic.
+\textbf{EKF/UKF}: replace the non-Gaussian predicted/filtered density by a Gaussian, propagating only $(m_t,P_t)$ through linearized dynamics (EKF) or sigma-point moment matching (UKF). The family is closed \emph{by construction}, but the true filter is not Gaussian, so the representation is approximate: the correction step itself uses wrong moments.
+\textbf{Particle filter}: represent the filter by weighted samples $\{z_t^{(i)},w_t^{(i)}\}$; both steps are exact in distribution (transition sampling, Bayes weight update) and the only error is Monte Carlo, with variance $O(1/N)$, plus resampling bias control. It can track multimodal or skewed posteriors that no single Gaussian can.
+For the HMM in Part B, which starts at $z_1$: take $\mu'(z_1)=\sum_{z_0}\mu(z_0)f_1(z_1\mid z_0)$, i.e.\ fold the first prediction into the initial distribution $\pi_i=\Pr(z_1=i)$; the first correction then directly uses $\pi$.
+\end{homeworkProblem}
+
+\begin{homeworkProblem}
+\part{HMMs: Three Tasks and Algorithms}
+
+\subpart{B1 Evaluation by forward messages}
+$p_\theta(z_{1:T},x_{1:T})=\pi_{z_1}b_{z_1x_1}\prod_{t=2}^T a_{z_{t-1}z_t}b_{z_tx_t}$. With $\alpha_t(i)=p_\theta(x_{1:t},z_t=i)$:
+$\alpha_1(i)=\pi_i b_{ix_1}$, $\alpha_t(j)=\bigl[\sum_i\alpha_{t-1}(i)a_{ij}\bigr]b_{jx_t}$, and $p_\theta(x_{1:T})=\sum_i\alpha_T(i)$.
+Cost: $O(K^2T)$ time, $O(K)$ memory versus $O(K^TT)$ for enumeration of latent paths (for B6: $2^4=16$ paths vs.\ 12 message multiplications).
+
+\textbf{Scaled recursion}. Define $f_t(i)=\Pr(z_t=i\mid x_{1:t})$ and $c_t=p_\theta(x_t\mid x_{1:t-1})$. First step: $c_1=\sum_i\pi_ib_{ix_1}$, $f_1(i)=\pi_ib_{ix_1}/c_1$. For $t\ge2$: predict $\bar f_t(j)=\sum_i f_{t-1}(i)a_{ij}$ (a stochastic matrix applied to a probability vector, so it stays normalized), then $c_t=\sum_j\bar f_t(j)b_{jx_t}$ and $f_t(j)=\bar f_t(j)b_{jx_t}/c_t$. The likelihood never appears explicitly; instead
+$\log p_\theta(x_{1:T})=\sum_{t=1}^T\log c_t$.
+Each $\alpha_t$ would under/overflow geometrically ($\prod c_t$ scale), but the normalized $f_t$ always sums to one, so repeated normalization keeps every intermediate quantity in $[0,1]$ and only the logarithms of the $c_t$ accumulate. If some $c_t=0$ (impossible observation under structural zeros), the likelihood is exactly zero and the implementation should stop and report $\log p=-\infty$ (or $-\texttt{inf}$ with the failing time index) rather than divide by zero; the log-sum-exp convention returns $-\infty$ only when all summands are $-\infty$, which must be handled explicitly.
+
+\subpart{B2 Forward--backward}
+$\beta_T(i)=1$; $\beta_t(i)=\sum_j a_{ij}b_{jx_{t+1}}\beta_{t+1}(j)$. Then
+$\gamma_t(i)=\frac{\alpha_t(i)\beta_t(i)}{\sum_k\alpha_t(k)\beta_t(k)}$ and
+$\xi_t(i,j)=\frac{\alpha_t(i)a_{ij}b_{jx_{t+1}}\beta_{t+1}(j)}{p_\theta(x_{1:T})}$,
+with the same denominator $\sum_{i,j}\alpha_t(i)a_{ij}b_{jx_{t+1}}\beta_{t+1}(j)=p_\theta(x_{1:T})$ for every $t$, which proves both normalize. Identities: $\sum_j\xi_t(i,j)=\frac{\alpha_t(i)\sum_ja_{ij}b_{jx_{t+1}}\beta_{t+1}(j)}{p_\theta(x)}=\frac{\alpha_t(i)\beta_t(i)}{p_\theta(x)}=\gamma_t(i)$ by the backward recursion, and $\sum_i\xi_t(i,j)=\frac{\bigl[\sum_i\alpha_t(i)a_{ij}\bigr]b_{jx_{t+1}}\beta_{t+1}(j)}{p_\theta(x)}=\frac{\alpha_{t+1}(j)\beta_{t+1}(j)}{p_\theta(x)}=\gamma_{t+1}(j)$ by the forward recursion.
+$f_t$ conditions on $x_{1:t}$ only (causal, used online); $\gamma_t$ conditions on $x_{1:T}$ (offline smoothing), so $\gamma$ is better informed about each individual $z_t$. My implementation uses the Rabiner scaled backward messages $\hat\beta_T(i)=1$, $\hat\beta_t(i)=\sum_ja_{ij}b_{jx_{t+1}}\hat\beta_{t+1}(j)/c_{t+1}$, with $\gamma_t=f_t\odot\hat\beta_t$ already normalized (sums to one exactly) and $\xi_t(i,j)=f_t(i)\,a_{ij}b_{jx_{t+1}}\hat\beta_{t+1}(j)/c_{t+1}$: the same $c_t$ convention as B1, since dividing $\beta$ by the predictive normalizers removes exactly the factors introduced in the forward pass.
+
+\subpart{B3 Viterbi decoding}
+$\delta_1(j)=\pi_jb_{jx_1}$; $\delta_t(j)=\bigl[\max_i\delta_{t-1}(i)a_{ij}\bigr]b_{jx_t}$ with backpointer $\psi_t(j)=\arg\max_i\delta_{t-1}(i)a_{ij}$; terminate with $z_T^\star=\arg\max_j\delta_T(j)$ and backtrack $z_{t-1}^\star=\psi_t(z_t^\star)$. Because $p_\theta(z_{1:T}\mid x_{1:T})=p_\theta(z_{1:T},x_{1:T})/p_\theta(x_{1:T})$ and the denominator is constant in $z_{1:T}$, maximizing the joint density with $x_{1:T}$ fixed maximizes the posterior path probability. The only change relative to the forward recursion is replacing $\sum_i$ by $\max_i$ (and storing argmaxes); in log domain, $\log\delta_t(j)=\max_i[\log\delta_{t-1}(i)+\log a_{ij}]+\log b_{jx_t}$, which avoids products of small numbers.
+$z^{\mathrm{path}}$ minimizes the whole-path $0$--$1$ loss $\ell(z,\hat z)=\ind\{z\ne\hat z\}$: it maximizes the probability of getting every index right, even if some individual indices are likely wrong. $z^{\mathrm{marg}}_t=\arg\max_i\gamma_t(i)$ minimizes the expected number of misclassified time indices $\sum_t\Pr(z_t\ne\hat z_t)$ because the per-time $0$--$1$ risks decouple. The two differ because a marginal-maximizing path can have tiny joint probability: the marginals may be supported on incompatible transitions (for B6 the marginal path $(1,1,2,1)$ uses $a_{21}=0.4$ twice although the joint MAP path avoids it).
+
+\subpart{B4 Baum--Welch as EM}
+With $\gamma,\xi$ computed under $\theta^{\mathrm{old}}$,
+$Q(\theta\mid\theta^{\mathrm{old}})=\sum_i\gamma_1(i)\log\pi_i+\sum_{t=1}^{T-1}\sum_{i,j}\xi_t(i,j)\log a_{ij}+\sum_{t=1}^T\sum_{i,k}\gamma_t(i)\ind\{x_t=k\}\log b_{ik}$.
+Each parameter block appears in only one term with its own normalization constraint (rows sum to one), so the M-step maximizes blocks separately by Lagrange multipliers: the updates are expected counts divided by expected total counts,
+$\pi_i=\gamma_1(i)$,
+$a_{ij}=\frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)}$,
+$b_{ik}=\frac{\sum_{t=1}^T\gamma_t(i)\ind\{x_t=k\}}{\sum_{t=1}^T\gamma_t(i)}$.
+The transition denominator sums $\gamma$ only to $T-1$ because transitions out of $z_T$ never occur in the likelihood of a length-$T$ sequence; the emission denominator runs to $T$ because every time step emits one symbol. If a state has zero expected occupancy ($\sum_t\gamma_t(i)=0$), the fraction is $0/0$; the standard convention (used in my code) keeps the previous row, which is one fixed point of the block update and preserves stochasticity.
+For $n$ independent sequences, expected counts are simply added across sequences (each sequence contributes its own $\gamma^{(s)},\xi^{(s)}$); no $\xi$ crosses a sequence boundary because each sequence restarts from $\pi$ independently --- the model defines no transition between the last state of one sequence and the first of the next.
+
+\textbf{ELBO justification}. For any $q$,
+$\log p_\theta(x)=\underbrace{\E_q[\log p_\theta(z,x)]-\E_q\log q}_{F(q,\theta)}+\mathrm{KL}(q\,\|\,p_\theta(\cdot\mid x))$,
+hence $F(q,\theta)\le\log p_\theta(x)$ always, with equality iff $q=p_\theta(\cdot\mid x)$. One EM iteration sets $q^{\mathrm{new}}=p_{\theta^{\mathrm{old}}}(\cdot\mid x)$ (E-step, equality in the bound) and then $\theta^{\mathrm{new}}=\arg\max_\theta F(q^{\mathrm{new}},\theta)=\arg\max Q(\theta\mid\theta^{\mathrm{old}})$ (M-step), so
+$\log p_{\theta^{\mathrm{new}}}(x)\ge F(q^{\mathrm{new}},\theta^{\mathrm{new}})\ge F(q^{\mathrm{new}},\theta^{\mathrm{old}})=\log p_{\theta^{\mathrm{old}}}(x)$:
+nondecrease. This guarantees monotone ascent to a local optimum only: $F$ is not jointly concave, each M-step conditions on the current $q$, and different starts may converge to different stationary points (observed in F1(d)). Adding pseudocounts or clipping changes the M-step objective to $\sum\gamma\log\pi+\lambda\sum\log\pi_i$ etc., i.e.\ a MAP objective in a Dirichlet prior; the monotonicity proof then applies to the penalized surrogate, not to the observed-data likelihood, and the fixed points and guarantees must be restated.
+
+\subpart{B5 Label symmetry}
+For a permutation $\sigma$ of $\{1,\dots,K\}$ define $\pi'_{\sigma(i)}=\pi_i$, $a'_{\sigma(i)\sigma(j)}=a_{ij}$, $b'_{\sigma(i)k}=b_{ik}$. Then
+$p_{\theta'}(z'_{1:T},x)=\pi'_{z'_1}b'_{z'_1x_1}\prod a'_{z'_{t}z'_{t+1}}b'_{z'_{t+1}x_{t+1}}$ equals $p_\theta(z_{1:T},x)$ under the relabeling $z_t=z'_{\sigma^{-1}}\mapsto\dots$; formally, substituting $i'=\sigma(i)$ reindexes every sum in $p_{\theta'}(x)=\sum_{z'}\pi'_{z'_1}\dots$, so $p_{\theta'}(x)=p_\theta(x)$ for every sequence. Both axes of $A$ must be permuted because $a_{ij}$ carries a source label $i$ and a destination label $j$; only the rows of $B$ are permuted because the emission symbols $k$ are \emph{observed} and have fixed meaning --- permuting columns of $B$ would relabel the data.
+With known true parameters, one global permutation must be used for all comparisons because the learned model is one object: $\sigma$ is a property of $(\hat\theta,\theta^\star)$, not of each test sequence. Choosing a different permutation per sequence would optimize decoding accuracy against the truth and overstate recovery (my F1 alignment uses $\hat\sigma=\arg\min_\sigma\|B^\star-{}_{\sigma}\hat B\|_F$ once per dataset; decoded states are relabeled by $\sigma^{-1}$).
+
+\textbf{Does likelihood increase imply recovery?} No. The likelihood is a function of observations only; the map $\theta\mapsto p_\theta(x)$ is invariant to label permutations and nearly flat along directions poorly identified by the data (e.g.\ $\pi$ is informed only by $\gamma_1$, the posterior of a single time index, so with $T=150$ its estimate fluctuates by ${\approx}0.1$ in F1(c) while the likelihood is within $0.002$ of the oracle). Parameter recovery additionally requires identifiability up to labels, enough data for the Fisher information to concentrate, and the true model in the search class; state recovery further requires the decodable information content (here $\max_k b_{ik}\approx0.7$, capping accuracy near $0.9$ even for the oracle). EM improves the observation likelihood monotonically, but that is a different objective from $\|\hat A-A^\star\|$ or decoding accuracy.
+
+\subpart{B6 Complete numerical case}
+Exact fractions were obtained with Python's \texttt{Fraction} arithmetic and cross-checked in floating point (agreement to $10^{-16}$).
+
+\textbf{1. Messages and marginals.} Forward messages (unscaled):
+$\alpha_1=(0.42,0.12)$, $\alpha_2=(0.0904,0.0342)$, $\alpha_3=(0.007696,0.028584)$, $\alpha_4=(0.00672832,0.00583776)$.
+Predictive normalizers $c_1=0.34$, $c_2=623/1700=0.366471$, $c_3=907/3115=0.291172$, $c_4=39269/113375=0.346364$.
+Evidence $L=\prod c_t=39269/3125000=0.01256608$ \textbf{(matches the checkpoint)}, $\log L=-4.37675$.
+Backward messages $\beta_t(i)$ and filtered/marginal posteriors:
+
+\begin{center}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$t$ & $x_t$ & $\alpha_t(1)$ & $\alpha_t(2)$ & $\beta_t(1)$ & $\beta_t(2)$ & $f_t(1)$ & $\gamma_t(1)$\\
+\midrule
+1 & 1 & 0.42 & 0.12 & 0.029750 & 0.025400 & 0.877028 & 0.877028\\
+2 & 2 & 0.0904 & 0.0342 & 0.084160 & 0.103200 & 0.626595 & 0.626595\\
+3 & 3 & 0.007696 & 0.028584 & 0.302160 & 0.337600 & 0.226604 & 0.226604\\
+4 & 2 & 0.00672832 & 0.00583776 & 1 & 1 & 0.535435 & 0.535435\\
+\bottomrule
+\end{tabular}
+\end{center}
+(The $f_t=\gamma_t$ coincidence holds only at $t=T$; in general $\gamma_t(i)\propto\alpha_t(i)\beta_t(i)$.)
+$\gamma_t(2)=1-\gamma_t(1)$. Pairwise posteriors:
+$\xi_1=\begin{psmallmatrix}0.582234&0.294794\\0.044361&0.078612\end{psmallmatrix}$,
+$\xi_2=\begin{psmallmatrix}0.186324&0.440271\\0.040280&0.333125\end{psmallmatrix}$,
+$\xi_3=\begin{psmallmatrix}0.171484&0.055120\\0.363951&0.409445\end{psmallmatrix}$.
+Identity checks: $\sum_j\xi_t(i,j)=\gamma_t(i)$ and $\sum_i\xi_t(i,j)=\gamma_{t+1}(j)$ hold exactly in fractions (e.g.\ $\xi_1(1,\cdot)$ sums to $0.877028=\gamma_1(1)$).
+
+\textbf{2. Decoding.} Viterbi messages $\delta_1=(0.42,0.04)$, $\delta_2=(0.084,0.027)$, $\delta_3=(0.00588,0.01512)$, $\delta_4=(0.0024192,0.0027216)$ with backpointers $\psi_2=(1,1)$, $\psi_3=(1,2)$, $\psi_4=(1,2)$, giving joint MAP path $\boxed{(1,1,2,2)}$ with $p(z,x)=0.0027216$. The timewise marginal path is $(1,1,2,1)$ with joint probability $0.0024192$: choosing $z_4=1$ maximizes $\gamma_4(1)=0.535$ individually but uses the weak transition $a_{21}=0.4$ from $z_3=2$, while the second-best marginal ($\gamma_4(2)=0.465$) rides the strong self-transition $a_{22}=0.6$. The two decoders optimize different losses (whole-path $0$--$1$ vs.\ per-time misclassification count) --- not an algorithmic contradiction.
+
+\textbf{3. One EM step.} Using the $\gamma,\xi$ above (all computed under $\theta^{\mathrm{old}}$, no partial recomputation):
+$\pi^{\mathrm{new}}=\gamma_1=(0.877028,0.122972)$,
+$A^{\mathrm{new}}=\begin{psmallmatrix}0.543306&0.456694\\0.353285&0.646715\end{psmallmatrix}$,
+$B^{\mathrm{new}}=\begin{psmallmatrix}0.387096&0.512888&0.100017\\0.070904&0.483164&0.445932\end{psmallmatrix}$.
+All rows sum to one exactly (numerical residual $<10^{-15}$). Updated evidence $L^{\mathrm{new}}=0.0247022>{0.01256608}=L^{\mathrm{old}}$ --- monotonicity confirmed for this step ($\log L$ increases by $0.675$).
+
+\textbf{4. Enumeration.} Summing/maximizing $\pi_{z_1}b_{z_1x_1}\prod a_{z_{t-1}z_t}b_{z_tx_t}$ over all $2^4=16$ paths reproduces: evidence $0.01256608$; joint MAP path $(1,1,2,2)$ with joint $0.0027216$; marginals $\gamma_t$ by path-sums; $\xi_t$ by two-index path sums. Largest discrepancy across all cross-checked quantities: $1.1\times10^{-16}$ (floating point round-off only).
+\end{homeworkProblem}
+
+\begin{homeworkProblem}
+\part{C Optimal Scalar Estimation}
+
+\subpart{C1 MMSE and Pythagoras}
+(a) With $\mu(x)=\E[z\mid x]$, write $z-g(x)=(z-\mu(x))+(\mu(x)-g(x))$; the second bracket is a function of $x$, hence constant given $x$, so
+$\E[(z-g)^2\mid x]=\E[(z-\mu)^2\mid x]+(\mu-g)^2+2(\mu-g)\underbrace{\E[z-\mu\mid x]}_{=0}=\Var(z\mid x)+(\mu(x)-g(x))^2$.
+Taking expectations, $R(g)=\E\Var(z\mid x)+\E(\mu-g)^2\ge\E\Var(z\mid x)=R(\mu)$ with equality iff $\mu=g$ a.s.; any estimator differing from $\mu$ on a set of positive $x$-probability incurs strictly larger risk, which is uniqueness up to null events.
+
+(b) For square-integrable $f$, $\E[(z-\mu(x))f(x)]=\E[\,\E[(z-\mu)\mid x]f(x)\,]=\E[0\cdot f]=0$ by conditioning on $x$. This is orthogonality to \emph{every} function of the observation --- infinitely many directions --- whereas orthogonality to $1$ and $x$ alone is only two linear conditions, satisfied by any estimator with correctly matched first and mixed moments (see C3(b) for a counterexample where this does not give MMSE).
+
+(c) Expanding as in (a) without conditioning: $R(g)=\E(z-\mu)^2+\E(\mu-g)^2$, since $\E[(z-\mu)(\mu-g)]=0$ by (b) with $f=\mu-g$. In Hilbert-space terms, $z$ is the vector, $\mu=P_{\mathcal V}z$ its projection onto $\mathcal V=\{$all square-integrable functions of $x\}$ (an information set), and $z-\mu$ the residual, orthogonal to $\mathcal V$. The decomposition $R(g)=R(\mu)+\|\mu-g\|^2$ is the Pythagorean theorem. With information $x_{1:t}$ and scalar target $z$, the same argument goes through verbatim with $\mu_t=\E[z\mid x_{1:t}]$ and $\mathcal V_t=L^2(\sigma(x_{1:t}))$: MMSE filtering is projection onto the filtration.
+
+\subpart{C2 Affine LLSE}
+(a) Minimize $J(\alpha,\beta)=\E(z-\alpha-\beta x)^2$. First-order conditions (normal equations):
+$\E[z]-\alpha-\beta\E[x]=0$ and $\E[(z-\alpha-\beta x)x]=0$.
+Writing $\bar z,\bar x$ for means, the first gives $\alpha=\bar z-\beta\bar x$; substituting into the second gives $\Cov(z,x)-\beta\Var(x)=0$, so
+$\beta^\star=\frac{\Cov(z,x)}{\Var(x)}$, $\alpha^\star=\bar z-\beta^\star\bar x$.
+
+(b) Centering: $g^\star(x)=\bar z+\beta^\star(x-\bar x)$. Minimum risk
+$R_{\mathrm{aff}}=\Var(z)-\frac{\Cov(z,x)^2}{\Var(x)}$.
+Residual $r=z-g^\star(x)$ satisfies $\E r=\bar z-\alpha-\beta\bar x=0$, $\E[rx]=\E[zx]-\alpha\E x-\beta\E[x^2]=0$ by the normal equations: orthogonal to both $1$ and $x$. $\beta^\star$ is the coefficient of the projection of the centered $z-\bar z$ onto the one-dimensional space spanned by centered $x-\bar x$. If $\Var(x)=0$, $x$ is a.s.\ constant, carries no information beyond its mean; the normal equations force $\beta$ unidentified (only $\alpha=\bar z-\beta\bar x$ determined) and the optimal affine estimator degenerates to $\hat z=\bar z$.
+
+(c) \emph{LLSE $=$ MMSE iff $\E[z\mid x]$ is a.s.\ an affine function of $x$}. Sufficiency is immediate; necessity: MMSE uniqueness (C1a) forces $g^\star(x)=\mu(x)$ a.s. A moment-correct affine residual (orthogonal to $1$ and $x$) does \emph{not} establish this: it only checks two moments, whereas $\mu$ must match the full conditional. C3(b) gives a case where the affine residual is orthogonal, yet $\mu(x)$ is nonlinear (in fact non-monotone) in $x$.
+
+\subpart{C3 Gaussian exactness and a counterexample}
+(a) For jointly Gaussian $(z,x)$ with $\Var(x)>0$:
+$\E[z\mid x]=\bar z+\frac{\Cov(z,x)}{\Var(x)}(x-\bar x)$, $\Var(z\mid x)=\Var(z)-\frac{\Cov(z,x)^2}{\Var(x)}$.
+The conditional mean is exactly affine, so by C2(c) LLSE $=$ MMSE; the conditional variance does not involve the realized $x$ because Gaussian conditioning shifts only the mean (the quadratic coefficient of the exponent is fixed by $\Var(x)$). Joint Gaussianity is sufficient, not necessary: any law with an affine conditional mean and $x$-free conditional variance (e.g.\ $z=bx+\varepsilon$ with $x$ arbitrary, $\varepsilon$ independent, mean-zero, non-Gaussian) has LLSE $=$ MMSE.
+(b) Outcomes $(z,v,x)$: $(-1,-2,-3),(-1,2,1),(1,-2,-1),(1,2,3)$, each probability $1/4$. $\E[zx]=\tfrac14((-1)(-3)+(-1)(1)+(1)(-1)+(1)(3))=0$, $\E[x^2]=\tfrac14(9+1+1+9)=5$, so $\beta_{\mathrm{LLSE}}=0$, $\alpha=\E z=0$: $\hat z_{\mathrm{LLSE}}\equiv0$, risk $R_L=\E z^2=1$. Conditional means: $\mu(-3)=-1$, $\mu(-1)=+1$, $\mu(1)=-1$, $\mu(3)=+1$, and MMSE risk $R_M=\E[(z-\mu)^2]=0$ since $|z|$ (equivalently $\mathrm{sign}(x)$ up to the deterministic map) reveals $z$: each $x$ value determines $z$ exactly. In my F2(d) enumeration: $R_L=1$, $R_M=0$; the affine residual $z-0$ satisfies $\E[(z-0)\cdot1]=0$ and $\E[(z-0)x]=0$, so it is orthogonal to $1$ and $x$, yet $\mu(x)$ is a highly nonlinear (two-point flip) function. The estimator is moment-correct but discards the shape of $\E[z\mid x]$; no Monte Carlo repetition shrinks this \emph{structural} gap --- it is a property of the affine class, not sampling noise.
+
+\subpart{C4 Two sensors, one static state}
+(a) Posterior $\propto\exp\{-\tfrac12[z^2+\tfrac{(1-z)^2}{1}+\tfrac{(-1-z)^2}{4}]\}$. Completing the square: precision $\Lambda=1+1+\tfrac14=2.25$, so $P=1/2.25=4/9$; precision-weighted mean $\Lambda m=0+\tfrac{1}{1}\cdot1+\tfrac{1}{4}\cdot(-1)=0.75$, so $m=0.75/2.25=1/3$. Posterior $\mathcal N(1/3,4/9)$: precisions add, and the mean is the precision-weighted average of the prior mean ($0$, weight $1$) and the observations ($1$ with weight $1$, $-1$ with weight $1/4$).
+(b) Sensor 1 first: $\mathcal N(0,1)$ then observe $x_1=1$ with $R_1=1$: precision $1+1=2$, mean $=\tfrac12(0+1)=1/2$, i.e.\ $\mathcal N(1/2,1/2)$. Then sensor 2 with $R_2=4$, treating the intermediate posterior as the new prior: precision $=2+\tfrac14=2.25$, mean $=\tfrac{2\cdot1/2+0.25\cdot(-1)}{2.25}=\tfrac{0.75}{2.25}=1/3$, variance $4/9$. Reverse order: sensor 2 first gives precision $1+\tfrac14=1.25$, mean $\tfrac{0.25(-1)}{1.25}=-1/5$, variance $4/5$; then sensor 1: precision $1.25+1=2.25$, mean $\tfrac{1.25(-0.2)+1(1)}{2.25}=1/3$. Identical results. The independence needed is $v_1\perp v_2\perp z$ so that the two likelihood factors multiply; no process-noise variance is added between the updates because the state is \emph{unchanged} between sensors --- there is no transition $f(z_t\mid z_{t-1})$ to convolve with (contrast Part D, where prediction adds $Q$).
+\end{homeworkProblem}
+
+\begin{homeworkProblem}
+\part{D Scalar Kalman Filtering: Three Viewpoints}
+
+\subpart{D1 Recursive LLSE and orthogonal innovations}
+(a) Since $z_t=az_{t-1}+w_t$ with $w_t\perp V_{t-1}$ (noises independent of the past) and $m_{t-1}$ is the projection of $z_{t-1}$ onto $V_{t-1}$, linearity of projection gives
+$m_t^-=a\,m_{t-1}$, and the prediction error $z_t-m_t^-=a(z_{t-1}-m_{t-1})+w_t$ has variance $P_t^-=a^2P_{t-1}+Q$ (the two terms are orthogonal). The innovation $e_t=x_t-hm_t^-=(h(z_t-m_t^-)+v_t)$ lies in $V_t$ and is orthogonal to $V_{t-1}$: for any $u\in V_{t-1}$, $\E[e_tu]=h\,\E[(z_t-m_t^-)u]+\E[v_tu]=0$ since the projection residual is orthogonal to $V_{t-1}$ and $v_t$ is independent noise. Its variance is $S_t=h^2P_t^-+R$ and $\Cov(e_t,z_t-m_t^-)=hP_t^-$.
+(b) By the Gram--Schmidt/orthogonal decomposition $V_t=V_{t-1}\oplus\mathrm{span}\{e_t\}$ (the innovation is the new direction in $x_t$ not already in the past), the projection of $z_t$ is $m_t=m_t^-+K_te_t$ with $K_t$ chosen so the residual is orthogonal to $e_t$:
+$0=\E[(z_t-m_t)e_t]=\Cov(z_t-m_t^-,e_t)-K_tS_t=hP_t^--K_tS_t\Rightarrow K_t=\frac{P_t^-h}{S_t}$.
+Because $m_t$ is the orthogonal projection onto all of $V_t$, it is by construction the best affine (LLSE) estimate given the \emph{entire} history $x_{1:t}$ --- no Gaussianity was used anywhere, only second moments and the orthogonality characterization of projections.
+(c) For arbitrary deterministic $K$, $z_t-m_t^--Ke_t=(z_t-m_t^-)-K[h(z_t-m_t^-)+v_t]$, and the two bracketed terms are uncorrelated ($v_t$ independent):
+$P_t(K)=(1-Kh)^2P_t^-+K^2R$ \hfill (Joseph form; manifestly a sum of nonnegative terms when $0\le Kh\le1$).
+Expanding around $K_t^\star=P_t^-h/S_t$ and using $S_t=h^2P_t^-+R$:
+$P_t(K)=P_t(K_t^\star)+S_t(K-K_t^\star)^2$,
+read off by collecting $K^2$ and $K$ coefficients ($[h^2P^-+R]K^2-2hP^-K+\dots$). The optimal update simplifies to $P_t=(1-K_t^\star h)P_t^-$; the excess risk $S_t(K-K_t^\star)^2$ is the price of using a suboptimal gain, quadratically in the gain error with curvature equal to the innovation variance.
+(d) For $s<t$, $\E[e_se_t]=\E[e_s\,\E[e_t\mid V_{t-1}]]=0$ because $e_t\perp V_{t-1}\supseteq e_s$: innovations are a white (uncorrelated) sequence. Without Gaussianity they need not be \emph{independent} (uncorrelatedness does not imply independence for non-Gaussian variables --- e.g.\ $e$ and $e^2-1$ for a centered unit-variance non-Gaussian $e$). The $P_t$ from this derivation is the \emph{unconditional} error variance of the affine estimator, $\E[(z_t-m_t)^2]$, a deterministic number; $\Var(z_t\mid x_{1:t})$ is a conditional variance, a function of the data in general. The two coincide (and both are deterministic) only under the Gaussian assumptions of D2 --- exactly the C3 distinction: affine-optimality holds generally, distributional statements do not.
+
+\subpart{D2 Gaussian prediction, Bayes, and evidence}
+(a) $p(z_t\mid x_{1:t-1})=\int\mathcal N(z_t;az_{t-1},Q)\,\mathcal N(z_{t-1};m_{t-1},P_{t-1})\,\mathrm dz_{t-1}=\mathcal N(m_t^-,P_t^-)$ with $m_t^-=am_{t-1}$, $P_t^-=a^2P_{t-1}+Q$: means compose linearly, and variances add by orthogonality of the two uncertainty sources --- propagated initial uncertainty $a^2P_{t-1}$ and fresh process noise $Q$. For $Q=0$ the map $z\mapsto az$ is deterministic, so prediction just squeezes/stretches the prior: $\mathcal N(am_{t-1},a^2P_{t-1})$, adding no uncertainty.
+(b) The product of exponentials gives a quadratic form in $z$ with precision $\frac{1}{P_t^-}+\frac{h^2}{R}$ and precision-weighted mean $\frac{m_t^-}{P_t^-}+\frac{hx_t}{R}$; inverting,
+$P_t=\Bigl(\frac1{P_t^-}+\frac{h^2}R\Bigr)^{-1}=\frac{P_t^-R}{P_t^-h^2+R}=(1-K_th)P_t^-,\quad
+m_t=P_t\Bigl(\frac{m_t^-}{P_t^-}+\frac{hx_t}{R}\Bigr)$.
+Substituting $K_t=P_t^-h/S_t$ reproduces $m_t=m_t^-+K_t(x_t-hm_t^-)$ exactly (innovation form $=$ precision form; verified numerically to $10^{-10}$ in F2). For $h=1$: $m_t=m_t^-+K_t(x_t-m_t^-)$ with $K_t=P_t^-/(P_t^-+R)\in(0,1)$, a convex combination of prediction and observation, weight shifting toward the observation when the predictive variance is large relative to $R$.
+(c) Under the Gaussian assumptions, $p(z_t\mid x_{1:t})$ \emph{is} $\mathcal N(m_t,P_t)$, and for squared error the MMSE estimator among all measurable functions of the data is the conditional mean (C1) --- here exactly $m_t$; this upgrades D1's affine-optimality to unrestricted optimality. $P_t$ is deterministic because it is computed from $(P_0,Q,R)$ alone through the Riccati recursion --- none of the updates involve the realized $x_t$. A smaller \emph{conditional} variance is a statement about the expected squared error averaged over data; a particular realized update can move $m_t$ away from the true $z_t$ (e.g.\ a large noise realization $v_t$), increasing the realized squared error even as $P_t$ falls --- variance is an ex-ante property, error is ex-post.
+(d) $p(x_t\mid x_{1:t-1})=\int\mathcal N(x_t;hz,R)\,\mathcal N(z;m_t^-,P_t^-)\,\mathrm dz=\mathcal N(x_t;\,hm_t^-,S_t)$ with $S_t=h^2P_t^-+R$; its log density is $-\tfrac12\log(2\pi S_t)-\tfrac{e_t^2}{2S_t}$. By A2, $p(x_{1:T})=\prod_tc_t$ with $c_t$ exactly this predictive density evaluated at $x_t$ --- for continuous observations a density value, possibly exceeding one (A2). If observation $t$ is missing, no Bayes correction applies: the filter step degenerates to the prediction, $m_t=m_t^-$, $P_t=P_t^-$, and the likelihood increment $\log c_t$ is omitted (there is no observation to score).
+
+\subpart{D3 Exact scalar Gaussian variational update}
+(a) With $q=\mathcal N(m,s^2)$, $\mu^-=m_t^-$, $C=P_t^-$, dropping terms free of $(m,s^2)$:
+$L_t=\E_q\log\mathcal N(x_t;hz,R)-\mathrm{KL}(q\,\|\,\mathcal N(\mu^-,C))$
+$=\underbrace{-\tfrac12\log(2\pi R)-\tfrac{1}{2R}\bigl[(x_t-hm)^2+h^2s^2\bigr]}_{\text{log-likelihood: residual}+0\text{ noise}}-\underbrace{\tfrac12\Bigl[\log\tfrac{C}{s^2}+\tfrac{s^2+(m-\mu^-)^2}{C}-1\Bigr]}_{\mathrm{KL}}$.
+Contributions: the \textbf{residual} $(x_t-hm)^2/2R$ pulls $m$ toward the observation; the \textbf{variance term} $h^2s^2/2R$ penalizes spread that the likelihood cannot support; the \textbf{prior-deviation} $(m-\mu^-)^2/2C$ anchors $m$ to the prediction; the \textbf{entropy} $-\tfrac12\log(C/s^2)+\dots$ (equivalently $+\tfrac12\log s^2$ up to constants) rewards spread.
+(b) With $\eta=\log s^2$ (so $s^2=e^\eta$, $s^2>0$ automatic):
+$\partial L/\partial m=\frac{h(x_t-hm)}{R}-\frac{m-\mu^-}{C}=0$,
+Carrying the KL derivative and the likelihood derivative $-\tfrac{h^2e^\eta}{2R}$:
+$\frac{\partial L}{\partial\eta}=\tfrac12\Bigl(1-\frac{e^\eta}{C}\Bigr)-\frac{h^2e^\eta}{2R}$.
+Setting both to zero: the first gives $m^\star\bigl(\tfrac{h^2}R+\tfrac1C\bigr)=\tfrac{hx_t}R+\tfrac{\mu^-}C$, i.e.\ the precision-weighted mean; the second gives $e^{\eta^\star}=s^{2\star}=\bigl(\tfrac1C+\tfrac{h^2}R\bigr)^{-1}$: both equal the D2/D1 posterior moments. The objective is strictly concave in $(m,\eta)$ ($\partial^2L/\partial\eta^2=-\tfrac{e^\eta}2\bigl(\tfrac1C+\tfrac{h^2}R\bigr)<0$, the $m$ block quadratic negative-definite), so the stationary point is the unique global maximizer. My F2(a) BFGS runs recover it: worst $|m-m^\star|+|s^2-s^{2\star}|=3.3\times10^{-10}$ across $Q\in\{0,0.25\}$, $t\in\{1,2,5,20,60,100\}$, with gradient residuals $<10^{-10}$.
+(c) Since $p(z_t\mid x_{1:t})=\frac{\mathcal N(x_t;hz,R)\,\mathcal N(z_t;\mu^-,C)}{p(x_t\mid x_{1:t-1})}$, taking $\log$, expectation under $q$, and rearranging:
+$\log p(x_t\mid x_{1:t-1})=\E_q[\log p(x_t,z_t)]-\E_q[\log p(z_t\mid x_{1:t})]
+=\underbrace{\E_q[\log p(x_t\mid z_t)]-\E_q[\log q]+\E_q\bigl[\log\tfrac{q}{p(z_t|x_{1:t})}\bigr]}$
+hence $\log p(x_t\mid x_{1:t-1})-L_t(q)=\mathrm{KL}(q\,\|\,p(z_t\mid x_{1:t}))\ge0$, with equality iff $q$ \emph{is} the exact posterior. A variational \emph{formulation} introduces no approximation when the family contains the exact posterior --- here the model is conjugate and the posterior is Gaussian, so maximizing the ELBO over all Gaussians returns the truth. Approximation begins only when the family or the predictive density is restricted (E-part, D3(e)).
+(d) A point-estimate objective, e.g.\ $J(m)=(x_t-hm)^2$ or MAP $\arg\max_zp(z\mid x_{1:t})$, has no variance output at all; optimizing $q$ yields both a location and an uncertainty. The term preventing collapse to $s^2\to0$ is the \textbf{entropy/KL prior term}: as $s^2\to0$, $\mathrm{KL}\to\infty$ through $\log(C/s^2)$ (while the likelihood term $\to$ its point value); the optimum balances the likelihood's variance penalty $h^2s^2/2R$ (linear in $s^2$) against the log-barrier. The mean alone is not the posterior: two distributions with the same mean can have very different variances and shapes (E4's bimodal posterior has mean $0$ but variance $1.246>1$); uncertainty quantification, coverage, and downstream decisions all depend on the second moment and shape.
+(e) If an approximate $\tilde p^-=\mathcal N(\tilde\mu,\tilde C)$ replaces the exact predictive density, unrestricted Gaussian optimization over $q$ returns exactly $\mathcal N(\tilde m,\tilde P)$, the Bayes rule update of $\tilde p^-$ with the true likelihood --- the \emph{local} posterior given the surrogate prior. Its ELBO upper-bounds $\tilde p(x_t)=\int\mathcal N(x_t;hz,R)\tilde p^-(z)\mathrm dz$ (the surrogate normalizer), not the model's true evidence. Thus each step is exact VI but the \emph{sequential composition} is approximate: errors made in earlier approximations propagate through the next prediction. This is exactly the structure of EKF/UKF (Part E): they perform an exact Gaussian Bayes update on an approximate prior, and no amount of local exactness recovers the true filtering distribution when it is non-Gaussian.
+
+\subpart{D4 Three-step numerical calculation ($a=h=1,Q=\tfrac14,R=1,m_0=0,P_0=1$)}
+All quantities in exact fractions (computed with \texttt{Fraction}; decimals to 6 s.f.):
+
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$t$ & $m_t^-$ & $P_t^-$ & $e_t$ & $S_t$ & $m_t$ & $P_t$\\
+\midrule
+1 & $0$ & $\tfrac54$ & $1$ & $\tfrac94$ & $\tfrac59=0.555556$ & $\tfrac59$\\
+2 & $\tfrac59$ & $\tfrac{29}{36}$ & $-\tfrac1{18}$ & $\tfrac{65}{36}$ & $\tfrac{69}{130}=0.530769$ & $\tfrac{29}{65}$\\
+3 & $\tfrac{69}{130}$ & $\tfrac{181}{260}$ & $\tfrac{191}{130}$ & $\tfrac{441}{260}$ & $\tfrac{500}{441}=1.13379$ & $\tfrac{181}{441}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$P_1=5/9$ \textbf{matches the checkpoint}. $K_t=(5/9,29/65,181/441)=(0.555556,0.446154,0.410431)$. Predictive log densities: $(-1.546626,-1.215227,-1.819454)$; sequence $\log p(x_{1:3})=-4.58131$.
+(b) Three derivations of $t=2$: (i) \emph{LLSE}: regressing $z_2$ on $V_2$ gives affine coefficients $\alpha=0$, $(\beta_1,\beta_2)=(0.307692,0.446154)$ and $m_2=0.530769$, $P_2=0.446154$ (numerically identical to the filter); (ii) \emph{Bayes precision}: $1/P_2^+=1/P_2^-+1/R=36/29+1=65/29\Rightarrow P_2=29/65$; (iii) \emph{VI stationary equations}: $m=\mu^-+K(x-\mu^-)$, $s^2=(1/P^-+1/R)^{-1}$ give the same pair. For the deliberately nonoptimal $q=\mathcal N(0.3,0.4)$ at $t=2$: $\log p(x_2\mid x_1)-L_2(q)=\mathrm{KL}(q\,\|p(z_2\mid x_{1:2}))$ evaluates to $1.11\times10^{-16}$ on both sides (exact identity).
+(c) The corrections $K_te_t$ have signs $+,-,+$ tracking the innovations $e_t=(1,-\tfrac1{18},\tfrac{191}{130})$: the first observation pulls the estimate up hard (large gain $0.556$, prior uncertainty $\tfrac54$); the second is nearly uninformative (small $|e|$, small gain $0.446$) and barely moves the mean; the third is a large positive surprise that again dominates. Uncertainty \emph{falls} monotonically ($1\to\tfrac59\to\tfrac{29}{65}\to\tfrac{181}{441}\approx0.410$) but by decreasing increments as the gain shrinks toward the Riccati limit. If only the realized observations changed, the data-dependent quantities $(e_t,m_t,\log c_t)$ change while $(P_t^-,S_t,K_t,P_t)$ are fixed functions of $(P_0,Q,R)$ --- this determinism is what F2 exploits to compare reported variance against empirical MSE over $J=500$ trajectories.
+\subpart{D5 Riccati limit and the static boundary}
+(a) For $a=h=1$: $P_t^-=P_{t-1}+Q$, $P_t=\bigl(1+\tfrac1{P_t^-}\bigr)^{-1}=\tfrac{P_t^-(P_t^-+1)}{2P_t^-+1}$; fixed points satisfy $P=\tfrac{(P+Q)P}{2(P+Q)+1}\Rightarrow P^2+QP-Q=0$, so the nonnegative fixed point is
+$P^\star=\tfrac{-Q+\sqrt{Q^2+4Q}}{2}$ (and $P^{-\star}=P^\star+Q$, $K^\star=\tfrac{P^{-\star}}{P^{-\star}+1}=P^\star$ for $h=1$).
+For $Q=\tfrac14$: $P^\star=\tfrac{\sqrt{17}-1}{8}=0.390388$. The map is increasing and a contraction near $P^\star$ ($|g'(P^\star)|<1$), and monotone iteration from any $P_0\ge0$ converges (my run: $P_{100}=K_{100}=0.3903882$, converged to 7 digits). Positive steady-state uncertainty coexists with $\Var(z_t)=tQ+1\to\infty$ because the filter keeps discarding old uncertainty through observations: each measurement removes about $R$-worth of precision, balancing the $Q$ injected per step; the \emph{estimation error} stays bounded even as the \emph{state's} dispersion grows.
+(b) For $Q=0$: $P_t^+=\bigl(P_0^{-1}+tR^{-1}\bigr)^{-1}=\tfrac{P_0R}{R+tP_0}\xrightarrow{t\to\infty}0$ and $m_t=P_t\bigl(\tfrac{m_0}{P_0}+\tfrac{\sum_{s\le t}x_s}{R}\bigr)$: precision grows linearly and the estimate is the precision-weighted average of the prior mean and all observations --- exactly C4's sequential fusion with $t$ sensors, order-invariant. The uncertainty limit is $0$ (perfect learning of the fixed $z_0$), versus a positive floor $P^\star$ when $Q>0$. If the true state evolves ($Q_{\mathrm{true}}>0$) but the filter assumes $Q=0$, its reported variance collapses geometrically while true errors keep accumulating; intervals become far too narrow --- the overconfidence quantified in F2 (coverage $0.19$, NEES $270$ at $Q_{\mathrm{true}}=0.25$).
+\end{homeworkProblem}
+
+\begin{homeworkProblem}
+\part{E Scalar EKF, UKF, and Particle Filtering}
+
+\subpart{E1--E3 Recursions}
+\textbf{EKF}. Given $(m_{t-1},P_{t-1})$: $m_t^-=f_t(m_{t-1})$, $P_t^-=f'_t(m_{t-1})^2P_{t-1}+Q_t$; $H_t=h_t'(m_t^-)$, $\hat x_t=h_t(m_t^-)$, $S_t=H_t^2P_t^-+R_t$, $K_t=P_t^-H_t/S_t$, $m_t=m_t^-+K_t(x_t-\hat x_t)$, $P_t=(1-K_tH_t)^2P_t^-+K_t^2R_t$ (Joseph form, keeps $P_t\ge0$ under gains outside $[0,1/H]$). Linearization error is $O(P_t^-)$ per step through the second-order term $\tfrac12f''P^-$, and it compounds.
+\textbf{UKF} (three-point, $\alpha=1,\beta=2,\kappa=0\Rightarrow\lambda=0$, weights $W_0^m=0,W_0^c=2,W_{1,2}=0.5$, spread $\sqrt{1+\lambda}=1$): state sigma points $\chi=(m^-,m^-\pm\sqrt{P^-})$, propagate $f_t$, form $\hat m^-, \hat P^-$; then fresh observation points from $\mathcal N(\hat m^-,\hat P^-)$, $g_i=h(\chi'_i)$, giving $\hat x=\sum W^m_ig_i$, $S=\sum W^c_i(g_i-\hat x)^2+R$, $C=\sum W^c_i(\chi'_i-\hat m^-)(g_i-\hat x)$, $K=C/S$, $m=\hat m^-+K(x-\hat x)$, $P=\hat P^- -K^2S$ (equivalently $\hat P^- - C^2/S$). Exact for affine $f,h$; captures leading nonlinearity through weighted fourth moments.
+\textbf{E3 bootstrap PF}: sample $z_t^{(i)}\sim f_t(z_{t-1}^{(i)})+\mathcal N(0,Q_t)$ (transition prior as proposal), weight $w_t^{(i)}\propto w_{t-1}^{(i)}\,\mathcal N(x_t;h_t(z_t^{(i)}),R_t)$ in log domain via log-sum-exp; summarize before resampling (weighted mean, variance, quantiles, $\widehat{ESS}=1/\sum_i\tilde w_i^2$); resample systematically ($u_i=(u_0+i)/N$, $u_0\sim\mathcal U[0,1)$, single uniform per step) when pre-resampling ESS $<N/2$.
+
+\subpart{E4 Bimodality, quadrature, four particles}
+(a) Unnormalized posterior $\tilde p(z)\propto\exp\{-\tfrac{z^2}2-\tfrac{(1-z^2/2)^2}{1/2}\}$ (up to constants): even in $z$, so the posterior is symmetric about $0$ and $\E[z]=0$ exactly. Differentiating $\log\tilde p(z)=-\tfrac{z^2}2-2\bigl(1-\tfrac{z^2}2\bigr)^2$ gives $\frac{d}{dz}\log\tilde p=-z\bigl(2z^2-3\bigr)$; solving $=0$ gives $z=0$ and $z^2=3/2$: modes at $\pm\sqrt{3/2}=\pm1.22474$ with $\log\tilde p=-0.875$, local minimum at $0$ with $\log\tilde p=-2$. The observation ``$x=1$'' is most consistent with $|z|\approx1.22$, but since the two symmetric modes carry equal mass, the posterior mean --- the squared-error optimum --- is exactly $0$, \emph{between} the modes: a point estimate can be optimal under squared loss while sitting at the posterior's least likely region.
+(b) Quadrature (trapezoid): $Z=0.3049594633$ on $[-6,6]$, $h=0.01$; refining to $h=0.005$ and extending to $[-8,8]$ changes $Z$ and $\E z^2$ by $<10^{-10}$ (both checks reported by the code). $\E[z]=0$ (symmetry), $\E[z^2]=1.24610$, so the posterior variance $1.24610$ \emph{exceeds} the prior variance $1$: the symmetric bimodal split moved mass outward. An observation can increase uncertainty when it is ambiguous between well-separated explanations. \textbf{Matches the checkpoint $0.3049594633$.}
+(c) \textbf{EKF}: at the prior mean, $h'(z)=z$, so $H=h'(0)=0$: no first-order sensitivity, $S=R=0.25$, $K=0$, and the update is a no-op: $m=0$, $P=1$. The EKF sees a flat observation model at the linearization point and learns nothing.
+\textbf{UKF}: prior sigma points $(0,\pm1)$; $g(z)=z^2/2$ gives $(0,\tfrac12)$; $\mu=\tfrac12$, moment-matched variance $\tfrac34$ --- these are exactly the prior-predictive moments $\E[x]=\E[z^2/2]=\tfrac12$, $\Var(x)=\tfrac14\Var(z^2)=\tfrac14\cdot3=\tfrac34$ (using $\E z^4=3$). Cross-covariance $C=\tfrac12\E[z^3]=0$ by symmetry, so $K=0$, $m=0$, $P=1$: the UKF gets the observation moments \emph{exactly right} and still fails to update, because matching $\E[x],\Var(x)$ does not determine the posterior --- the likelihood's $z$-dependence is purely quadratic, invisible to any covariance with $z$ ($\Cov(z,z^2)=0$ by symmetry). Yes: moment-matching can be exactly correct on the predictive observation distribution and completely wrong about the posterior variance/shape.
+(d) Cloud $(-2,-1,1,2)$, $w_0=\tfrac14$: likelihoods $\mathcal N(1;z_i^2/2,0.25)=(0.107982,0.483941,0.483941,0.107982)$, normalized weights $(0.091213,0.408787,0.408787,0.091213)$, evidence approximation $\hat c=\tfrac14\sum\text{lik}=0.295962$, weighted mean $0$, weighted variance $1.547277$, $\widehat{ESS}=1/\sum w_i^2=2.85019$. ESS $>N/2=2$, so the E3 threshold would \emph{not} trigger resampling. Forced systematic resampling with $u_0=0.1/4=0.025$: points $u=(0.025,0.275,0.525,0.775)$ against cumulative weights $(0.0912,0.5000,0.9088,1)$ select ancestors $(1,2,3,3)$ (0-indexed: $(0,1,2,2)$), new cloud $(-2,-1,1,1)$ with equal weights: the resampled mean is $-0.25$ versus $0$ before --- resampling introduces $O(N^{-1/2})$ noise into any moment estimate (here quite visible at $N=4$), which is why summaries are taken \emph{before} resampling and why diversity collapses when the same ancestor is drawn repeatedly.
+\end{homeworkProblem}
+
+\begin{homeworkProblem}
+\part{F Simulation and Result Analysis}
+
+\subpart{Reproduction}
+All code is in \texttt{code/} (\texttt{hw6\_lib.py}, \texttt{f1\_hmm.py}, \texttt{f2\_kf.py}, \texttt{f3\_nonlinear.py}, \texttt{r1\_switch.py}, \texttt{plot\_figs.py}, plus \texttt{d4\_kf.py}, \texttt{e4\_static.py} for the hand checks). Master seed $2522026$; separate \texttt{default\_rng} streams for data generation, EM initialization (Dirichlet starts), and particle sampling; latent trajectories are shared across methods within each experiment. Environment: Python 3.13.9, numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2 (Linux x86-64). Commands:
+\begin{verbatim}
+source /path/to/venv/bin/activate
+cd HW6/code
+python f1_hmm.py && python f2_kf.py && python f3_nonlinear.py \
+  && python r1_switch.py && python plot_figs.py
+cd .. && make      # latexmk -> build/HW-Template.pdf
+\end{verbatim}
+Only \texttt{numpy}/\texttt{scipy}/\texttt{matplotlib} beyond the standard library; all recursions (forward/backward/Viterbi/Baum--Welch/KF/VI/EKF/UKF/PF/RBPF) are hand-implemented in \texttt{hw6\_lib.py} and \texttt{r1\_switch.py}. B6/D4/E4 checkpoints were verified against exact-fraction/enumeration references before running the F-part experiments; EM monotonicity is asserted at runtime (a decrease beyond $10^{-8}$ relative raises).
+
+\subpart{F1 Learning a three-state sensor model}
+(a) Validation of the implementation against B6: all message/decoding/EM quantities above agree with the exact fractions to $10^{-16}$. Learning curves for the five starts of dataset 0 (Fig.~\ref{fig:f1}): training log-likelihood is monotone increasing in every start (EM guarantee, numerically checked); stopping iterations $[100,51,27,79,30]$ --- one start hits the 100-iteration cap, the rest satisfy the relative-increase $<10^{-6}$ criterion. Transition counts never cross sequence boundaries because each of the 40 training sequences is generated independently from $\pi$; the code accumulates $\xi$ within sequences and the E-step denominators use $\sum_{t=1}^{T-1}$ per sequence.
+(b) Test NLL/observation and decoding accuracy over $J=5$ datasets (20 test sequences each), with the true-parameter oracle as reference:
+
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+dataset & learned NLL/obs & oracle NLL/obs & Viterbi acc. & marginal acc. & oracle V./M.\\
+\midrule
+0 & $-1.1304\pm0.0206$ & $-1.1284$ & 0.901 & 0.901 & 0.897/0.903\\
+1 & $-1.1183\pm0.0135$ & $-1.1175$ & 0.912 & 0.912 & 0.911/0.913\\
+2 & $-1.1162\pm0.0139$ & $-1.1149$ & 0.915 & 0.923 & 0.917/0.926\\
+3 & $-1.1058\pm0.0148$ & $-1.1063$ & 0.908 & 0.911 & 0.910/0.912\\
+4 & $-1.1273\pm0.0176$ & $-1.1246$ & 0.907 & 0.911 & 0.908/0.913\\
+\bottomrule
+\end{tabular}
+\end{center}
+The learned model is statistically indistinguishable from the oracle on test likelihood (differences ${\le}0.002$ NLL/obs, within one MC standard error), and decoding accuracy matches the oracle within $0.01$ on every dataset. Neither decoder dominates on every sequence (per-sequence counts show Viterbi ahead on some, marginal on others), as expected since they optimize different losses.
+(c) One global permutation per dataset (Frobenius on $B$, aligned parameters $\pi_\sigma=\hat\pi_{\sigma(i)}$, $A_\sigma=\hat A_{\sigma(i)\sigma(j)}$, decoded states relabeled by $\sigma^{-1}$). Aligned errors: $\|\hat A-A^\star\|_{\max}\le0.017$, $\|\hat B-B^\star\|_{\max}\le0.020$, but $\|\hat\pi-\pi^\star\|_{\max}$ ranges $0.055$--$0.111$ --- the initial distribution is the weakly identified parameter (it enters the likelihood only through $z_1$). Likelihood improvement does not imply parameter recovery: the likelihood is flat along label permutations and along $\pi$-directions that barely change $p(x)$, while decoding accuracy is capped by the emissions' overlap, not by parameter error.
+(d) First five training sequences only, same validation/test sets, all five original starts rerun from scratch: test NLL/obs $-1.1426\pm0.0209$ (worse than $-1.1304$ with 40 sequences), decoding accuracy $0.887$ vs.\ $0.901$. Spread of validation log-likelihood across starts: $[-3947,-3341]$ (sub-5) vs.\ $[-3944,-3299]$ (full): comparable width, but with 8$\times$ less data the starts converge to visibly different local optima and the selected model is uniformly worse --- finite-sample identifiability, not initialization, is the binding constraint at $n=5$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{fig/f1_curves.png}
+\caption{F1(b): EM training log-likelihood for the five random starts on dataset 0. Every curve is monotone (EM property); stopping iterations $[100,51,27,79,30]$.}
+\label{fig:f1}
+\end{figure}
+
+\subpart{F2 Scalar Kalman filtering and exact Gaussian VI}
+(a) \textbf{Distribution-optimization checks.} For the first trajectory of each $Q$, at $t\in\{1,2,5,20,60,100\}$, BFGS on the ELBO in $(m,\eta)$ from the predictive moments converges to the KF update: worst parameter error $3.3\times10^{-10}$ ($Q=0$) and $3.6\times10^{-11}$ ($Q=0.25$), objective error at the optimum $<10^{-10}$, gradient residuals $<10^{-10}$ --- all far below the $10^{-6}$ tolerance. The analytic VI stationary equations agree identically. At $t=2$, $Q=0.25$ with the nonoptimal $q=\mathcal N(0.3,0.4)$: $\log p-L(q)-\mathrm{KL}=1.1\times10^{-16}$ (exact identity).
+(b) \textbf{Calibration} ($J=500$, $T=100$; MC s.e.\ over trajectories):
+
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$Q_{\text{true}}=0$ & RMSE & NLL & cover & width & NEES & NIS\\
+\midrule
+KF ($Q{=}0$) & $0.1910\pm0.0033$ & 1.4383 & 0.946 & 0.77 & $1.02\pm0.05$ & $0.99\pm0.01$\\
+measurement & $0.9941\pm0.0031$ & --- & 0.950 & 3.92 & --- & ---\\
+\midrule
+$Q_{\text{true}}=0.25$ & & & & & &\\
+\midrule
+KF & $0.6181\pm0.0028$ & 1.6670 & 0.951 & 2.32 & $0.98\pm0.01$ & $1.00\pm0.01$\\
+KF ($Q{=}0$) & $1.8534\pm0.0329$ & 3.4373 & \textbf{0.191} & 0.78 & $\mathbf{270\pm12}$ & $5.36\pm0.19$\\
+measurement & $0.9941\pm0.0032$ & --- & 0.950 & 3.92 & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $Q_{\text{true}}=0$ the correct filter and the $Q{=}0$ filter coincide (RMSE $0.191$, ${\sim}5\times$ better than the raw measurement). With $Q_{\text{true}}=0.25$: the misspecified $Q{=}0$ filter is \emph{worse than doing nothing} (RMSE $1.85$ vs.\ $0.99$) while reporting tiny uncertainty (width $0.78$ vs.\ $2.32$): coverage collapses to $0.19$ and NEES explodes to $270$ --- the standardized errors are ${\sim}16\times$ larger than the model claims. NEES/NIS for the correct filter match the $\chi^2_1$ reference (mean $1$, pointwise mean-over-$J$ band $1\pm1.96\sqrt2/\sqrt{500}=[0.876,1.124]$); for the misspecified filter the reference fails exactly as theory predicts. Realized MSE tracks reported $P_t$ closely for the correct filters (Fig.~\ref{fig:f2mse}), diverging for $Q{=}0$-misspecified as $P_t\to0$ while MSE grows. Static closed form $m_t=\sum_{s\le t}x_s/(1+t)$, $P_t=1/(1+t)$ matches the filter to $10^{-17}$; the $Q=0.25$ Riccati limit $P^\star=K^\star=0.3903882$ is reached by $t=100$.
+(c) \textbf{Missing observations} ($41\le t\le60$ hidden, $Q_{\text{true}}=0.25$): prediction-only steps grow the reported variance from $0.39$ to $0.39+20\cdot0.25=5.39$ at $t=60$, then recovery as observations resume (Fig.~\ref{fig:f2miss}). On observed times: KF RMSE $0.627$, missing-block RMSE $1.498$ (vs.\ KF-$Q0$: $2.00$/$2.18$; measurement baseline block RMSE $0.97$). Correct-filter coverage $0.951$ throughout --- intervals honestly widen during the gap. The $Q{=}0$ filter cannot grow uncertainty during the block and its coverage stays at $0.21$.
+(d) \textbf{LLSE vs.\ MMSE} (C3 enumeration): $\beta_{\mathrm{LLSE}}=0.2$, affine risk $R_L=0.8$; conditional means $\{-3\to-1,-1\to1,1\to-1,3\to1\}$, MMSE risk $R_M=0$ (each observation determines $z$). The affine residual is orthogonal to $1$, $x$, and even $x^2$ (residuals $\times$ regressors: $0,-1.1\times10^{-16},1.1\times10^{-16}$) but not to $x^3$ ($4.8$) --- the conditional mean is orthogonal to \emph{all} functions, and any finite moment check can pass while the estimator still misses the nonlinear structure. More Monte Carlo data would estimate these quantities more precisely but the gap $R_L-R_M=0.8$ is structural: it is the price of restricting to the affine class.
+(e) \textbf{Interpretation.} The $Q{=}0$ filter's overconfidence is \emph{model misspecification}, not fluctuation: with $J=500$ and MC s.e.\ $0.03$ on RMSE, the effect ($1.85$ vs.\ $0.99$) is ${\sim}260$ standard errors. Finite-sample fluctuation explains the ${\pm}0.003$ scatter around each mean; it cannot explain a coverage collapse. Incomplete VI optimization is ruled out by (a): the ELBO optimum matches the analytic update to $10^{-10}$ --- the VI computation is exact. The exact-Gaussian-inference comparisons are: correct KF vs.\ VI (both exact, agree to $10^{-10}$) and KF vs.\ its own $\chi^2$ calibration; the misspecified filter is exact inference \emph{for the wrong model} (its intervals are exact for the $Q{=}0$ world); the measurement baseline involves no inferential model at all.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig/f2_mse.png}
+\caption{F2(b): empirical MSE vs.\ reported variance (left) and NEES with Monte Carlo 95\% bands and $\chi^2_1$ pointwise limits (right), $J=500$. The correct filter's realized MSE tracks $P_t$; NEES concentrates on $1$ within the $\chi^2$ band.}
+\label{fig:f2mse}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig/f2_missing.png}
+\caption{F2(c): trajectory with observations $41$--$60$ missing (shaded). The KF (blue) widens its band during the block and re-locks on recovery; reported variance grows by $20Q$.}
+\label{fig:f2miss}
+\end{figure}
+
+\subpart{F3 Nonlinear filtering}
+(a) \textbf{Consistency.} $f'_t(z)=0.5+\tfrac{25(1-z^2)}{(1+z^2)^2}$, $h'(z)=z/10$. For affine $f(z)=0.7z$, $h(z)=2z$: EKF and UKF reproduce the exact KF to machine precision ($\max|m_{\mathrm{EKF}}-m_{\mathrm{KF}}|=0$, $\max|m_{\mathrm{UKF}}-m_{\mathrm{KF}}|=1.8\times10^{-15}$, variances to $3\times10^{-16}$). Particle weights/resampling verified against the E4(d) hand calculation (ancestors $(0,1,2,2)$, cloud $(-2,-1,1,1)$, mean $-0.25$).
+(b) \textbf{Accuracy and calibration} ($J=30$ trajectories, shared data across methods; MC s.e.\ over trajectories):
+
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & RMSE & NLL/step & cover & width & ESS & time/traj (s)\\
+\midrule
+EKF & $18.62\pm0.66$ & $-11.88\pm0.59$ & 0.455 & 7.11 & --- & $4\times10^{-4}$\\
+UKF & $7.82\pm0.16$ & $-3.98\pm0.11$ & \textbf{0.995} & \textbf{51.5} & --- & $1.5\times10^{-3}$\\
+PF-200 & $5.22\pm0.27$ & $-2.91\pm0.19$ & 0.922 & 10.45 & --- & $5.8\times10^{-3}$\\
+PF-1000 & $4.94\pm0.21$ & $-2.77\pm0.13$ & 0.943 & 10.93 & --- & $1.4\times10^{-2}$\\
+PF-5000 & $4.84\pm0.15$ & $-2.63\pm0.02$ & 0.953 & 11.00 & 1011 & $6.0\times10^{-2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The EKF's Gaussian NLL ($-11.9$) is \emph{better} (lower) than the PF's purely because its predictive variances are far too small (width $7.1$) while its mean is bad: a Gaussian log-density can be made arbitrarily high by underreporting variance near an occasionally-correct mean --- NLL without calibration is meaningless. The UKF shows the opposite pathology: near-perfect coverage $0.995$ achieved with width $51.5$ (vs.\ PF's $11.0$): intervals so wide they cover almost anything, while RMSE is $62\%$ worse than PF-5000. Both extremes illustrate why coverage and width must be reported jointly. No numerical failures occurred (all variances finite and positive; PF weights finite in log domain). An independent PF-5000 run on the first trajectory gives RMSE $4.602$ vs.\ $4.673$ --- particle variation ${\approx}0.07$, far above the MC s.e.\ between trajectories ($0.15$ includes both sources).
+(c) \textbf{Posterior shape} (Fig.~\ref{fig:e4} for E4; Fig.~\ref{fig:f3post} for the dynamic benchmark): the E4 quadrature posterior is bimodal at $\pm1.22$ with mean $0$; the particle cloud (reproduced with $N=5000$) splits between the modes; EKF/UKF Gaussians sit at the prior (gain zero) --- distributional error invisible to RMSE (all three report mean $0$, RMSE-equivalent, but only the particle representation carries the bimodal shape). At $t=10,25,50$ of the first trajectory the weighted histograms are skewed/multimodal (the squared observation leaves a sign ambiguity between $\pm\sqrt{20x_t}$ branches whenever both are reachable), while EKF/UKF Gaussians are unimodal by construction; the PF mean can fall \emph{between} mass concentrations where no actual state is likely. RMSE alone cannot see this: two filters with equal RMSE may have completely different posterior shapes, and downstream decisions (mode selection, uncertainty-aware control) depend on the shape.
+(d) \textbf{Degeneracy and cost} (Figs.~\ref{fig:f3ess},~\ref{fig:f3cost}): mean pre-resampling ESS for $N=5000$ is $1011$ ($20\%$ of $N$); resampling triggers on $76.4\%$ of steps; after resampling, only $29.3\%$ of selected ancestors are distinct, and $0.067$ steps per run have ESS$<2$ --- finite values, not arithmetic failures, but genuine degeneracy: once a few particles dominate the likelihood (the observation is very informative about $|z|$ but not its sign), resampling duplicates them. Equal post-resampling weights thus do not guarantee diversity: path degeneracy accumulates and mode coverage can be lost entirely if all copies of one sign-branch die. Runtime is linear in $N$ ($5.8$ms $\to$ $60$ms for $200\to5000$); RMSE gains saturate ($5.22\to4.94\to4.84$) while NLL keeps improving slightly.
+(e) \textbf{Stress test $R=0.1$} (same trajectories and standard-normal draws, variance rescaled): the likelihood concentrates into $1/\sqrt{10}$ of the width, so importance weights degenerate further: EKF coverage drops ($0.46\to0.32$) with smaller widths (7.1$\to$3.2, more confident and more wrong); UKF keeps covering ($0.99$) only by inflating width to $51.9$; PF-200's NLL collapses to $-10.0$ (likelihood spikes missed by most particles $\Rightarrow$ occasional huge log-density values dominate the mean), while RMSE ordering is unchanged (PF-5000 $4.71$ still best). A sharper likelihood penalizes any representation that cannot place mass precisely where the likelihood is large --- the Gaussian filters because they are in the wrong place, the small-$N$ PF because its importance sampling estimate of the normalizer degrades. This is one benchmark; no universal dominance is claimed.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{fig/e4_static.png}
+\caption{E4: exact posterior by quadrature (bimodal, mean $0$, variance $1.246$) with EKF/UKF Gaussians (both equal the prior: zero gain) and the 4-particle diagnostic cloud.}
+\label{fig:e4}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig/f3_post.png}
+\caption{F3(c): weighted particle histograms vs.\ EKF/UKF Gaussians at $t=10,25,50$ (first trajectory). Vertical line: true state. Posteriors are skewed/multimodal; Gaussian filters cannot represent this.}
+\label{fig:f3post}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig/f3_ess.png}
+\caption{F3: first-trajectory filter comparison (top: PF tracks the state through sign flips; EKF diverges on this benchmark) and pre-resampling ESS for PF-5000 across all 30 runs (bottom), with the $N/2$ threshold.}
+\label{fig:f3ess}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig/f3_cost.png}
+\caption{F3(d): RMSE and predictive NLL vs.\ runtime per trajectory (log scale; filled $R=1$, open $R=0.1$). PF accuracy scales with cost; EKF/UKF are cheap but biased.}
+\label{fig:f3cost}
+\end{figure}
+\end{homeworkProblem}
+
+\begin{homeworkProblem}
+\part{G Synthesis and Research Extension}
+
+\subpart{G1 One framework, different objectives}
+\begin{center}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Method & Target & Representation & Exact when & Approximation & Cost / diagnostic\\
+\midrule
+Forward & $p(x_{1:T})$ & $\alpha_t$ ($K$) & always (HMM) & none & $O(K^2T)$; $\sum f_t=1$\\
+Forward--backward & $\gamma_t,\xi_t$ & $\alpha,\beta$ ($2K$) & always & none & $O(K^2T)$; $\sum_j\xi=\gamma$\\
+Viterbi & $\arg\max p(z_{1:T}\mid x)$ & $\delta_t,\psi_t$ & always & none & $O(K^2T)$; path prob.\ check\\
+Baum--Welch & $\hat\theta$ & counts $\gamma,\xi$ & EM stationary pt & local optima only & iters$\times O(K^2T)$; $\ell$ nondecrease\\
+KF (3 views) & $p(z_t\mid x_{1:t})$ & $(m_t,P_t)$ & linear Gauss. & none & $O(T)$; NEES $\sim\chi^2_1$\\
+EKF & approx.\ filter & $(m_t,P_t)$ & affine $f,h$ & linearization & $O(T)$; innovation drift\\
+UKF & approx.\ filter & $(m_t,P_t)$ & affine $f,h$ & sigma-pt moments & $O(T)$; wide intervals\\
+PF & approx.\ filter & $\{z^{(i)},w^{(i)}\}$ & $N\to\infty$ & Monte Carlo & $O(NT)$; ESS collapse\\
+\bottomrule
+\end{tabular}
+\end{center}
+Judgments (with qualifications):
+(a) \emph{False}. D1 derives the same recursion from projections and second moments alone; Gaussianity is needed only for the stronger \emph{distributional} statements of D2 (posterior equals $\mathcal N(m_t,P_t)$, MMSE among all estimators, $\chi^2$ calibration). Counterexample: any linear model with non-Gaussian noise has the identical affine-optimal recursion.
+(b) \emph{False}. As D3 shows, maximizing an ELBO over a family containing the exact posterior is exact (the bound is tight at the optimum --- here the conjugate Gaussian model). VI is approximate exactly when the family or surrogate prior excludes the truth.
+(c) \emph{False}. E4 is the counterexample: the posterior is bimodal with modes $\pm\sqrt{3/2}$; a single scalar state can carry any mixture shape once the observation is a nonlinear function of it.
+(d) \emph{False}. E4(c): the UKF's predictive observation moments $\mu=1/2$, $S=3/4$ are \emph{exactly} the prior-predictive moments, yet its posterior (no update, $P=1$) is completely wrong (true variance $1.246$, bimodal). Matching moments of the marginal of $x$ does not constrain the conditional $p(z\mid x)$.
+(e) \emph{False in general}. Reported variance is an ex-ante average; realized error is ex-post. F2: the $Q{=}0$ misspecified filter reports smaller $P_t$ than the correct filter on every step while its realized squared error is $9\times$ larger. A smaller variance reflects honest calibration only if the model is correct; otherwise it measures confidence, not accuracy.
+
+\subpart{G2 Research note: switching dynamics (track R1)}
+\textbf{Model and hypothesis.} A scalar linear-Gaussian state whose coefficients are modulated by a two-state Markov chain:
+$s_t\in\{1,2\}$ Markov with $P=\begin{psmallmatrix}0.95&0.05\\0.05&0.95\end{psmallmatrix}$, $\Pr(s_1=1)=0.7$;
+$z_t\mid s_t,z_{t-1}\sim\mathcal N(a_{s_t}z_{t-1},Q_{s_t})$ with $(a_1,Q_1)=(0.99,0.01)$ (calm) and $(a_2,Q_2)=(-0.99,0.5)$ (wild, sign-flipping);
+$x_t\mid z_t\sim\mathcal N(z_t,1)$; $z_0\sim\mathcal N(0,1)$ independent of $s_1$; all noises mutually independent. Hypothesis: Rao--Blackwellizing the scalar state (sampling only modes, carrying one exact KF per particle) strictly dominates a joint bootstrap PF at equal particle budget on mode accuracy \emph{and} state RMSE, because the conditional posterior $p(z_{1:t}\mid s_{1:t},x_{1:t})$ is Gaussian and can be integrated exactly --- the dimension of the Monte Carlo problem drops from $T$ (states+modes) to $T$ (modes only), removing the state-transition noise from the sampled space.
+\textbf{Derivation.} Conditional on a full mode path $s_{1:t}$, the model is a time-varying scalar KF, so
+$p(z_t\mid s_{1:t},x_{1:t})=\mathcal N(m_t^{s},P_t^{s})$ with the usual predict/update recursions using $a_{s_t},Q_{s_t}$. Marginalizing states, the incremental weight of a mode path is exactly the one-step predictive likelihood
+$\Pr(s_t\mid s_{t-1})\,\mathcal N\bigl(x_t;\,m_t^{s,-},\,P_t^{s,-}+R\bigr)$,
+so the RBPF propagates $(s^{(i)},m^{(i)},P^{(i)})$, samples $s_t\mid s_{t-1}^{(i)}$ from the transition prior, runs the exact KF step, and reweights by the scalar predictive density. The exact joint filter $p(z_t\mid x_{1:t})$ is a mixture over \emph{mode histories}: after $t$ steps it has up to $2^t$ Gaussian components (each history carrying its own $(m,P)$), growing without bound --- the approximation problem is precisely the collapse of this mixture. A GPB2-style alternative merges components sharing the current mode (2 components at each step), paying moment-matching error per merge; the RBPF instead keeps a random $N$-component subsample and pays Monte Carlo error per step.
+\textbf{Pilot experiment.} $J=50$ trajectories, $T=200$; RBPF and joint PF at $N=500$ (systematic resampling, ESS $<N/2$); mixture bank exact. Shared data streams, master seed 2522026. Results (mean $\pm$ MC s.e.):
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & state RMSE & mode accuracy & NLL/step\\
+\midrule
+RBPF-500 & $0.6063\pm0.0104$ & $0.9132\pm0.0089$ & $1.7639\pm0.0128$\\
+joint PF-500 & $0.6089\pm0.0103$ & $0.9137\pm0.0085$ & $1.7654\pm0.0128$\\
+mixture bank & $0.6064\pm0.0103$ & $0.9163\pm0.0085$ & $1.7630\pm0.0127$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig/r1_switch.png}
+\caption{R1 pilot, first trajectory: true state and estimates (top: RBPF band, joint PF, 2-component mixture bank); true mode and filtered mode probabilities (bottom). Mode switches are tracked with a short lag; scalar estimates are nearly identical across methods.}
+\label{fig:r1}
+\end{figure}
+\textbf{Interpretation.} At this operating point the hypothesized dominance is \emph{not} observed: differences are ${\le}0.003$ RMSE and within one MC s.e. The reason is informative: with $R=1$ and $Q_2=0.5$, the state is observed well enough that the Rao--Blackwellized variance reduction is small relative to the shared uncertainty about the \emph{mode} (both filters achieve only ${\approx}0.91$ mode accuracy --- the binding constraint), and both filters already sit near the exact-mixture answer on this budget. The classical RBPF advantage grows when the sampled and integrated subspaces decouple more strongly (longer memory, higher-dimensional states, or smaller $R$ where the analytic KF step captures likelihood curvature the bootstrap proposal misses --- cf.\ F3(e), where the concentrated likelihood is exactly what hurts the joint PF).
+\textbf{Failure modes.} (i) RBPF degeneracy on the \emph{mode} space: if the observation strongly identifies the state but not the mode, all weight concentrates on few mode paths (across the 50 RBPF runs, every run has episodes with pre-resampling ESS${}<N/10$: on average 2.7\% of steps, minimum ESS $=6$ out of $N=500$); resampling then copies entire mode histories and the mixture-of-KFs loses mode-memory diversity --- the analogue of F3(d)'s ancestor collapse. (ii) The mixture bank is exact only for merging; with sticky transitions its 2-component collapse is nearly lossless here (bank slightly \emph{best} on NLL), but if the chain alternates rapidly the pruned history carries real information and the bank's NLL degrades --- the approximation is invisible in this pilot and visible in principle. (iii) Cost: RBPF is ${\approx}2.5\times$ slower than joint PF per particle at equal $N$ in my implementation (Python loop over per-particle KF steps); the correct equal-\emph{cost} comparison would halve its $N$, likely erasing its (already absent) edge. Limitations: single parameter point, $J=50$, no smoothing, no parameter learning.
+\end{homeworkProblem}
+
+\end{document}
