@@ -1,13 +1,28 @@
 """F2: scalar KF vs Q=0-misspecified KF vs measurement-only baseline,
-VI optimization checks, missing observations, C3 exact enumeration."""
+VI optimization checks (spot updates + full VI filter), missing observations,
+C3 exact enumeration. Master seed 2522026.
+
+Protocol (per assignment Part F):
+- one data stream per Q; the NIS, missing-data and figure computations reuse
+  the stored trajectories of the main experiment (no regeneration);
+- RMSE = sqrt((1/JT) sum sum (z - m)^2) pooled over trajectories and time,
+  uncertainty by trajectory bootstrap; paired method differences share
+  trajectories and are bootstrapped the same way;
+- the missing-data measurement baseline is scored only on the commonly
+  observed times (never on the hidden block);
+- NEES band for the run-averaged curve uses the chi2(J)/J quantiles.
+"""
 import numpy as np, json, math, sys, os
 sys.path.insert(0, '.')
 from hw6_lib import kf_run, elbo_gauss, vi_update
-from scipy.optimize import minimize
+from scipy.optimize import minimize, fsolve
 from scipy import stats
 
 MASTER = 2522026
 J, T = 500, 100
+BOOT_B = 2000
+T_COMPARE = [1, 5, 20, 100]
+
 
 def gen(Q, rng):
     z = np.zeros(T); x = np.zeros(T)
@@ -19,79 +34,124 @@ def gen(Q, rng):
         z[t] = zp
     return z, x
 
-def summarize(m, P, z, logc=None, missing=None):
-    err = z - m
-    obs = ~missing if missing is not None else np.ones(T, bool)
-    out = dict(mse_t=(err ** 2),
-               nees=(err ** 2 / P),
-               cover=float(np.mean(np.abs(err[obs]) <= 1.96 * np.sqrt(P[obs]))),
-               width=float(np.mean(2 * 1.96 * np.sqrt(P[obs]))))
-    out['rmse'] = float(np.sqrt(np.nanmean(err ** 2)))
-    out['rmse_obs'] = float(np.sqrt(np.mean(err[obs] ** 2)))
-    if missing is not None:
-        out['rmse_block'] = float(np.sqrt(np.mean(err[~obs] ** 2))) if (~obs).any() else np.nan
-    out['nll'] = float(-np.mean(logc[obs])) if logc is not None else np.nan
-    return out
 
-def msea(runs, key):
-    v = np.array([r[key] for r in runs])
-    return [float(v.mean()), float(v.std(ddof=1) / np.sqrt(len(v)))]
+def pooled_rmse(mse_runs, boot_rng):
+    """sqrt(mean over J,T) + trajectory-bootstrap SE."""
+    mse_runs = np.asarray(mse_runs)
+    rmse = float(np.sqrt(mse_runs.mean()))
+    idx = boot_rng.integers(0, mse_runs.shape[0], size=(BOOT_B, mse_runs.shape[0]))
+    vals = np.sqrt(mse_runs[idx].mean(axis=(1, 2)))
+    return [rmse, float(vals.std(ddof=1))]
+
+
+def paired_rmse(mse_a, mse_b, boot_rng):
+    """Pooled RMSE difference a-b with trajectory-bootstrap SE (paired)."""
+    mse_a, mse_b = np.asarray(mse_a), np.asarray(mse_b)
+    point = float(np.sqrt(mse_a.mean()) - np.sqrt(mse_b.mean()))
+    idx = boot_rng.integers(0, mse_a.shape[0], size=(BOOT_B, mse_a.shape[0]))
+    vals = np.sqrt(mse_a[idx].mean(axis=(1, 2))) - np.sqrt(mse_b[idx].mean(axis=(1, 2)))
+    return [point, float(vals.std(ddof=1))]
+
+
+def scalar_stats(v):
+    v = np.asarray(v, float)
+    return [float(v.mean()), float(v.std(ddof=1) / math.sqrt(len(v)))]
+
+
+def vi_filter(x, Q, m0=0.0, P0=1.0, R=1.0):
+    """Full filter whose measurement update solves the VI stationary equations
+    E_q[grad_z (log p(x|z) + log p(z))] = 0 and dELBO/ds^2 = 0 numerically
+    (fsolve), independent of the innovation-form KF update. Returns m, P."""
+    m, P = m0, P0
+    ms, Ps = [], []
+    for t in range(len(x)):
+        mp, Pp = m, P + Q
+        mu0 = mp + Pp / (Pp + R) * (x[t] - mp)     # warm start only
+        s20 = Pp * R / (Pp + R)
+
+        def F(p):
+            mu, s2 = p
+            # d/dmu: (x - mu)/R - (mu - mp)/Pp ; d/ds2: 1/(2 s2) - 1/(2R) - 1/(2Pp)
+            return [(x[t] - mu) / R - (mu - mp) / Pp,
+                    1.0 / s2 - 1.0 / R - 1.0 / Pp]
+
+        sol, info, ier, _ = fsolve(F, [mu0, s20], full_output=True, xtol=1e-14)
+        assert ier == 1, f"VI stationary solve failed at t={t}: {info}"
+        m, P = float(sol[0]), float(sol[1])
+        ms.append(m); Ps.append(P)
+    return np.array(ms), np.array(Ps)
+
 
 def main():
     os.makedirs('../results', exist_ok=True); os.makedirs('../fig_src', exist_ok=True)
-    rng = np.random.default_rng(MASTER)
+    boot_rng = np.random.default_rng(2026)
+    # separate recorded data streams for the two Q values
+    ss0, ss25 = np.random.SeedSequence(MASTER).spawn(2)
     results, first_traj = {}, {}
-    for Q in [0.0, 0.25]:
-        runs = {'kf': [], 'kfQ0': [], 'meas': []}
+    stored = {}      # per-Q trajectory banks for downstream reuse
+    for Q, seed in [(0.0, ss0), (0.25, ss25)]:
+        rng = np.random.default_rng(seed)
+        Z = np.zeros((J, T)); X = np.zeros((J, T))
+        mse = {'kf': np.zeros((J, T)), 'kfQ0': np.zeros((J, T)), 'meas': np.zeros((J, T))}
+        nees = {'kf': np.zeros((J, T)), 'kfQ0': np.zeros((J, T))}
+        nis = {'kf': np.zeros((J, T)), 'kfQ0': np.zeros((J, T))}
+        cover, width, nll = {k: [] for k in mse}, {k: [] for k in mse}, {k: [] for k in mse}
         for j in range(J):
             z, x = gen(Q, rng)
+            Z[j], X[j] = z, x
             if j == 0:
                 first_traj[Q] = (z.copy(), x.copy())
             rk = kf_run(1, 1, Q, 1, 0, 1, x)
             r0 = kf_run(1, 1, 0.0, 1, 0, 1, x)
-            runs['kf'].append(summarize(rk['m'], rk['P'], z, rk['logc']))
-            runs['kfQ0'].append(summarize(r0['m'], r0['P'], z, r0['logc']))
-            assert not np.isnan(rk['e']).any()
-            runs['meas'].append(summarize(x, np.ones(T), z))
+            for tag, r in [('kf', rk), ('kfQ0', r0)]:
+                err = z - r['m']
+                mse[tag][j] = err ** 2
+                nees[tag][j] = err ** 2 / r['P']
+                nis[tag][j] = r['e'] ** 2 / r['S']
+                cover[tag].append(float(np.mean(np.abs(err) <= 1.96 * np.sqrt(r['P']))))
+                width[tag].append(float(np.mean(2 * 1.96 * np.sqrt(r['P']))))
+                nll[tag].append(float(-np.mean(r['logc'])))
+            mse['meas'][j] = (z - x) ** 2
+            cover['meas'].append(float(np.mean(np.abs(z - x) <= 1.96)))
+            width['meas'].append(3.92)
+            nll['meas'].append(float(-np.mean(-0.5 * np.log(2 * np.pi) - 0.5 * (z - x) ** 2)))
+        stored[Q] = (Z, X, mse, nees)
         agg = {}
-        for meth in runs:
-            agg[meth] = {}
-            for key in ['rmse', 'cover', 'width', 'nll']:
-                vals = [r[key] for r in runs[meth]]
-                agg[meth][key] = [float(np.mean(vals)),
-                                  float(np.std(vals, ddof=1) / np.sqrt(J))]
-            # NEES summarized separately below (it is a vector per run)
-            agg[meth]['nees_t'] = [float(np.mean([runs[meth][j]['nees'][t] for j in range(J)]))
-                                   for t in range(T)]
-            agg[meth]['mse_t'] = [float(np.mean([runs[meth][j]['mse_t'][t] for j in range(J)]))
-                                  for t in range(T)]
-            # paired vs measurement-only RMSE per run
-            if meth != 'meas':
-                d = np.array([runs[meth][j]['rmse'] - runs['meas'][j]['rmse'] for j in range(J)])
-                agg[meth]['rmse_paired_vs_meas'] = [float(d.mean()),
-                                                    float(d.std(ddof=1) / np.sqrt(J))]
-        # NEES mean and MC se across runs (mean over time of per-run mean)
-        for meth in runs:
-            nm = [float(np.mean(runs[meth][j]['nees'])) for j in range(J)]
-            agg[meth]['nees_run'] = [float(np.mean(nm)), float(np.std(nm, ddof=1) / np.sqrt(J))]
-        # NIS from innovation form (identical e,S streams as filters above)
-        rng_nis = np.random.default_rng(MASTER)
-        for meth, Qf in [('kf', Q), ('kfQ0', 0.0)]:
-            nis_runs = []
-            for j in range(J):
-                zz, xx = gen(Q, rng_nis)
-                rr = kf_run(1, 1, Qf, 1, 0, 1, xx)
-                nis_runs.append(np.nanmean(rr['e'] ** 2 / rr['S']))
-            agg[meth]['nis_run'] = [float(np.mean(nis_runs)),
-                                    float(np.std(nis_runs, ddof=1) / np.sqrt(J))]
+        for meth in mse:
+            agg[meth] = dict(rmse=pooled_rmse(mse[meth], boot_rng),
+                             cover=scalar_stats(cover[meth]),
+                             width=scalar_stats(width[meth]),
+                             nll=scalar_stats(nll[meth]))
+        # paired differences (shared trajectories)
+        agg['kf']['d_rmse_vs_meas'] = paired_rmse(mse['kf'], mse['meas'], boot_rng)
+        agg['kfQ0']['d_rmse_vs_meas'] = paired_rmse(mse['kfQ0'], mse['meas'], boot_rng)
+        agg['kfQ0']['d_rmse_vs_kf'] = paired_rmse(mse['kfQ0'], mse['kf'], boot_rng)
+        # NEES/NIS run means (mean over time of per-run mean) + averaged curves
+        for meth in nees:
+            agg[meth]['nees_run'] = scalar_stats(nees[meth].mean(axis=1))
+            agg[meth]['nis_run'] = scalar_stats(nis[meth].mean(axis=1))
+            agg[meth]['nees_t'] = nees[meth].mean(axis=0).tolist()
+            agg[meth]['mse_t'] = mse[meth].mean(axis=0).tolist()
+        # chi2(J)/J band for the run-averaged NEES curve
+        agg['nees_band_chi2_over_J'] = [float(v / J) for v in stats.chi2.ppf([0.025, 0.975], J)]
+        # assignment comparison points: empirical MSE vs reported P_t
+        z1, x1 = first_traj[Q]
+        r_pts = kf_run(1, 1, Q, 1, 0, 1, x1)
+        agg['mse_vs_P_at_t'] = {str(t): dict(mse=float(mse['kf'][:, t - 1].mean()),
+                                             P=float(r_pts['P'][t - 1]),
+                                             mse_kfQ0=float(mse['kfQ0'][:, t - 1].mean()))
+                                for t in T_COMPARE}
         results[f'Q{Q}'] = agg
         print(f"Q={Q}: kf RMSE={agg['kf']['rmse']} kfQ0={agg['kfQ0']['rmse']} meas={agg['meas']['rmse']}")
         print(f"      kf NLL={agg['kf']['nll']} kfQ0 NLL={agg['kfQ0']['nll']}")
-        print(f"      kf cover={agg['kf']['cover']} kfQ0 cover={agg['kfQ0']['cover']} meas cover={agg['meas']['cover']}")
-        print(f"      kf NEES={agg['kf']['nees_run']} kfQ0 NEES={agg['kfQ0']['nees_run']}")
+        print(f"      kf NEES={agg['kf']['nees_run']} NIS={agg['kf']['nis_run']}")
+        print(f"      kfQ0 NEES={agg['kfQ0']['nees_run']} NIS={agg['kfQ0']['nis_run']}")
+        print(f"      d(kfQ0-kf) RMSE={agg['kfQ0']['d_rmse_vs_kf']} d(kf-meas)={agg['kf']['d_rmse_vs_meas']}")
+        print(f"      NEES band chi2({J})/{J}: {agg['nees_band_chi2_over_J']}")
+        print(f"      MSE vs P at t: {agg['mse_vs_P_at_t']}")
     json.dump(results, open('../results/f2_main.json', 'w'), indent=1)
 
-    # ---- (a) VI optimization checks on the first trajectory of each Q
+    # ---- (a) VI spot checks on the first trajectory of each Q
     vi_out = {}
     for Q in [0.0, 0.25]:
         z, x = first_traj[Q]
@@ -128,12 +188,19 @@ def main():
         vi_out[f'Q{Q}'] = rows
         worst = max(max(r['param_err'], r['obj_err'], r['grad_res']) for r in rows)
         print(f"Q={Q} VI-vs-KF worst error: {worst:.3e}")
+
+        # full VI filter (stationary equations solved numerically) vs KF
+        mv_, Pv_ = vi_filter(x, Q)
+        mk_, Pk_ = kf_run(1, 1, Q, 1, 0, 1, x)['m'], kf_run(1, 1, Q, 1, 0, 1, x)['P']
+        dev = dict(max_dm=float(np.max(np.abs(mv_ - mk_))),
+                   max_dP=float(np.max(np.abs(Pv_ - Pk_))))
+        vi_out[f'Q{Q}_full_filter'] = dev
+        print(f"Q={Q} full VI filter vs KF: {dev}")
+
     # deliberate nonoptimal q: local evidence-ELBO-KL identity (Q=0.25, t=2)
     z, x = first_traj[0.25]
-    mp = 0.0 + 0.0 + 1.0 * 0.0            # m1 after x1? recompute honestly:
     r1 = kf_run(1, 1, 0.25, 1, 0, 1, x[:1])
-    mp, Pp = r1['m'][0], 0.25 + 1.0       # predictive into t=2 uses P1
-    mp = r1['m'][0]; Pp = r1['P'][0] + 0.25
+    mp, Pp = r1['m'][0], r1['P'][0] + 0.25
     xt = x[1]
     q = (0.37, 0.61)
     Lq = elbo_gauss(q[0], q[1], mp, Pp, 1, 1, xt)
@@ -159,34 +226,45 @@ def main():
     print(f"Riccati: P_100={rq['P'][-1]:.8f} vs P*={Pstar:.8f} "
           f"K_100={rq['K'][-1]:.8f} vs K*={Pstar:.8f}")
 
-    # ---- (c) missing observations, Q=0.25, hide 41..60
+    # ---- (c) missing observations, Q=0.25, hide 41..60 — REUSES the stored
+    # positive-Q trajectories of the main experiment
     miss = np.zeros(T, bool); miss[40:60] = True
-    rng = np.random.default_rng(MASTER)
-    missing_runs = {'kf': [], 'kfQ0': [], 'meas': []}
+    obs = ~miss
+    Z25, X25, _, _ = stored[0.25]
+    mse_miss = {'kf': np.zeros((J, T)), 'kfQ0': np.zeros((J, T)),
+                'meas': np.full((J, T), np.nan)}
+    cover_obs = {'kf': [], 'kfQ0': [], 'meas': []}
     for j in range(J):
-        z, x = gen(0.25, rng)
+        z, x = Z25[j], X25[j]
         xm = np.where(miss, 0.0, x)
         rk = kf_run(1, 1, 0.25, 1, 0, 1, xm, missing=miss)
         r0 = kf_run(1, 1, 0.0, 1, 0, 1, xm, missing=miss)
-        missing_runs['kf'].append(summarize(rk['m'], rk['P'], z, rk['logc'], miss))
-        missing_runs['kfQ0'].append(summarize(r0['m'], r0['P'], z, r0['logc'], miss))
-        mm = dict(mse_t=np.where(miss, np.nan, (z - x) ** 2),
-                  nees=np.full(T, np.nan), cover=np.nan, width=np.nan,
-                  rmse=np.nan, nll=np.nan)
-        obs = ~miss
-        mm['cover'] = float(np.mean(np.abs(z[obs] - x[obs]) <= 1.96))
-        mm['rmse_obs'] = float(np.sqrt(np.mean((z - x)[obs] ** 2)))
-        mm['rmse_block'] = float(np.sqrt(np.mean((z - x)[~obs] ** 2)))
-        mm['rmse'] = float(np.sqrt(np.mean((z - x) ** 2)))
-        missing_runs['meas'].append(mm)
+        for tag, r in [('kf', rk), ('kfQ0', r0)]:
+            err = z - r['m']
+            mse_miss[tag][j] = err ** 2
+            cover_obs[tag].append(float(np.mean(np.abs(err[obs]) <= 1.96 * np.sqrt(r['P'][obs]))))
+        # measurement baseline exists only at observed times
+        mse_miss['meas'][j, obs] = (z[obs] - x[obs]) ** 2
+        cover_obs['meas'].append(float(np.mean(np.abs(z[obs] - x[obs]) <= 1.96)))
     agg_missing = {}
-    for meth in missing_runs:
-        agg_missing[meth] = {k: msea(missing_runs[meth], k)
-                             for k in ['rmse_obs', 'rmse_block', 'cover']}
+    for meth in mse_miss:
+        if meth == 'meas':
+            rmse_obs = pooled_rmse(mse_miss[meth][:, obs], boot_rng)
+            agg_missing[meth] = dict(rmse_obs=rmse_obs, cover_obs=scalar_stats(cover_obs[meth]))
+        else:
+            agg_missing[meth] = dict(
+                rmse_full=pooled_rmse(mse_miss[meth], boot_rng),
+                rmse_block=pooled_rmse(mse_miss[meth][:, ~obs], boot_rng),
+                rmse_obs=pooled_rmse(mse_miss[meth][:, obs], boot_rng),
+                cover_obs=scalar_stats(cover_obs[meth]))
     print("missing-block:", json.dumps(agg_missing))
-    # figure data: first missing-data trajectory with uncertainty
-    rng = np.random.default_rng(MASTER)
-    z, x = gen(0.25, rng)
+    # paired pooled differences on the observed times (all three defined there)
+    agg_missing['d_kf_minus_meas_obs'] = paired_rmse(mse_miss['kf'][:, obs],
+                                                     mse_miss['meas'][:, obs], boot_rng)
+    agg_missing['d_kfQ0_minus_meas_obs'] = paired_rmse(mse_miss['kfQ0'][:, obs],
+                                                       mse_miss['meas'][:, obs], boot_rng)
+    # figure data: first positive-Q trajectory with the same mask
+    z, x = first_traj[0.25]
     xm = np.where(miss, 0.0, x)
     rk = kf_run(1, 1, 0.25, 1, 0, 1, xm, missing=miss)
     r0 = kf_run(1, 1, 0.0, 1, 0, 1, xm, missing=miss)
@@ -211,29 +289,23 @@ def main():
     print("C3:", c3)
     json.dump(c3, open('../results/f2_c3.json', 'w'), indent=1)
 
-    # ---- figure data: MSE vs P, NEES bands, both Q
-    fig = {}
-    for Q in [0.0, 0.25]:
-        rng2 = np.random.default_rng(MASTER)
-        mses = np.zeros((J, T)); Ps = np.zeros((J, T)); nees = np.zeros((J, T))
-        nlls = []
-        for j in range(J):
-            zz, xx = gen(Q, rng2)
-            r = kf_run(1, 1, Q, 1, 0, 1, xx)
-            mses[j] = (zz - r['m']) ** 2; Ps[j] = r['P']
-            nees[j] = (zz - r['m']) ** 2 / r['P']
-            nlls.append(-np.mean(r['logc']))
-        fig[f'Q{Q}'] = dict(mse_t=mses.mean(axis=0).tolist(), P_t=Ps.mean(axis=0).tolist(),
-                            nees_mean=nees.mean(axis=0).tolist(),
-                            nees_lo=[float(np.quantile(nees[:, t], 0.025)) for t in range(T)],
-                            nees_hi=[float(np.quantile(nees[:, t], 0.975)) for t in range(T)],
-                            nll=[float(np.mean(nlls)), float(np.std(nlls, ddof=1) / np.sqrt(J))])
+    # ---- figure data: from the stored main-experiment arrays (no regeneration)
+    _, _, mse_main, nees_main = stored[0.25]
+    _, _, mse0_main, nees0_main = stored[0.0]
+    P25 = kf_run(1, 1, 0.25, 1, 0, 1, first_traj[0.25][1])['P']
+    P0 = kf_run(1, 1, 0.0, 1, 0, 1, first_traj[0.0][1])['P']
     np.savez('../fig_src/f2_mse.npz',
-             **{f'Q{Q}': json.dumps(fig[f'Q{Q}']) for Q in [0.0, 0.25]})
-    lo, hi = stats.chi2.ppf([0.025, 0.975], 1)
-    se = stats.chi2.std(1) / math.sqrt(J)
-    print(f"chi2_1 single-run 95% band [{lo:.4f},{hi:.4f}]; mean-over-J 95% halfwidth {1.96*se:.4f}")
+             t=np.arange(1, T + 1),
+             mse25=mse_main['kf'].mean(axis=0), P25=P25,
+             mse25_kfQ0=mse_main['kfQ0'].mean(axis=0), mse25_meas=mse_main['meas'].mean(axis=0),
+             nees25=nees_main['kf'].mean(axis=0), nees25_kfQ0=nees_main['kfQ0'].mean(axis=0),
+             mse0=mse0_main['kf'].mean(axis=0), P0=P0,
+             nees0=nees0_main['kf'].mean(axis=0),
+             nees_lo=stats.chi2.ppf(0.025, J) / J, nees_hi=stats.chi2.ppf(0.975, J) / J)
+    print(f"chi2({J})/{J} NEES band: [{stats.chi2.ppf(0.025, J) / J:.6f}, "
+          f"{stats.chi2.ppf(0.975, J) / J:.6f}]")
     print("F2 done")
+
 
 if __name__ == '__main__':
     main()

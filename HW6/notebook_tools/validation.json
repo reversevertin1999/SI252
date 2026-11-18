@@ -1,0 +1,32 @@
+{
+  "pages": 48,
+  "code_cells": 71,
+  "executed_cells": 71,
+  "error_outputs": 0,
+  "attachments": [
+    "HW6_Submission.ipynb",
+    "HW6_Submission.py",
+    "requirements.txt"
+  ],
+  "runtime_seconds": 469.4,
+  "runtime_warning_outputs": 0,
+  "warning_outputs": 0,
+  "reproduced_json_files": 8,
+  "research_note_pages": [
+    42,
+    43
+  ],
+  "notebook_code_unchanged": true,
+  "original_files_unchanged": true,
+  "visually_reviewed_changed_pages": [
+    14,
+    37,
+    38,
+    40,
+    44,
+    46,
+    47
+  ],
+  "unchanged_rendered_pages": 41,
+  "pdf_sha256": "d38b8ed7519344fae2a545a591dae917c8915faa888102c65fc96221fd4e1d5e"
+}

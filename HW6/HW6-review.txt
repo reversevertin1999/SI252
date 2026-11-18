@@ -1,0 +1,176 @@
+HW6 提交前审查
+
+结论：当前 HW6/build/HW-Template.pdf 不宜直接提交。
+已有完整的 A–G 框架、实验代码和图，但存在确定的计算错误、推导缺漏、实验统计口径错误、正文与代码不一致及 PDF 内容裁切。能编译不等于满足作业要求。
+本次只审查，未改写答案、实验代码、原结果或提交 PDF。
+
+审查依据与范围
+原题：HW6/hw6.pdf，25 页；答案：HW6/HW-Template.tex 和 build/HW-Template.pdf，18 页（含封面）。
+已逐项对照原题，阅读全部 8 个 Python 文件，查看全部 18 页的渲染，另放大检查 G1 表格。
+在 /tmp/si252-hw6-review/ 中独立枚举 B6 的 16 条路径，复算 C3、D4、E4；在临时副本重跑 F2、F3、D4、E4；重新编译 PDF。F2/F3 的原有数值结果可复现（不比较运行时间），重新编译后的 PDF 提取文本与现有 PDF 相同。
+F1 重新生成 5 个数据集，使用保存参数重算全部测试指标，差异不超过 2.23e-16；检查全部保存的训练曲线均单调。未重新训练全部 EM starts，未重跑完整 50 次 R1 实验；对 R1 前 10 步另做了精确混合分布对照。
+
+1. [必须修正] B6 的消息表和 Viterbi 回溯表有多处错误。
+位置：HW-Template.tex:248–272；PDF 正文第 3–4 页。
+正确 alpha_1=(0.3,0.04)，不是 (0.42,0.12)。后面的 alpha_2、alpha_3、alpha_4 是正确的，但不可能由文中错误的 alpha_1 递推得到。
+正确的未缩放 beta：
+  t=1: (0.036736, 0.038632)
+  t=2: (0.0871000, 0.137200)
+  t=3: (0.370000, 0.340000)
+  t=4: (1,1)
+正确的 f_t(1)：0.882353, 0.725522, 0.212128, 0.535435。
+文中把整列 f_t(1) 写成了 gamma_t(1)，与紧随表格的“只在末时刻相等”说明矛盾。
+Viterbi 的 delta_1 应为 (0.3,0.04)；1-based backpointers 应为 psi_2=(1,1)、psi_3=(1,1)、psi_4=(2,2)，不是文中的后两行。
+正确部分：L=0.01256608、log L=-4.376754158636162；gamma、xi、两条 MAP 路径及其概率、一次 EM 更新和更新后 L=0.02470216484327986 均通过独立枚举。
+因此“所有表格数值均已验证到 1e-16”的表述不成立。核心 HMM 库在本例中的实际输出通过独立校验，最大误差 1.11e-16；主要问题在写入报告的数值。
+
+2. [必须修正] C3(b) 把协方差、LLSE 和风险算错。
+位置：HW-Template.tex:311。
+E[zx]=(3-1-1+3)/4=1，不是 0；Var(x)=5。
+正确 LLSE 为 x/5，风险为 4/5=0.8；MMSE 风险为 0。
+F2(d) 和 results/f2_c3.json 是正确的，与 C3(b) 的“零估计、风险 1”冲突。文中“|z| reveals z”也不对，因为所有样本的 |z| 都为 1；是 x 的具体取值确定 z。
+
+3. [必须修正] D3(c)、D3(e) 的 ELBO 解释存在错误。
+位置：HW-Template.tex:354–358。
+D3(c) 的中间等式漏了 E_q log p^-(z)。应写：log c = E_q log p(x|z)+E_q log p^-(z)-E_q log q(z)+KL(q||p(z|x))。
+D3(e) 把 ELBO 写成 upper bound，并直接与 normalizer 比较；应是 surrogate log evidence 的 lower bound：L_t(q)<=log tilde c_t。
+EKF/UKF 的非线性观测更新不能统一称为“对近似先验与原始真实似然做精确 Gaussian Bayes 更新”。EKF 还近似观测函数；UKF 用联合高斯回归近似。即使先验 Gaussian，原始非线性似然也通常产生非高斯后验。
+D3(a) 实际公式保留了常数，应删掉相矛盾的“dropping terms free of ...”说明。
+
+4. [必须修正] D4(b) 把恒等式残差误写成 KL 本身。
+位置：HW-Template.tex:375。
+q=N(0.3,0.4) 时，log c_2=-1.215227399779137，ELBO=-1.277784605443331，KL=0.062557205664194。
+所以 log c_2-ELBO=KL 约为 0.0625572；接近 1e-16 的是两边之差，不是两边各自的值。
+D4 三步的主表、增益、预测 log density 与总 log likelihood=-4.581306926496607 正确。
+
+5. [必须修正] D5 Riccati 递推的代数错误，并遗漏一般 R。
+位置：HW-Template.tex:378–381。
+题目要求 R>0 的一般情形。正确公式：
+  P_t = R(P_{t-1}+Q)/(P_{t-1}+Q+R)
+  P* = (sqrt(Q^2+4QR)-Q)/2
+  K* = (P*+Q)/(P*+Q+R) = P*/R
+Q>0 时映射导数 R^2/(P+Q+R)^2 <= [R/(Q+R)]^2 < 1，可直接证明从所有 P0>=0 收敛。
+文中的 P^-(P^-+1)/(2P^-+1) 及后续固定点等式不正确；虽然 R=1,Q=1/4 的最终 P*=0.390388203202208 正确，推导不能成立。
+Q=0 时 P_t=P0*R/(R+t*P0)=O(1/t)，不是文中的 geometrically 衰减。若 P0=0，单独处理确定初态，不能使用 P0^{-1}。
+
+6. [缺答较多] E1–E3 合计 15 分，当前仅有三段算法摘要。
+位置：HW-Template.tex:387–390；原题第 12–14 页。
+E1 应补：两次 Taylor 展开、导数求值位置、Joseph 更新的依据、f(Ez) 与 E f(z) 的差异、仿射退化验证、预测均值为 0 时的观测更新。导数在 F3 有写，但不足以替代这些推导。
+E2 应补：sigma points 再现输入均值和方差的验证；mean/covariance weights 的不同作用；从 (m_{t-1},P_{t-1}) 出发的预测均值、预测方差及 +Q；fresh points 为何必要；Gaussian-regression 假设。当前还把初始状态 sigma points 写成从 (m^-,P^-) 再传播 f，时序不清。
+E3 应补：一般 proposal 的 importance ratio；bootstrap 简化；incremental evidence 和完整 log-sum-exp 公式；上一步未重采样时保留旧权重；weighted mean/variance/quantiles 公式；初始化与重采样后权重；evidence 乘积无偏但 log evidence 有偏的解释；有限粒子与 KF 的差异；missing observation 的处理。
+代码中实现了一部分，不等于 PDF 已提供题目要求的推导。
+
+7. [必须修正] E4(c) 的 Gaussian moment 推导错了，虽然最后数值碰巧正确。
+位置：HW-Template.tex:396。
+Var(z^2)=E[z^4]-E[z^2]^2=3-1=2，不是 3。
+正确 Var(x)=Var(z^2)/4+R=(3-1)/4+1/4=3/4。文中漏加 R，同时把 Var(z^2) 写成 3。
+E4 其余关键结果通过复算：evidence=0.304959463267918、后验方差=1.246097838312155、modes=±sqrt(3/2)、四粒子权重和强制重采样结果均正确。
+e4_static.py:38 的诊断打印多除了一次 pi，显示 Z=0.0970716120，随后 accepted reference 又正确；应修复输出以免复现时产生矛盾。该脚本用 midpoint rule，正文却称 trapezoid。
+
+8. [必须修正] F1、F3 的 NLL 都漏了负号，并造成错误结论。
+位置：code/f1_hmm.py:51、code/f3_nonlinear.py:42；HW-Template.tex:423–433、490–501。
+NLL=-mean(log c_t)。当前两处存的实际上是 mean(log c_t)，F2 的 NLL 实现则正确。
+F3 的正确 NLL：EKF 11.8757723、UKF 3.98283722、PF-200 2.90729939、PF-1000 2.76754323、PF-5000 2.63374288。
+因此 EKF 的预测 NLL 最差，不是文中“EKF 更好、NLL meaningless”。观测预测分数与状态区间宽度也不能直接混为一谈。
+R=0.1 时 PF-200 的 NLL 为 +10.0462227；应解释为未覆盖高似然区域导致 estimated evidence 极小、log score 极负，而不是“偶发巨大正 log density 主导平均值”。
+F1 所有 NLL 表格、sub5 比较和 F3 cost 图都需要同步修正。
+
+9. [实验协议不符] F2/F3 的 RMSE 聚合方式不符合原题定义。
+位置：code/f2_kf.py:29、59–62；code/f3_nonlinear.py:41、78–79；原题第 16 页。
+题目要求 sqrt(mean over J,T of squared error)，现在计算的是 mean over J of per-trajectory RMSE。二者不同。
+从现有结果可还原正确 pooled RMSE：
+  F2 Qtrue=0: correct KF 0.204436（报告 0.191009）
+  F2 Qtrue=0.25: correct KF 0.621302（报告 0.618137）
+  F2 Qtrue=0.25: Q0 KF 1.993480（报告 1.853436）
+  F3 R=1: EKF 18.953735、UKF 7.869181、PF-200 5.420523、PF-1000 5.063144、PF-5000 4.903800。
+标准误也应针对 pooled RMSE，用独立轨迹 MSE 的 delta method 或 trajectory bootstrap，不能直接沿用现在的误差条。
+
+10. [实验协议不符] 缺少题目要求的 paired differences 及其不确定性。
+F1 主要报告每个 dataset 内的 test-sequence SE，没有给出 J=5 dataset 层面的总体均值及配对比较。
+F2 的 JSON 虽保存部分 paired RMSE differences，PDF 没报告；F3 的主要性能比较没有配对差及 SE。
+不能用各方法单独的 SE 判断两种方法差异是否显著。
+例如由 5 个 F1 数据集重算：learned-oracle NLL gap=+0.00255137，配对 SE=0.000505425。它约为 5.05 个配对 SE，不能依据单方法的 SE 断言“within one MC standard error/statistically indistinguishable”。
+F2 的“约 260 standard errors”也不对：现有 mean-per-run RMSE 口径下，Q0 KF 相对 measurement 的配对差为 0.859331，SE=0.0330363，约 26 个 SE。更改 RMSE 口径后应重新计算。
+
+11. [必须修正] F2 的图表存在统计及数据错误。
+位置：code/plot_figs.py:30–36；HW-Template.tex:451–470。
+MSE 图横轴标 t，实际 plot 的 x 是 P_t；因此并不是要求的“随时间比较 MSE 和 P_t”。图中也没有 misspecified Q0 filter 的 MSE 曲线。
+NEES 图的阴影是各时刻单条轨迹 NEES 的经验分位数，水平线也是 chi-square(1) 分位数；不是 500 个独立运行均值的 95% band。应使用 chi-square(500) 分位数除以 500，数值 [0.879872,1.127703]，并说明在正确 Gaussian KF 下的推导。正文 [0.876,1.124] 是正态近似，应明确标注；与当前图不一致。
+报告中的平均区间 width 也抄错：静态/Q0 KF 应为 0.693413，不是 0.77/0.78；Qtrue=0.25 正确 KF 应为 2.456660，不是 2.32。
+还应补题目明确要求的 t=1,5,20,100 的 empirical MSE/P_t 数值比较。
+
+12. [必须修正] F2 的 missing-data 实验使用了不可获得的观测作为 block baseline。
+位置：code/f2_kf.py:162–195；HW-Template.tex:463。
+measurement-only baseline 在缺测区间没有 x_t，不能把隐藏的原始 x_t 拿回来计算可用 baseline，当前 block RMSE=0.972236 使用的正是这些隐藏值。
+应仅在共同 observed times 比较 measurement baseline，同时单独报告两个滤波器的 full-horizon 和 missing-block errors；当前 PDF 没有 full-horizon errors。
+coverage 的 summarize 仅在 observed times 计算，因此 0.950775 不能称为“throughout”或缺测区间 coverage。
+缺测实验重新从 MASTER seed 生成 positive-Q 数据，但主实验在先跑完 static 数据后才生成 positive-Q 数据，二者不是同一组轨迹。应复用原 positive-Q 数据再遮蔽观测。
+
+13. [实验协议不符] F2 的 NIS 和 MSE 图也未统一使用主实验的共享数据。
+位置：code/f2_kf.py:78–86、215–224。
+NIS 循环另开 RNG，且两种方法之间不重置，导致其 NIS 来自不同轨迹；Qtrue=0 时两个本应完全一致的滤波器甚至报告了不同 NIS。
+positive-Q 的 MSE 图同样从 MASTER 重新生成数据，与主表数据不一致。
+独立 VI 检查仅做了选定的 12 次局部更新，vi_update 本身复用了 innovation-form 的表达式；题目另外要求独立通过 VI stationary equations 实现完整正确滤波器并报告其与 KF 的数值差异，应补齐。
+
+14. [实验协议不符] F3 的 data 与首条 PF sampling stream 使用了同一个 seed。
+位置：code/f3_nonlinear.py:62、68；code/hw6_lib.py:320–323。
+数据使用 default_rng(MASTER)，j=0 的 PF 同样 seed=MASTER，所以第一颗 prior particle 恰好与真实 z0 使用同一个随机数，两者均为 1.9517880370822263。
+这不满足题目要求的独立 prior sampling 和分开的数据/粒子随机流。应通过 SeedSequence 分开各角色和重复编号，再重跑受影响实验。F1 的 data/init stream 分离方式可以参考。
+
+15. [必须修正或补证据] F3 的若干数值、图和说明不匹配。
+位置：HW-Template.tex:494–501；fig_src/f3_ess.npz。
+PF-5000 全部 30×100 个 pre-resampling ESS 的均值是 1696.1363（约 33.9% N），不是 1011（20% N）。重采样比例 76.4%、distinct ancestor fraction 29.328%、ESS<2 平均 0.066667 步/条可复现。
+“两次 PF 的差异约 0.07，far above ... 0.15”是数值比较错误；且单条轨迹的两次差异本就不能直接与跨轨迹 SE 比较。
+F3(c) 生成了 E4 的 5000 个加权粒子（f3_post.npz 中 zp/wp），但 PDF 的静态图仅画 4 个 diagnostic particles；应实际展示所要求的随机粒子后验形状，并标注 histogram bin width 或 KDE bandwidth。当前 dynamic histograms 只有代码中的 bins=40，报告未声明各图 bin width。
+独立 PF-5000 复核只报告轨迹 RMSE，未展示 t=10,25,50 的 shape 是否一致，作为后验形状证据仍不充分。
+stress test 未量化报告 ESS/重采样/ESS<2 随 R 的变化；主要只做文字推断。代码没有统一的 failure/nonnegative variance 检查与失败计数，正文“所有值有限且方差非负、零失败”缺少可审计统计。
+score 中 distinct_frac 还曾除以 T 而非 N（line 54）；主文使用的独立 pf5000 汇总路径除数正确，故现有 29.3% 不是由此错误造成。
+
+16. [概念错误] A1 认为 K 状态 HMM 的观测过程最多是 K 阶 Markov。
+位置：HW-Template.tex:166。
+一般不成立；有限状态 HMM 的观测过程可以有无限记忆。简单反例是两个固定隐状态、不同但重叠的 emission：后验 odds 依赖完整历史中的符号计数；相同的任意有限后缀不能保证相同下一步预测。
+应保留“通常既不独立，也不一阶 Markov”，删除“order up to K”。
+
+17. [理论表述需收紧] B4/B5/D1 仍有重要逻辑问题。
+B4（tex:235）：exact EM 保证 likelihood nondecrease，不保证一定到 local optimum；在适当条件下讨论 stationary point，仍可能出现 saddle/boundary。任意 clipping 不等于 Dirichlet MAP，也没有自动的 penalized monotonicity 保证。
+B4（tex:224）：题目要求用约束优化推导 M-step，目前只说“by Lagrange multipliers”后给答案，建议补 sum n_j log p_j+lambda(sum p_j-1) 的驻点式；多序列 pi 更新也应明确为平均 gamma_1。
+B5（tex:239）：z_t=z'_{sigma^{-1}} 的写法损坏，应为 z_t=sigma^{-1}(z'_t)。tex:242 从 max emission probability≈0.7 推出约 0.9 的 decoding ceiling 没有依据；时间关联能提供额外状态信息。
+D1(d)（tex:332）：V_{t-1} 是线性子空间，不是可直接用作 conditional expectation 的 sigma algebra。由 e_t orthogonal to V_{t-1} 和 e_s in V_{t-1} 直接得 E[e_se_t]=0 即可，不可假设 E[e_t|history]=0。相同段落的 e 与 e^2-1 反例需额外 E[e^3]=0（例如对称分布）。
+同段“P_t 与 conditional variance 只在 Gaussian 假设下相等”过强：Gaussianity 是保证这些性质的充分条件，并非所有模型中的必要条件。
+
+18. [必须修正] G1 没有真正区分 KF 的三种观点，且表格被裁切。
+位置：HW-Template.tex:537–548；PDF 物理第 15 页/正文第 14 页。
+把 KF(3 views) 全部合并为 target p(z_t|x_1:t)、exact when linear Gaussian，无法说明 LLSE 仅需二阶矩，而 Bayes/VI 在此模型下的精确分布解释需要 Gaussianity。应拆开三行或明确逐项区分 inferential object、assumption 和 approximation。
+实际渲染中最后一列右侧超出纸张并被截断；编译日志 Overfull hbox 为 104.24736pt。必须重排表格以完整呈现。
+
+19. [必须修正] G2/R1 把近似 mixture bank 当成 exact reference。
+位置：HW-Template.tex:568、587–588；code/r1_switch.py:97–129。
+代码每步把所有相同当前 mode 的历史 Gaussian 混合合并为一个 Gaussian，是 moment-matching approximation，不能写“mixture bank exact”“exact-mixture answer”“exact only for merging”。合并可以保留该步的一二阶矩，不能保留完整混合密度和后续滤波的精确性。
+对保存的首条轨迹前 10 步，用未合并的完整历史混合独立核对，bank 的最大 mean 差约 0.000521016，最大 variance 差约 0.00155516，直接证实不是 exact。
+研究笔记应明确近似基线，若称接近精确则提供小 T 精确对照或经过稳定性检查的更大 N 参考。
+
+20. [必须修正或补证据] G2 的模型、成本及推断证据不足。
+正文声明 P(s1=1)=0.7；生成器先抽 s0~(0.7,0.3)，第一步又转移，因此实际 P(s1=1)=0.68（r1_switch.py:22–25）。三个算法也采用这一额外转移。应统一模型与实现。
+条件 KF 更新只有“usual recursions”的引用，建议明确给出 conditional prediction、gain、posterior、importance weight 中 proposal cancellation。
+文中“RBPF 约 2.5 倍慢”“每条轨迹都出现 ESS<N/10”“平均 2.7%、minimum ESS=6”等在已保存结果/代码中没有相应计时和统计输出；不能由这些文件验证。成本应实测并记录，配对指标也应实际给出，不能用单方法 SE 认定差异不存在。
+“Monte Carlo dimension drops from T to T”不能体现积分掉连续状态的变化，应说明去掉每步 continuous-state sampling，而非写相同维数。
+G2 实际跨三页，但混入 F3 浮动图；建议按作业要求单独整理成连贯的 2–3 页 note。已有具体模型、pilot、baseline、limitations，不是完全未做。
+
+21. [复现与提交材料不完整] 仅交当前 PDF 不满足题面要求。
+原题第 1 页明确要求 runnable Python code 和 reproduction instructions。当前 PDF 只列代码文件名，没有完整代码附录、可访问代码链接或嵌入附件；pdfdetach 检查结果为 0 embedded files。
+因此按现有题面应同时提交 code/ 和可执行的复现说明；若课程平台只允许一个 PDF，需要按课程规则在 PDF 中包含代码或提供认可的代码交付方式，不能假定本地 code/ 会随 PDF 自动交付。
+复现命令遗漏 e4_static.py，但 plot_figs.py 必须读取其生成的 fig_src/e4_static.npz；从没有缓存的干净目录不能生成全部图。也遗漏 B6 独立枚举验证脚本和 D4 hand check 的实际命令。
+d4_kf.py:105 import sympy，但文中宣称只有 numpy/scipy/matplotlib；应补 dependency 或去掉 sympy 依赖。e4_static.py 在 mkdir 前先 save 文件，单独从干净输出目录运行会失败。
+source /path/to/venv/bin/activate 是占位路径，缺少可实际执行的环境安装步骤/依赖文件。
+当前审查环境实际版本为 Python 3.13.9、numpy 2.2.6、scipy 1.16.3、matplotlib 3.10.0，与正文所列后三项不同。不能据此断言原运行环境不存在，但仓库未提供对应环境证据，应记录真实可复现版本。
+
+22. [排版需修正] 所有大题都显示 Part A，页眉重叠。
+每个 homeworkProblem 重置 partCounter，part 宏又忽略文字参数，所以 A–G 的分部标题实际全部显示 Part A。应改为明确的 A–G 标题。
+页眉的长课程/作业标题与右侧 Problem ... (continued) 在多页重叠。部分浮动图进入下一大题、图注与解释相隔较远。
+除了 G1 裁切这个阻断性问题，建议把长行内公式改为 display equations，逐小题分段，以免“写了很多但推导不清”。
+
+建议修订顺序
+先修正 B6、C3、D3–D5 和 E4 的确定错误；补齐 E1–E3 推导；修复 NLL/RMSE/随机流/共享数据/缺测指标，再从真实输出生成 F 的表和图；修正 G 的精确性与模型说明；补复现代码与依赖；最后重新编译并逐页检查。
+可以保留的主要内容包括 A2/A3 的基本框架、B1–B5 的大部分算法公式、C1/C2/C4、D1/D2 的主要递推、D3 的正确目标函数与驻点、D4 主数值表、E4 的多数数值、已实现的核心滤波代码。无需全部推倒重做，但当前问题绝非只改格式即可提交。
+
+本次检查的原始日志、独立复算脚本和渲染位于 /tmp/si252-hw6-review/（临时目录可能被系统清理）。

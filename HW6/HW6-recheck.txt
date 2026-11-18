@@ -1,0 +1,150 @@
+HW6 修改后复审（2026-11-18）
+
+结论：新版有明显改进，但 HW6/build/HW-Template.pdf 目前仍不建议直接提交。
+A–G 均已有内容，E1–E3 的详细程度明显提高；主要障碍已从大面积计算错误转为几处未修/新增的推导错误、实验协议不符、统计解释错误和正文未同步。
+本次仅审查；没有修改答案、实验代码、已有结果、图片或提交 PDF。保留第一次的 HW6-review.txt，本文件记录当前版本的情况。
+
+一、核验范围与已通过项目
+
+原题 HW6/hw6.pdf：25 页。当前提交 PDF：21 页（含封面）。
+重新对照题目与第一次清单，阅读修改后的 TeX、代码、结果；查看当前 PDF 全部 21 页的渲染。
+在 /tmp/si252-hw6-recheck/reproduction/ 临时副本中，使用正文指定的 HW2/.venv 完整重跑 F2、F3；6 个相关 JSON 的非运行时间数值与保存文件完全一致。
+在独立 build 目录重新编译成功；最终编译日志没有未定义引用、缺字或 Overfull；重编译 PDF 与当前提交 PDF 的提取文本完全一致。
+重新独立枚举 B6、复算 C3/D4/E4；重新生成 F1 的 5 组数据，用保存参数重算全部主实验测试指标，差异为 0；全部保存的 EM 训练曲线单调。
+另独立检查 F3 两档 R 的数据是否共享、EKF 标准化观测残差、R1 前 10 步的精确混合参考。
+本轮没有重新训练 F1 的所有 EM starts，也没有重跑完整的 R1 50 次实验；R1 全实验表格核对基于现有 JSON，初始分布与短时精确参考则已独立复算。
+正文指定虚拟环境的 Python/numpy/scipy/matplotlib/sympy 版本确实与记录一致，环境版本问题本轮不再列为缺陷。
+
+已解决的主要旧问题：
+1. A1 的有限记忆表述已修正。
+2. B6 的 alpha_1、beta、filter 列与 Viterbi 回溯表已改正确。
+3. C3 的 LLSE=x/5、风险 0.8 已改正确。
+4. D3(e) 的 ELBO 下界与 EKF/UKF 近似层次解释已改善。
+5. D4 的 KL=0.0625572057 已改正确。
+6. D5 的一般 R Riccati 递推、固定点与 Q=0 的 O(1/t) 收敛已改正确。
+7. E1/E2 推导明显补全；E4 的 Var(z^2)=2、Var(x)=3/4 已修正。
+8. F1/F3 的 NLL 负号、F2/F3 的 pooled RMSE 与轨迹 bootstrap 已修正。
+9. F2 主实验/NIS/缺测实验共享数据；缺测 baseline 不再使用隐藏观测；full/block errors 已补。
+10. F2/F3 增加了配对差；F3 主实验数据与粒子随机流已分开。
+11. G1 表格已拆分并完整显示，不再存在上次的严重裁切。
+
+二、必须优先修正的当前问题
+
+1. [推导错误，旧问题未修] D3(c) 仍漏掉预测先验项。
+位置：HW-Template.tex:354–355。
+正确恒等式为：
+  log c_t = E_q log p(x_t|z_t) + E_q log p^-(z_t) - E_q log q(z_t)
+            + KL(q || p(z_t|x_1:t)).
+当前中间等式缺少 +E_q log p^-(z_t)，因此不能由它推出下一行的 ELBO 恒等式。
+联合密度也应明确写成 p(x_t,z_t|x_1:t-1)。最终恒等式正确不代表中间推导正确。
+
+2. [新增推导错误] E3 的 general proposal、log weight 与 evidence 无偏性说明。
+位置：HW-Template.tex:427、430–431、439–440。
+(a) 427 行的 p(z_{t-1}^{(i)}-transition) 应明确改为 p(z_t^{(i)}|z_{t-1}^{(i)})。
+(b) 一般 proposal 的 log weight 必须包含：
+  ell_i = log Wprev_i + log p(x_t|z_t_i)
+          + log p(z_t_i|zprev_i) - log rho_t(z_t_i|zprev_i,x_t)。
+当前 430 行漏了 transition 项。若写 bootstrap 版本，则 transition 与 proposal 两项同时抵消。
+(c) 重采样后，1/N 可在只计算归一化权重时约掉；估计 evidence 时不能丢，否则每步多一个 N。
+(d) 给定上一步有限粒子云时，E[chat_t|cloud] 是该经验分布推出的 predictive likelihood，通常不等于模型的精确 p(x_t|x_1:t-1)。
+“各增量无偏，所以乘积无偏”的论证也不成立，相关无偏随机量的乘积未必无偏。
+标准假设下，完整 SMC evidence 估计 Zhat_T=prod_t chat_t 的无偏性成立，但需从未归一化测度递推/SMC 结论论证。再对完整乘积使用 Jensen：E log Zhat_T <= log p(x_1:T)。
+bootstrap PF 的实际代码没有上述一般 proposal 公式错误，主要是报告中的推导不正确。
+
+3. [实验协议不符，必须重跑相关实验] F3(e) 不再是题目要求的 controlled stress test。
+位置：code/f3_nonlinear.py:105–106、257；HW-Template.tex:553；原题第 20 页 F3(e)。
+题目要求固定 latent trajectories 和 standard-normal observation-noise draws，只把真实与假设 R 改为 0.1。
+当前主实验用 spawn_key=(0,0)，stress 用 (0,1)，实际重新生成全部数据。独立检查：3000 个状态值全部变化，最大绝对变化约 36.36。
+正文直接写 fresh trajectories，不能满足题目的“controlled”要求。
+应保留同一组状态 z 和标准正态噪声 eps，构造 x_R=h(z)+sqrt(R)*eps；在当前生成器中重放相同 data seed 也能保持两者一致。
+修正后重跑 stress 的各算法、退化统计和相关图表，再更新文字；只改正文不足以解决。
+
+4. [实验模型不一致，旧问题只修了一半] G2/R1 第一时刻模式分布错误。
+位置：code/r1_switch.py:20–32、45–53、76–82、106–114、189–195；HW-Template.tex:617–619。
+数据生成器现在正确使用 s_1~(0.7,0.3)，但 RBPF、naive PF、mixture bank 仍在按 pi 初始化后，于第一个循环再次转移。
+因此各滤波器实际使用的初始模式分布为 pi*A=(0.68,0.32)，与数据及正文模型不一致；所谓 exact reference 也重复了这个错误。
+需要在第一步直接使用 s_1~pi，之后才转移。bank 和 unmerged reference 的第一步也要保持同一约定。然后重跑 R1。
+此外 R1 的 data RNG 与第一个 RBPF RNG 均使用 MASTER，未采用全局 Reproduction 段声称的独立 spawned streams。建议同时分离。
+
+5. [统计解释错误] F2 把相关时间点当成独立重复。
+位置：HW-Template.tex:515；对照原题第 16 页 shared protocol。
+正文称 run-level mean NEES 使用“exact chi-square(JT)/(JT), JT=500*100”，并给区间 [0.880,1.128]。
+这个区间实际是 chi-square(500)/500，对固定 t 的 500 个独立运行均值有效。
+同一轨迹的不同时刻 NEES 相关，不能给总体时间平均套用上述 JT 个独立项的推导。
+正确说明：固定 t 时 J*mean_j NEES_t ~ chi-square_J；time-averaged NEES 用 J 条独立轨迹的摘要计算 SE/bootstrap。
+即便错误地代入 JT=50000，其数值区间也会是 [0.987642,1.012434]，并非文中的区间。
+代码中的 pointwise band 已正确，本项主要修正文中的解释。另应删掉“正确 KF 的 MSE-P_t 差距来自 P0 transient”：正确模型下每个 t 均有 E[(z_t-m_t)^2]=P_t；经验差距来自有限次模拟。
+
+6. [评分口径错误] F2 新增的 measurement NLL 不是同一种 predictive NLL。
+位置：code/f2_kf.py:117；HW-Template.tex:505、511。
+当前计算 -mean log N(x_t; z_true_t,1)，利用真实隐状态作为观测分布均值。这是 conditional noise/oracle score，不是 measurement-only 方法根据可用历史给出的 p(x_t|x_1:t-1)。
+不能与 KF 的 evidence NLL 并列成相同指标。measurement baseline 可保留 RMSE/coverage/width；NLL 写“—”。如保留此诊断，须另列并明确 oracle 条件信息。
+
+三、正文、数值和图表需要同步的项目
+
+7. [当前数值可复现，但正文仍用旧数值] F2 VI 与 F2/G2 的误差条。
+位置：HW-Template.tex:352、496、504–515、631–633；results/f2_vi.json、f2_main.json、r1_results.json。
+本轮重跑所得 F2 BFGS 最大参数误差：Q=0 为 1.9607e-11，Q=0.25 为 2.4305e-9；最大梯度残差分别 1.5315e-11、3.9487e-9。
+正文仍写 3.3e-10 / 3.6e-11，并声称全部梯度残差 <1e-10。仍满足题目 1e-6 要求，但精度声明必须与结果一致。
+非最优 q 的代码为 N(0.37,0.61)，正文为 N(0.3,0.4)；当前 identity gap=-3.3307e-16，不是正文的 1.1e-16。
+全轨迹 VI/KF 的 <=5.6e-16 则已与当前结果一致。
+F2 例子：Q=0.25 正确 KF NEES=1.00892 +/-0.00989；错误 Q0 filter NEES=271.6668 +/-11.9997，NIS=5.05381 +/-0.15667；正文分别为 +/-0.02、+/-13、+/-0.19。
+G2 当前 JSON 的 SE（依次为 state RMSE / mode accuracy / NLL）：
+  RBPF: 0.0102449 / 0.0084644 / 0.0115294
+  naive:0.0098911 / 0.0082650 / 0.0118031
+  bank: 0.0103237 / 0.0082041 / 0.0115321
+正文三行的这些 SE 均不一致。R1 需因第 4 项重跑，之后应从结果文件统一生成表格。
+
+8. [G2 验证与结论夸大] terminal error 被写成前 10 步 max error。
+位置：code/r1_switch.py:198–202；HW-Template.tex:643–644。
+代码只比较 [-1] 的 t=10 值，字段却叫 max_dm/max_dP，正文也写 max。
+按当前错误初始模型独立枚举：
+  t=10 误差：mean 5.4731e-6、variance 1.0259e-7（当前报告值）；
+  t=1..10 真正最大误差：mean 1.3758e-4、variance 2.5718e-4。
+若与正文指定的正确初始模型比较，前 10 步最大误差分别约 0.003837、0.003406，其中还包含初始分布错误。
+需保存并比较每一步；一条轨迹前 10 步的误差不能证明 50 条、T=200 的 bank “essentially exact”。
+当前 paired RMSE(naive-RBPF)=+0.004501 +/-0.001161，约 3.9 SE，支持一个小的状态 RMSE 优势。因此“already absent edge”不准确。
+可以说“同时在 mode accuracy 和 state RMSE 上严格占优的整体假设未获支持”，并另报 mode accuracy 的 paired difference/SE；不要把有证据的小优势解释为完全没有优势。
+
+9. [F3 解释错误] Gaussian-summary bias 和 EKF 观测尺度。
+位置：HW-Template.tex:551–552。
+bootstrap PF 保留的是粒子分布；报告 mean/variance 不会把下一步粒子投影成 Gaussian。故不能把 N>=1000 后 RMSE 不再改善归因于“Gaussian-summary representation bias”。
+目前数据只能说明有限 N 的实现差异和轨迹抽样波动下收益不明显；PF-1000 与 PF-5000 的配对差也未支持显著差异。
+EKF 的 width=7.0 是状态后验区间宽度，不能直接当观测 predictive variance S_t 来解释 NLL。
+“observations sit thousands of standard deviations out”也不符合本次结果：全部主实验 3000 步中 max |x-xhat|/sqrt(S) 约 29.77，而非数千。
+应以 observation innovation/S_t 解释预测 NLL，以 posterior P_t 解释状态 coverage，区分两种分布。
+E4 有限 PF-5000 的均值实际约 0.01831，不是正文声称的精确 0；可称近似对称/近似相同均值。
+
+10. [图表与报告不一致] F2 曲线裁出坐标范围、E4 histogram caption 不实。
+位置：code/plot_figs.py:29–41、70–71、85；HW-Template.tex:523、558、565。
+F2 MSE 图 y 上限 1.2，但错误 Q0 filter 到 t=100 的 MSE=7.456；NEES 图上限 3，而该曲线末端约 753。关键失配曲线大部分不可见。
+应放宽范围、用 log scale 或增加 inset。caption 声称有 measurement baseline，但绘图代码没有绘制它；图中还混合了 Qtrue=0 和 Qtrue=0.25，caption 却只写后者。
+E4 caption 声称 bin width=0.15、来自 first-trajectory streams、t=1 resampled once；实际是独立静态重要性采样流 (2,999,5000)，没有执行重采样。
+80 等宽 bins 的当前实际宽度为 0.0887102，legend 又写 bin 0.1，三处不一致。
+动态 40-bin histograms 也未按原题第 14 页说明 bin width；当前 t=10,25,50 的宽度分别为 1.016880、0.577413、1.030595。
+建议显式指定 bin edges 并由同一参数生成图例/caption。PDF 页眉仍有长标题与“Problem N continued”重叠，需缩短或换行；G1 裁切已修好。
+
+11. [完整性] F1 汇总与其他对比的 paired uncertainty 仍不足。
+位置：HW-Template.tex:469–486；原题第 16–17 页。
+当前补了 learned-oracle NLL gap，但主表仍只给各 dataset 的结果；accuracy 缺少以 J=5 datasets 为重复单位的汇总 SE/paired comparisons。
+可直接由当前保存结果得到：
+  learned NLL 1.115406 +/-0.009733（across datasets）；
+  aligned Viterbi accuracy 0.920400 +/-0.003299；
+  aligned marginal accuracy 0.922600 +/-0.002289；
+  learned-oracle Viterbi accuracy difference -0.001467 +/-0.001679；
+  learned-oracle marginal accuracy difference -0.001733 +/-0.001019。
+F1(a) 题目要求 every start 的曲线/终止信息；现 PDF 只画 dataset 0，其他 dataset 只笼统说明达到 cap，可补 5 个小面板和 5x5 iterations 表。
+F3/G2 的 performance comparisons 也应按题意补齐对应配对差与 uncertainty，尤其 G2 的 mode accuracy。
+
+12. [较小但明确的文字错误] 建议一并清理。
+HW-Template.tex:219：(1,1,2,1) 路径只用 a21 一次，不是 twice。
+HW-Template.tex:235：clipping、Dirichlet-MAP、pseudocount/posterior mean 不是同一操作，不应混称。
+HW-Template.tex:344：公式保留了常数，却说 dropping terms free of (m,s^2)。
+HW-Template.tex:517：正交于所有观测可测函数的是 MMSE residual z-E[z|x]，不是 conditional mean 本身。
+Reproduction 的硬编码个人 venv 路径可在本机运行，但接收者还需要可移植的环境创建/依赖安装说明。
+
+四、提交文件判断
+
+原题第 1 页明确要求 runnable Python code 和 reproduction instructions。当前 PDF 没有嵌入文件（pdfdetach 检查为 0），也没有完整代码附录；写“code accompanies this PDF”并不自动把本地 code/ 交给老师。
+因此若只上传 HW6/build/HW-Template.pdf，仍不能覆盖全部交付要求。需按课程提交平台允许的方式同时提供 code/ 和可运行的复现说明；必要时附 Makefile、结果/图片及依赖清单。
+本轮优先顺序：修 D3/E3 推导 -> 修 F3 stress 数据复用并重跑 -> 修 R1 初始化并重跑 -> 统一统计口径、表格和图注 -> 补汇总/配对证据 -> 重新编译并核对 PDF 和代码提交包。

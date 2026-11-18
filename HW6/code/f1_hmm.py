@@ -48,7 +48,7 @@ def run_experiment(tr, va, te, rng, n_starts=5, tag=""):
     def eval_model(pi, A, B, label, perm=None):
         nll, acc_v, acc_m, per_seq = [], [], [], []
         for z, x in te:
-            nll.append(hmm_loglik(pi, A, B, x) / len(x))
+            nll.append(-hmm_loglik(pi, A, B, x) / len(x))
             pv, _, _ = hmm_viterbi(pi, A, B, x)
             g, _, _ = hmm_forward_backward(pi, A, B, x)
             pm = g.argmax(axis=1)

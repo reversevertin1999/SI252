@@ -1,0 +1,73 @@
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+    1.7s cell 1: Environment and reproduction
+    1.8s cell 13: B1: hmm_forward
+    1.8s cell 14: B1: hmm_loglik
+    1.9s cell 18: B2: hmm_scaled_messages
+    1.9s cell 19: B2: hmm_forward_backward
+    1.9s cell 23: B3: hmm_viterbi
+    2.0s cell 27: B4: hmm_bw_step
+    2.0s cell 28: B4: hmm_bw_train
+    2.0s cell 32: B5: hmm_best_permutation
+    2.1s cell 35: B6: exact enumeration and algorithm checks
+    2.1s cell 43: C3: exact four-outcome verification
+    2.2s cell 46: C4: sequential sensor fusion
+    2.2s cell 51: D1: kf_run
+    2.2s cell 57: D3: vi_update
+    2.3s cell 58: D3: elbo_gauss
+    2.3s cell 61: D4: fractions, three derivations, and ELBO identity
+    2.4s cell 64: D5: Riccati and static limits
+    2.4s cell 69: E1: f_t
+    2.5s cell 70: E1: fprime
+    2.5s cell 71: E1: hfun
+    2.6s cell 72: E1: hprime
+    2.6s cell 73: E1: ekf
+    2.7s cell 77: E2: ukf_weights
+    2.7s cell 78: E2: ukf
+    2.7s cell 82: E3: systematic_resample
+    2.8s cell 83: E3: weighted_quantiles
+    2.8s cell 84: E3: bootstrap_pf
+    2.9s cell 85: E3: gauss_ll
+    2.9s cell 88: E4: quadrature, EKF/UKF, and four particles
+    3.0s cell 89: E4: static particle comparison
+    3.4s cell 90: Plot: e4_static.png
+    3.5s cell 96: F1: imports and settings
+    3.5s cell 97: F1: gen_dataset
+    3.5s cell 98: F1: run_experiment
+    3.6s cell 99: F1: main
+  164.5s cell 100: F1: run experiment
+  165.0s cell 101: Plot: f1_curves.png
+  165.0s cell 106: F2: imports and settings
+  165.1s cell 107: F2: gen
+  165.1s cell 108: F2: pooled_rmse
+  165.2s cell 109: F2: paired_rmse
+  165.2s cell 110: F2: scalar_stats
+  165.2s cell 111: F2: vi_filter
+  165.4s cell 112: F2: main
+  370.4s cell 113: F2: run experiment
+  370.9s cell 114: Plot: f2_mse.png
+  371.2s cell 116: Plot: f2_missing.png
+  371.2s cell 121: F3: imports and settings
+  371.3s cell 122: F3: h
+  371.3s cell 123: F3: gen_std
+  371.4s cell 124: F3: gen_datasets
+  371.4s cell 125: F3: particle_seed
+  371.4s cell 126: F3: run_all
+  371.5s cell 127: F3: failures
+  371.5s cell 128: F3: pooled
+  371.6s cell 129: F3: boot_se
+  371.7s cell 130: F3: main
+  381.1s cell 131: F3: run experiment
+  381.5s cell 132: Plot: f3_post.png
+  381.8s cell 134: Plot: f3_ess.png
+  382.1s cell 136: Plot: f3_cost.png
+  382.2s cell 144: G2/R1: imports and settings
+  382.2s cell 145: G2/R1: gen_switch
+  382.3s cell 146: G2/R1: kf_step
+  382.3s cell 147: G2/R1: rbpf
+  382.3s cell 148: G2/R1: naive_pf
+  382.4s cell 149: G2/R1: mixture_kf_bank
+  382.6s cell 150: G2/R1: main
+  468.5s cell 151: G2/R1: run experiment
+  468.7s cell 152: Plot: r1_switch.png
+  468.8s cell 155: Final numerical checks
+Completed all cells in 469.4s

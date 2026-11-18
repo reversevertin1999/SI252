@@ -34,12 +34,12 @@ def quad(grid_lo, grid_hi, dx):
     return Z, E1, E2, E3, E4m
 
 for (lo, hi, dx) in [(-6, 6, 0.01), (-6, 6, 0.005), (-8, 8, 0.005)]:
-    Zraw, E1, E2, E3, E4m = quad(lo, hi, dx); Z = Zraw/np.pi
-    print(f"quad [{lo},{hi}] dx={dx}: Zraw={Z:.10f} Z={Z/np.pi:.10f} E[z]={E1:+.8f} E[z^2]={E2:.8f} "
+    Zraw, E1, E2, E3, E4m = quad(lo, hi, dx)
+    print(f"quad [{lo},{hi}] dx={dx}: Zraw={Zraw:.10f} E[z]={E1:+.8f} E[z^2]={E2:.8f} "
           f"Var={E2-E1**2:.8f} E[z^3]={E3:+.6f} E[z^4]={E4m:.6f}")
 
-Zraw, E1, E2, E3, E4m = quad(-6, 6, 0.005); Z = Zraw/np.pi
-print(f"accepted reference: Zraw={Zraw:.10f} -> evidence Z={Zraw/np.pi:.10f}  mean={E1:.8f}  var={E2-E1**2:.8f}")
+Zraw, E1, E2, E3, E4m = quad(-6, 6, 0.005)
+print(f"accepted reference: Zraw={Zraw:.10f}  mean={E1:.8f}  var={E2-E1**2:.8f}")
 # posterior mode heights
 print("posterior density at modes:", np.exp(logp(np.sqrt(1.5)))/Zraw, " at 0:", np.exp(logp(0))/Zraw)
 
@@ -95,12 +95,10 @@ znew = zc[anc]
 print("post-resample cloud:", znew, "mean:", znew.mean())
 print("weights before resampling:", w)
 
-# quadrature density on a grid for plotting
+# quadrature density on a grid for plotting (midpoint-rule reference values above)
+import os; os.makedirs('../fig_src', exist_ok=True)
 zg = np.linspace(-6, 6, 2401)
 pd = np.exp(logp(zg))/Zraw
-np.savez('../fig_src/e4_static.npz', zg=zg, pd=pd, Z=Z, Zraw=Zraw, E1=E1, E2=E2,
+np.savez('../fig_src/e4_static.npz', zg=zg, pd=pd, Z=Zraw, Zraw=Zraw, E1=E1, E2=E2,
          mE=mE, PE=PE, mU=mU, PU=PU, lik=lik, w=w, zc=zc, anc=anc)
-import os; os.makedirs('../fig_src', exist_ok=True)
-np.savez('../fig_src/e4_static.npz', zg=zg, pd=pd, Z=Z, Zraw=Zraw, E1=E1, E2=E2,
-         mE=mE, PE=PE, mU=mU, PU=PU, lik=lik, w=w, zc=zc, anc=anc)
-print("saved e4_static.npz")
+print("saved e4_static.npz (Z key = Zraw; normalization check: Z/pi =", Zraw/np.pi, ")")

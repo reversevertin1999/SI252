@@ -1,0 +1,89 @@
+HW6 第三轮提交前复审
+
+结论：主要算法和实验协议问题已解决，答案内容也已较完整；但仍有一个明确的 D4 数值错误、重复出现的旧精度声明和少量不正确解释，不建议把当前 PDF 直接当作最终版提交。
+本轮仅审查，未改动答案、代码、原结果、图片、PDF 或提交压缩包。
+
+核验与通过情况
+1. 当前 PDF 共 22 页（含封面），已查看全部页面渲染。独立重新编译成功，最终 log 无未定义引用、Overfull、缺字警告；重编译后的提取文本与提交 PDF 完全一致。
+2. 在 /tmp/si252-hw6-recheck3/reproduction/ 临时副本中完整重跑 F3 和 R1（50 条、每条 200 步）。f3_main.json、f3_stress.json、r1_results.json 除运行时间外，全部数值与保存文件完全一致。
+3. F2 代码和结果、F1 代码和结果及 hw6_lib.py 与上轮核验版本相同，本轮未重复跑未改动的实验或重新训练 F1。
+4. D3(c) 的预测先验漏项、E3 的一般 importance ratio/log weight、重采样后的 1/N 和完整 evidence 乘积无偏性解释均已修正主要错误。
+5. F3 stress 确实复用相同 z 与标准正态噪声 eps，只改变观测方差；独立重放生成器验证两者完全相同。
+6. R1 的首步模式分布现已一致，data/RBPF/naive PF streams 已独立。bank 首步虽然生成了重复组件，但合并后权重正确，不再存在 pi*A 初始化错误。
+7. R1 精确参考现已比较全部前 10 步。另用无重复的 2^t 组件枚举独立验证：max mean error=0.0087998411953068、max variance error=0.0087394314111957，均与当前记录一致；首步与精确结果相差仅约 1e-16。
+8. F2 pointwise chi-square band 与时间平均的区别、measurement baseline 无 predictive NLL 的说明已修正。正文主表现在留空该 baseline 的 NLL，这是正确的；代码保留 oracle noise score 不影响现有报告比较。
+9. F1 补充了 dataset-level 汇总与 learned-oracle accuracy 配对差；R1 补充了 mode accuracy 配对差，主表误差条已与新结果一致。
+10. F2 MSE 加了全范围 inset 和 baseline；E4/static 与 dynamic histograms 的 bins 和 caption 已基本一致，静态图不再虚称已重采样。
+11. 新增 hw6_submission.tar.gz 包含 README、PDF、TeX、Makefile、8 个 Python 文件、结果和图片。包内 PDF 与 HW6/build/HW-Template.pdf 字节一致；其余对应文件也与工作区相同。
+
+一、必须修正：D4(b) 把 F2 随机数据的数值写进了固定手算例子
+位置：HW-Template.tex:382；PDF 正文第 8 页（文件第 9 页）。
+D4 固定数据为 x=(1,0.5,2)，t=2 的 predictive prior 为 N(5/9,29/36)，posterior 为 N(69/130,29/65)。
+本次把 q 改为 N(0.37,0.61) 本身没问题：题目允许自行选择非最优 Gaussian。
+但在这个 D4 例子中，独立计算得到：
+  log p(x2|x1) = -1.2152273997791372
+  L2(q)        = -1.2714167107584706
+  KL(q||post)  =  0.0561893109793338
+  log p - L2 - KL ≈ -3.33e-16。
+正文却写 -2.713826、-2.754035、0.040209，显然不属于本题固定观测；还与前一行的三步 log density 表直接矛盾。
+应使用上述 D4 数值。F2 随机首条轨迹的检验保留在 F2，不能代替 D4(b) 的计算。
+如果更希望与 code/d4_kf.py 保持同一 q，也可以恢复 q=N(0.3,0.4)：ELBO=-1.2777846054433306，KL=0.0625572056641935，log evidence 不变。
+
+二、需要同步：同一个 VI 实验存在互相矛盾的精度声明
+位置：HW-Template.tex:355、505、527。
+F2(a) 已正确更新为最大参数误差约 2.4e-9、最大梯度残差约 3.9e-9。
+D3(b) 仍写最大参数误差 3.3e-10、全部梯度残差 <1e-10；F2(e) 又称 ELBO optimum 匹配到 1e-10。
+这些说法不能同时成立。建议 D3 直接引用 F2(a) 的当前结果，区分：
+  BFGS 局部数值优化：参数误差约 2.43e-9，仍远低于 1e-6 的作业要求；
+  stationary-equation full VI filter：与 KF 最大差异约 5.55e-16。
+“理论 Gaussian VI 精确”与“数值优化误差多大”是两件事，无需把 BFGS 也写成机器精度。
+另：F2 两行 measurement RMSE 的 SE 仍未同步（HW-Template.tex:514、520）：
+  Qtrue=0 应为 1.0012 +/-0.0034（实际 SE=0.0033634566）；
+  Qtrue=0.25 应为 1.0017 +/-0.0031（实际 SE=0.0030567648）。
+HW-Template.tex:524 的 NLL 定义写成 -sum log p，但主表报告的是每步均值，应补 1/|O|。
+
+三、需要修正的解释：B4 的 clipping 单调性仍被过度概括
+位置：HW-Template.tex:235。
+现在虽区分了 pseudocounts、clipping 和 Dirichlet-MAP，但随后笼统说“monotonicity proof then applies to the penalized surrogate”，并不适用于任意 clipping。
+只有明确目标且 M-step 确实提高该目标时，才有相应的 EM/MAP-EM 单调性保证；任意 floor-and-renormalize 不自动对应这样一个优化步骤。
+伪计数也不要求是整数；在给定约定下，加 lambda 个伪计数与 Dirichlet(alpha=lambda+1) 的 MAP 更新可以一致，不能简单说三种更新永远不同。
+建议保留 unregularized EM 的正确证明，然后准确说明“MAP-EM 针对惩罚目标；任意 clipping 需另行分析，不自动保持原始似然或惩罚目标单调”。
+
+四、尚未完全满足展示要求：F1 曲线与部分配对证据
+位置：HW-Template.tex:477、500、560–562；原题第 16–17、19–20 页。
+F1 的总体 accuracy/NLL 与配对 SE 已补齐，这是实质改进。
+但 F1(a) 要求 every start 的训练曲线及停止/迭代上限信息；当前 PDF 仍只显示 dataset 0 的五条曲线，并笼统提到其他 dataset 达到 cap。
+按题目的完整覆盖要求，建议补五个 dataset 小面板和 5x5 终止迭代表。现有 results/f1_results.json 已有全部信息，不需要重新训练：
+  dataset 0: 31,73,29,29,55
+  dataset 1: 36,74,68,100,98
+  dataset 2: 100,38,100,55,28
+  dataset 3: 46,100,100,82,100
+  dataset 4: 100,100,100,100,100
+F3 主实验正文展示了部分 paired comparisons，但 EKF 相对 PF5000 的 RMSE/NLL、其他 PF 的 NLL 配对差没有完整列出；JSON 已有，可用一个小表覆盖主要方法。
+F3 stress 对“相对 R=1 改善/恶化”的比较尚没有跨 R 的 paired difference/SE。现在数据已正确共享，补上同轨迹配对摘要即可直接满足 shared protocol 的证据要求。
+
+五、几处遗漏的文字修正，不需要因此重跑主实验
+1. HW-Template.tex:560：“all three report mean 0, RMSE-equivalent”仍未修；静态 PF5000 均值约 0.01831，解析 posterior 与两种 Gaussian 的均值才是精确 0。写“均值近似一致”即可。
+2. 同一行新增“conflating the two scales is exactly the failure the EKF commits”不正确。EKF 代码区分 observation S_t 和 state P_t；混淆是先前报告的解释错误，并非 EKF 的算法机制。应归因于非线性模型的局部线性化误差。
+3. HW-Template.tex:449：“PF-200 to PF-5000 bracket the KF/UKF answers”不符合该非线性实验，且 PF 不应以 UKF 为收敛真值；删除这一例子即可。
+4. HW-Template.tex:562：“RMSE ordering is unchanged”不准确：R=1 时 PF1000(4.4572)略低于 PF5000(4.4781)，R=0.1 时顺序相反(4.2106 vs 4.1984)。不应强调未检验的细微排序。
+5. HW-Template.tex:653 仍有“already absent edge”，与前段报告 RBPF 的小但有证据的 RMSE 优势（2.8 paired SE）矛盾。可写“同等计算预算下该小优势是否保留尚待实验”。
+6. HW-Template.tex:393：“measurement removes about R-worth of precision”方向与量纲都不对。h=1 时观测增加 1/R 的 precision，而预测中的过程噪声增加 variance。
+7. HW-Template.tex:409：“whenever f has curvature and z has spread”应改为 generally。非线性与非零方差不必导致 f(Ez) != E f(z)，例如中心对称 z 和 f(z)=z^3。
+8. E3 evidence 的 Jensen 应明确是对完整 SMC 随机性取无条件期望；严格不等号条件为完整 Zhat_T 非常数，不是各 c_hat 分别有波动。主要无偏性结论与本轮改写方向正确。
+9. stress 的 ESS 诊断使用 particle_seed(7000+j,N)，性能表使用 (5000+j,N)，是同数据上的另一次粒子运行。可以这样评估，但应注明独立诊断运行，或复用性能运行的 ESS，避免读者以为二者来自同一次 PF。
+
+六、排版与交付
+当前所有主表和 G1 内容完整，没有上轮的严重裁切。
+仍存在页眉长标题与“Problem N continued”重叠；文件最后一页页眉还显示不存在的“Problem 8”。
+文件第 16 页 F2 图左右两个长标题相互挤压；右侧 NEES 仍只显示到 4，虽 caption 已明确 max=756/off-scale，最好也用 inset 或 log scale 展示完整走势。
+F3 的多张浮动图进入 G2 正文，G2 横跨文件第 19–22 页；建议在 Part G 前排完 Part F 的浮动图，使 research note 独立、连续且更容易检查两到三页要求。
+这些排版问题低于 D4 数值错误的优先级。
+
+hw6_submission.tar.gz 的代码和复现说明已补上，上轮“没有代码交付”的问题在提交该包时已解决。
+仅上传 build/HW-Template.pdf 仍不包含代码；应按课程平台要求一起提交代码包，或提交包含 PDF+代码的完整包。
+README 的创建 venv 命令之后最好补 source .venv/bin/activate（或统一用 .venv/bin/python），避免接收者安装到 venv 后却用系统 python 运行。
+修改 PDF/源码后记得重新打包：当前包与当前 PDF 一致，但未来修改不会自动同步进已有 tar.gz。
+
+建议收尾顺序：修 D4(b) -> 统一 D3/F2 的精度和 SE -> 清理上述错误解释 -> 补 F1/F3 展示 -> 整理浮动图/页眉 -> 编译并更新提交包。
+算法层面的主要整改已经通过，不需要为本轮大部分文字修正重跑整套实验；补跨 R 配对统计时才需要保留/重算相应轨迹摘要。

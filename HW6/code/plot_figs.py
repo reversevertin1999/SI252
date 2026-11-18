@@ -13,31 +13,61 @@ plt.rcParams.update({'font.size': 9, 'figure.dpi': 150, 'savefig.bbox': 'tight'}
 # ---------- F1: EM learning curves ----------
 d = np.load(f'{SRC}/f1_curves.npz', allow_pickle=True)
 curves = d['curves']
-fig, ax = plt.subplots(figsize=(6, 3.2))
-for s in range(len(curves)):
-    ax.plot(curves[s], lw=1, alpha=.8, label=f'start {s+1}')
-ax.set(xlabel='EM iteration', ylabel='train log-likelihood',
-       title='F1(b): EM on dataset 0, five random starts')
-ax.legend(fontsize=7)
+# per-start curves for ALL five datasets from the saved results json
+import json
+with open(f'{SRC}/../results/f1_results.json') as fh:
+    f1 = json.load(fh)
+ds_curves = [dd['curves'] for dd in f1['datasets']]  # 5 datasets x 5 starts
+ds_niters = [dd['niters'] for dd in f1['datasets']]
+fig, axes = plt.subplots(1, 5, figsize=(12, 2.5), sharey=False)
+for j, ax in enumerate(axes):
+    for s, cv in enumerate(ds_curves[j]):
+        ax.plot(cv, lw=1, alpha=.8)
+    ax.set_title(f'dataset {j}\n(iters {",".join(map(str, ds_niters[j]))})', fontsize=7)
+    ax.tick_params(labelsize=6)
+    ax.set_xlabel('EM iter', fontsize=7)
+axes[0].set_ylabel('train log-likelihood', fontsize=7)
+fig.suptitle('F1(a): EM training curves, five random starts per dataset (cap 100)', fontsize=8)
+fig.tight_layout(rect=(0, 0, 1, 0.9))
 fig.savefig(f'{FIG}/f1_curves.png')
 plt.close(fig)
 
-# ---------- F2: MSE vs P, both Q; NEES band ----------
-d = np.load(f'{SRC}/f2_mse.npz', allow_pickle=True)
-fig, axes = plt.subplots(1, 2, figsize=(9, 3.2))
-for Q, c in [(0.0, 'C0'), (0.25, 'C1')]:
-    v = json.loads(str(d[f'Q{Q}']))
-    axes[0].plot(v['P_t'], v['mse_t'], color=c, label=f'Q={Q}: realized MSE')
-    axes[0].plot(v['P_t'], v['P_t'], '--', color=c, lw=1, alpha=.7, label=f'Q={Q}: filter variance')
-    axes[1].plot(v['nees_mean'], color=c, label=f'Q={Q}: mean NEES')
-    lo, hi = np.array(v['nees_lo']), np.array(v['nees_hi'])
-    axes[1].fill_between(range(len(lo)), lo, hi, color=c, alpha=.2)
-ch = stats.chi2.ppf([.025, .975], 1)
-axes[1].axhline(ch[0], color='k', lw=.8, ls=':'); axes[1].axhline(ch[1], color='k', lw=.8, ls=':')
-axes[0].set(xlabel='t', ylabel='MSE / variance', title='F2: realized MSE vs reported variance')
-axes[0].legend(fontsize=7)
-axes[1].set(xlabel='t', ylabel='NEES', title='F2: NEES with MC 95% band and $\\chi^2_1$ limits')
-axes[1].legend(fontsize=7)
+# ---------- F2: MSE/P_t against time; NEES of run-averaged curve ----------
+fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4))
+d = np.load(f'{SRC}/f2_mse.npz')
+t = d['t']
+axes[0].plot(t, d['mse0'], color='C0', label='Q=0 MSE')
+axes[0].plot(t, d['P0'], '--', color='C0', lw=1, alpha=.8, label='Q=0 $P_t$')
+axes[0].plot(t, d['mse25'], color='C1', label='Q=0.25 MSE')
+axes[0].plot(t, d['P25'], '-.', color='C1', lw=1, alpha=.8, label='Q=0.25 $P_t$')
+axes[0].plot(t, d['mse25_kfQ0'], color='C3', lw=1, alpha=.8, label='Q0-filter MSE')
+if 'mse25_meas' in d:
+    axes[0].axhline(float(np.mean(d['mse25_meas'])), color='C4', lw=.9, ls=':',
+                    alpha=.8, label='meas baseline')
+axes[0].set(xlabel='t', ylabel='MSE / variance', title='F2(b): MSE vs reported $P_t$')
+axes[0].set_ylim(0, 1.2)
+# empty zone (verified against npz): t 15-100 x y 0.48-1.02 -- orange <=0.44, blue <=0.03,
+# red kfQ0 >= 1.22 (off-axis), baseline ~1.03 above the box
+axi = axes[0].inset_axes([0.62, 0.52, 0.36, 0.28])
+axi.plot(t, d['mse25_kfQ0'], color='C3', lw=1)
+axi.set_title('Q0-filter full range', fontsize=6)
+axi.tick_params(labelsize=5)
+axes[0].legend(fontsize=5.5, ncol=2, loc='lower left', bbox_to_anchor=(0.14, 0.40),
+               framealpha=0.9, handlelength=1.2, columnspacing=0.8, labelspacing=0.25)
+axes[1].plot(t, d['nees0'], color='C0', label='Q=0: mean NEES')
+axes[1].plot(t, d['nees25'], color='C1', label='Q=0.25: mean NEES')
+axes[1].plot(t, d['nees25_kfQ0'], color='C3', lw=1, alpha=.8, label='Q=0.25, Q0-filter NEES')
+axes[1].axhline(d['nees_lo'], color='k', lw=.8, ls=':')
+axes[1].axhline(d['nees_hi'], color='k', lw=.8, ls=':', label='$\\chi^2_{500}/500$ 95% band')
+axes[1].set(xlabel='t', ylabel='mean NEES', ylim=(0, 4),
+            title='F2(b): run-averaged NEES (Q0 peak 756 off-scale)')
+# empty zone: t 6-100 x y 1.2-4 (above chi^2 band 1.13, kfQ0 clipped out of ylim)
+axn = axes[1].inset_axes([0.28, 0.58, 0.38, 0.30])
+axn.plot(t, np.maximum(d['nees25_kfQ0'], 1e-3), color='C3', lw=1)
+axn.set_yscale('log')
+axn.set_title('Q0 NEES, log scale', fontsize=6)
+axn.tick_params(labelsize=5)
+axes[1].legend(fontsize=6, loc='upper right', framealpha=0.9, handlelength=1.4, labelspacing=.3)
 fig.savefig(f'{FIG}/f2_mse.png')
 plt.close(fig)
 
@@ -63,7 +93,14 @@ zg = d['zg']; pd = d['pd']
 ax.plot(zg, pd, 'k-', lw=1.5, label='exact (quadrature)')
 ax.plot(zg, stats.norm.pdf(zg, d['mE'], np.sqrt(d['PE'])), '--', label='EKF Gaussian')
 ax.plot(zg, stats.norm.pdf(zg, d['mU'], np.sqrt(d['PU'])), '-.', label='UKF Gaussian')
-ax.scatter(d['zc'], d['w'] * 10, s=8, c='C2', label='4 particles (w $\\times$ 10)')
+try:
+    p = np.load(f'{SRC}/f3_post.npz')
+    edges = np.linspace(-4.0, 4.0, 91)   # 90 bins, width 0.0889
+    ax.hist(p['zp'], bins=edges, weights=p['wp'], density=True, alpha=.25,
+            color='C2', label='PF-5000 cloud (static-IS, bins width 0.089)')
+except FileNotFoundError:
+    pass
+ax.scatter(d['zc'], d['w'] * 10, s=8, c='C2', label='4 diagnostic particles (w $\\times$ 10)')
 ax.set(xlabel='z', ylabel='density', title='E4: static posterior by quadrature, EKF/UKF, particles')
 ax.legend(fontsize=7)
 fig.savefig(f'{FIG}/e4_static.png')
@@ -74,7 +111,8 @@ d = np.load(f'{SRC}/f3_post.npz')
 fig, axes = plt.subplots(1, 3, figsize=(10, 3.0))
 for ax, t in zip(axes, [10, 25, 50]):
     zc, wc = d[f'cloud{t}']
-    ax.hist(zc, bins=40, weights=wc, density=True, alpha=.5, label='PF particles')
+    edges = np.linspace(-40, 40, 81)  # width 1.0
+    ax.hist(zc, bins=edges, weights=wc, density=True, alpha=.5, label='PF particles (bin width 1.0)')
     mk, Pk = d['m_ekf'][t - 1], d['P_ekf'][t - 1]
     zg = np.linspace(min(zc.min(), mk - 4 * np.sqrt(Pk)), max(zc.max(), mk + 4 * np.sqrt(Pk)), 400)
     ax.plot(zg, stats.norm.pdf(zg, mk, np.sqrt(Pk)), 'r--', lw=1, label='EKF')

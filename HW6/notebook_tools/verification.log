@@ -1,0 +1,15 @@
+All notebook code sources match the pre-execution snapshot.
+Results match (excluding runtime): f1_results.json
+Results match (excluding runtime): f2_c3.json
+Results match (excluding runtime): f2_main.json
+Results match (excluding runtime): f2_missing.json
+Results match (excluding runtime): f2_vi.json
+Results match (excluding runtime): f3_main.json
+Results match (excluding runtime): f3_stress.json
+Results match (excluding runtime): r1_results.json
+No RuntimeWarning or All-NaN diagnostic in notebook outputs or PDF.
+Research note: 42 through 43 (implementation follows)
+Questions: 27 executed code cells: 71 inline plot outputs: 8
+PDF pages: 48 attachments: ['HW6_Submission.ipynb', 'HW6_Submission.py', 'requirements.txt']
+Original report/code/results/figures/archive match the pre-execution snapshot.
+All checks passed.

@@ -1,0 +1,30 @@
+HW6 Jupyter 单文件提交版验收（补丁后完整重跑）
+
+交付文件：HW6/build/HW6_Submission.pdf
+页数：48；编辑源：HW6/HW6_Submission.ipynb。
+
+执行与内容：
+- 从全新 Jupyter 内核顺序执行全部 71 个代码单元，用时 469.4 秒。
+- 71 个执行编号连续；所有输出无 error、无 Warning。
+- 保留用户补丁后的全部代码，代码源哈希与执行前逐项一致。
+- 保留 A–G 共 27 个题目小节、完整解答、代码、运行结果及 8 个图表输出。
+- G2 研究笔记位于第 42–43 页；实现与输出从第 44 页开始。
+
+验证：
+- F1、F2、F3、R1 全部重新计算。
+- 8 份结果 JSON 与当前已审查结果一致（排除 time/time_s；容差 1e-12）。
+- R1 确定性 mixture bank 的 min_ess 输出为 None / JSON null，表示不适用。
+- Notebook 与最终 PDF 均无 RuntimeWarning 或 All-NaN 诊断；旧警告说明已同步。
+- PDF 内嵌当前 HW6_Submission.ipynb、HW6_Submission.py、requirements.txt；
+  已逐字节核对 Notebook 和 Python 附件与交付源文件一致。
+- 全部代码可作为普通 Python 解析，没有隐藏的 hw6_lib.py 依赖。
+- PDF 编译成功，无 Overfull、未定义命令或缺字。
+- 48 页全部重新渲染；7 个变化页面（14、37、38、40、44、46、47）已目视复核，
+  其余 41 页与上次已检查的页面像素一致；未发现裁切或溢出。
+- 原始 TeX、code/、results/、fig/、fig_src/、旧 PDF 和归档与本次运行前哈希一致。
+
+执行日志：execution.log
+结果及附件验证：verification.log
+导出日志：export.log
+详细元数据：validation.json
+本次备份、哈希快照及页面截图：/tmp/hw6-clean-rerun/
