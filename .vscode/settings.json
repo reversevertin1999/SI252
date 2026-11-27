@@ -1,5 +1,16 @@
 {
     "files.associations": {
         "HW-Template.tex": "latex"
+    },
+    "python.analysis.exclude": [
+        "**/node_modules",
+        "**/__pycache__",
+        "**/.venv",
+        "**/output"
+    ],
+    "files.watcherExclude": {
+        "**/.venv/**": true,
+        "**/__pycache__/**": true,
+        "**/output/**": true
     }
 }

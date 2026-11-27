@@ -1,0 +1,42 @@
+((* extends 'index.tex.j2' *))
+((* block docclass *))
+\documentclass[10pt]{article}
+((* endblock docclass *))
+((* block packages *))
+\usepackage{mathtools}
+((( super() )))
+\usepackage{fancyhdr}
+\usepackage{fvextra}
+\usepackage{needspace}
+((* endblock packages *))
+((* block margins *))
+\geometry{a4paper,top=18mm,bottom=20mm,left=17mm,right=17mm}
+((* endblock margins *))
+((* block definitions *))
+((( super() )))
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Jiangye \quad 2026133019}
+\rhead{\small SI252 --- HW7: Stochastic Bandits}
+\cfoot{\thepage}
+\fvset{fontsize=\scriptsize,breaklines=true,breakanywhere=true}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Reg}{\mathrm{Reg}}
+\newcommand{\SR}{\mathrm{SR}}
+\newcommand{\Err}{\mathrm{Err}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Bias}{\mathrm{Bias}}
+((* endblock definitions *))
+((* block maketitle *))((* endblock maketitle *))
