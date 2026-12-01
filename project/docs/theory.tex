@@ -1,0 +1,266 @@
+% Standalone: pdflatex docs/theory.tex. To include in a paper with amsmath,
+% amssymb and booktabs loaded: \def\SITheoryAsSection{}\input{docs/theory.tex}
+\ifdefined\SITheoryAsSection
+  \let\SITheoryFinish\relax
+\else
+  \documentclass[11pt]{article}
+  \usepackage[margin=0.85in]{geometry}
+  \usepackage{amsmath,amssymb,booktabs}
+  \usepackage[T1]{fontenc}
+  \usepackage[hidelinks]{hyperref}
+  \def\SITheoryFinish{\end{document}}
+  \begin{document}
+  \title{Deadline-aware stopping and voting with dependent model errors}
+  \author{SI252 course project}
+  \date{}
+  \maketitle
+\fi
+
+\section{The last query in a binary decision}
+Let $Y\in\{0,1\}$ be the answer, $h$ the information already received,
+$p=\Pr(Y=1\mid h)$, and $b=\max(p,1-p)$. An immediate MAP decision has
+expected reward $b$. One query remains and the response must arrive in
+$\tau$ milliseconds. Once a query is issued, its cost $k=\lambda c\geq0$
+is paid even if it is late. A late response terminates the episode with
+zero correctness reward. A response at exactly $\tau$ is on time.
+
+\paragraph{Theorem 1 (binary stopping threshold).}
+Suppose the expert emits a binary label $A$, with
+$\Pr(A=y\mid Y=y,h)=q$ for each $y$, where $q\in[1/2,1]$ is constant.
+Suppose its latency $L$ is independent of $(Y,A,h)$ with CDF $F$.
+Then the optimal one-query value and threshold are
+\begin{align}
+ V(p,\tau)&=\max\{b,\ F(\tau)\max(b,q)-k\},\label{eq:si-last-value}\\
+ \theta(\tau)&=F(\tau)q-k.\label{eq:si-last-threshold}
+\end{align}
+With ties resolved by stopping, querying is optimal precisely when
+$b<\theta(\tau)$. On the raw posterior axis $p$, this is the open interval
+$(1-\theta(\tau),\theta(\tau))$. This interval is empty whenever
+$\theta(\tau)\leq1/2$. More remaining time can only expand the continuation
+region, whereas a higher query cost can only shrink it.
+
+\paragraph{Proof.}
+Relabel the two classes so the present MAP class has prior mass $b$.
+For the two possible expert responses, maximizing over terminal labels
+and then summing their joint probabilities gives the correctness
+probability upon receiving a timely answer,
+\[
+ \max\{bq,(1-b)(1-q)\}+\max\{b(1-q),(1-b)q\}.
+\]
+Independence of $L$ makes timeliness uninformative about $Y$ and $A$.
+The first maximum is $bq$ because $b,q\geq1/2$. In the second maximum
+$b(1-q)\geq(1-b)q$ exactly when $b\geq q$. The sum is therefore $b$ for
+$b\geq q$ and $q$ for $b<q$. Applying the deadline probability and
+subtracting the unconditional query cost gives the second candidate in
+\eqref{eq:si-last-value}. For $b\geq q$, this candidate cannot exceed
+$b$. For $b<q$ it exceeds $b$ exactly when $b<F(\tau)q-k$.
+Since $F(\tau)q-k\leq q$, these cases yield \eqref{eq:si-last-threshold}.
+Since $F(\tau)b-k\leq b$, the value simplifies to
+$V=\max\{b,\theta(\tau)\}$. It is nondecreasing and convex in MAP
+confidence. Substituting $b=\max(p,1-p)$ proves the symmetric interval
+and gives a convex, symmetric value in the raw posterior. The monotonic
+statements follow from $q\geq0$ and monotonicity of $F$.\hfill$\square$
+
+\paragraph{Parameter checks.}
+A binary calibration set with known $Y$ can estimate the two
+class-conditional hit rates, compare them across histories, evaluate the
+calibration of $p$, and compare latency CDFs by $Y$, correctness and
+previous observations. These checks identify where the symmetry and
+independence assumptions are plausible. The numerical figure uses a
+specified binary experiment. For delays $25,60,100$ ms with probabilities
+$0.6,0.3,0.1$, $q=0.85$ and $k=0.05$, the four successive values of
+$\theta$ are $-0.05,0.46,0.715,0.80$. Enumeration of both expert
+responses with rational arithmetic gives zero value or action
+disagreements over 6,120 combinations, including 234 ties. Multiclass
+answer disagreement and future expert reliability can depend on the
+entire observed history, even at a fixed $b$.
+
+\paragraph{Measured first-hop decisions.}
+At the registered mean budget of 7,168 bytes per question, a
+monotone surrogate was trained to predict STOP or QUERY from calibrated
+confidence, remaining time and first-model identity, using only the
+training questions of each outer fold. Across eight deadlines, 314 of
+4,000 GSM8K out-of-fold paths timed out on their first request. Of the
+3,686 eligible states, the surrogate matched 3,476 FQI actions
+(94.30\%; question-clustered 95\% interval 93.53--95.04\%).
+It recovered 2,236/2,366 stops and 1,240/1,320 queries, for balanced
+accuracy 94.22\%. Always stopping matched 64.19\%. Restricting the
+comparison to $b\geq1/2$ leaves 3,311 states and 94.56\% agreement.
+
+At the tightest deadline (2.04 s) the surrogate correctly recalled all
+281 stops but none of the 10 queries. At the loosest deadline (45.40 s)
+it recalled 128/159 stops and 323/341 queries. At 15.21 s it missed
+76 of 88 stops although it recalled 409 of 412 queries. The constrained
+surrogate measures how well a confidence/time boundary describes
+first-hop routing with multiple experts still available. Its
+concordance is distinct from both the binary optimality result and the
+rate of correct answers.
+
+\section{A static network and a single large model}
+Fix three experts and one aggregation rule before estimating its
+parameters. Dispatch all three, wait for all responses, and return an
+answer only if at least two give the same valid label or normalized
+number. Abstentions and unparsable answers cannot vote for the truth.
+In the independent-worker timing scenario the network completion time is
+$T_S=\max_i L_i+5\,\mathrm{ms}$. The proof also applies to a specified
+serial completion time $T_S=\sum_i L_i$. Neither case requires
+statistical independence of the latencies, errors, or model outputs.
+
+Let $E_i=1$ denote an incorrect or unparsable response. Write
+$E=(E_1,E_2,E_3)$ and $\pi_e=\Pr(E=e)$ for each binary pattern $e$.
+Write $F_e(D)=\Pr(T_S\le D\mid E=e)$ for each positive-mass pattern.
+For the large model let $p_L=\Pr(C_L)$ be its accuracy and
+$G(D)=\Pr(T_L\le D\mid C_L)$ its latency CDF \emph{among correct
+responses}. Define $p_LG(D)=0$ when $p_L=0$. For a strict-majority
+success pattern we write $|e|=e_1+e_2+e_3\le1$.
+
+\paragraph{Theorem 2 (sufficient win condition from joint error moments).}
+Put $r_i=\Pr(E_i=1)$, $r_{ij}=\Pr(E_i=E_j=1)$ and
+$r_{123}=\Pr(E_1=E_2=E_3=1)$. Let
+$f_*(D)=\min_{|e|\le1,\,\pi_e>0}F_e(D)$, with $f_*=0$ for an empty
+minimum. The effective deadline accuracies are
+\begin{equation}
+ A_S(D)=\sum_{|e|\le1,\,\pi_e>0}\pi_e F_e(D),\qquad
+ A_L(D)=p_L G(D).\label{eq:si-mixture}
+\end{equation}
+The following closed-form inequality in marginal, pairwise and triple
+error rates and conditional latency probabilities suffices for a strict
+network win,
+\begin{equation}
+ f_*(D)\left[1-\sum_{i<j}r_{ij}+2r_{123}\right]>p_LG(D).
+ \label{eq:si-sufficient}
+\end{equation}
+In particular, let $v_i=r_i(1-r_i)$,
+$W=\sum_{i<j}\sqrt{v_i v_j}$ and
+$\bar\rho=\sum_{i<j}(r_{ij}-r_ir_j)/W$ whenever $W>0$. This is a
+variance-weighted mean of the defined pairwise error correlations.
+For $W f_*(D)>0$, \eqref{eq:si-sufficient} is equivalent to
+\begin{equation}
+ \bar\rho <
+ \frac{1-\sum_{i<j} r_i r_j+2r_{123}-p_LG(D)/f_*(D)}{W}.
+ \label{eq:si-rho}
+\end{equation}
+Dropping $2r_{123}\geq0$ on the right gives a more conservative
+sufficient condition when the third moment is unavailable.
+
+\paragraph{Proof.}
+Condition on the full vector of three error indicators. Whenever
+$|e|\le1$, at least two responses equal the truth, so the strict vote is
+correct. If $|e|\geq2$, at most one response equals the truth, so the
+strict vote cannot return it. Multiplying by the completion
+probability \emph{in that same pattern} establishes the first identity
+in \eqref{eq:si-mixture} by total probability. Conditioning on $C_L$
+gives the second. Pointwise for every pattern,
+\[
+ {\bf1}\{E_1+E_2+E_3\ge2\}
+   = \sum_{i<j} E_i E_j -2 E_1 E_2 E_3.
+\]
+For exactly two errors the right side is one. For three errors it is $3-2=1$, and the remaining
+patterns give zero. Taking expectations gives
+the probability of strict-majority correctness as
+$1-\sum_{i<j} r_{ij}+2r_{123}$. Replacing each successful pattern's
+CDF in \eqref{eq:si-mixture} by $f_*$ gives a lower bound on $A_S$,
+which proves \eqref{eq:si-sufficient}. Substitute
+$\sum_{i<j}r_{ij}=\sum_{i<j}r_i r_j+W\bar\rho$ and divide by the
+positive factors to obtain \eqref{eq:si-rho}.\hfill$\square$
+
+\paragraph{Costs and interpretation.}
+Let $c_S,c_L$ be the mean total bytes sent and received, charging
+all three dispatched calls in $c_S$. A comparison at mean budget $B$
+is feasible for both if $B\ge\max(c_S,c_L)$. For a communication
+penalty $\lambda$ per KiB, the utility difference is
+$A_S(D)-A_L(D)-\lambda(c_S-c_L)/1024$. Equations
+\eqref{eq:si-sufficient} and \eqref{eq:si-rho} are one-sided. A
+failure of the sufficient condition leaves the ordering open.
+Accuracy crossovers below use the two full curves in
+\eqref{eq:si-mixture}. The triple moment and stratum-specific
+timeliness can vary even for identical pairwise correlations.
+
+\section{Training estimates of the switching deadline}
+The network is fixed as the first three entries in the project's
+registered small-model order (Qwen-1.5B, Phi-3.5-mini, Llama-1B).
+The comparison model is the registered 4-bit Qwen-32B. The same
+architecture, voting rule, $5$ ms round and estimation procedure are
+used on both datasets. Primary training splits supply all parameter
+estimates. For each error cell use its training frequency for
+$\pi_e$ and the empirical CDF of its same-question joint completion
+times for $F_e$. Estimate $G$ using correct large-model responses.
+A zero-count cell contributes zero empirical mass. The procedure
+computes \eqref{eq:si-mixture} at every observed finite jump,
+counting deadline equality as successful. The resulting predictions
+agree with direct strict voting and same-question replay at all 491
+MMLU-Pro and 469 GSM8K knots. These checks establish the
+implementation identity on the estimation sample.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Training estimate & MMLU-Pro & GSM8K \\
+\midrule
+Questions & 600 & 300 \\
+Network / 32B correct & 155 / 335 & 198 / 270 \\
+$\bar\rho$ / $r_{123}$ & 0.331 / 0.443 & 0.328 / 0.130 \\
+Common budget (bytes) & 7,176.80 & 4,086.56 \\
+Last observed lead (s) & 0.268021 & 27.954757 \\
+Tie begins (s) & 0.268389 & 27.991819 \\
+First strict 32B lead (s) & 0.269458 & 28.087088 \\
+Band unresolved from (s) & 0.249 & 26.428 \\
+Band resolved again at (s) & 0.301 & 30.774 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If curves change leader more than once, the reported switch is the
+last transition from a strict network lead to a strict large-model
+lead. We save its two bracketing observed deadlines and any
+intervening tie plateau, along with all earlier transitions. Here
+each dataset changes strict leader once. The sufficient bound
+certifies network dominance starting at 23.19 ms (MMLU-Pro) and
+3.50 s (GSM8K), ending at the equal-accuracy plateau in each case.
+It is possible for the mixture already to lead before its sufficient
+bound certifies a win.
+
+To quantify sampling variation, resample entire paired questions 2,000
+times within the primary training set, preserving the MMLU-Pro
+subject counts. For each replicate take the maximum absolute
+deviation of the paired difference curve over all deadline knots. The
+95th percentile gives an approximate simultaneous band of
+$\pm6.0$ and $\pm9.33$ percentage points, respectively.
+The table gives the connected component containing the empirical
+switch where this band includes zero. A component describes
+unresolved signs under question resampling. Multiple population crossings are compatible with such a
+component. With one timing
+record per question and model, the band conditions on the observed
+hardware loads and independent-worker timing scenario.
+
+A second prespecified rule selects the most accurate single small
+model on the training set, breaking ties by mean latency then model
+identifier. It selects Phi on both tasks. The corresponding first
+strict 32B leads after the final tie start at 0.35029 s and 32.03677 s.
+The static network and single-model predictions describe distinct
+fixed policies. A fitted Q policy can select a different first
+model, stop after one answer, or buy another observation. Its held-out
+switching region is measured in the separate policy evaluation.
+
+\paragraph{Comparison with the recorded FQI sign changes.}
+At the MMLU-Pro budget of 13,120 bytes, held-out FQI led 32B
+83--64 at 282.732 ms and trailed 83--104 at 401.458 ms ($n=200$).
+At both deadlines it used Phi alone. The fixed three-expert training
+curve switched at 269.458 ms, below this measured bracket. The
+training-selected Phi comparator switched at 350.290 ms, inside it.
+This observed difference follows the identity of the deployed policy.
+
+At the GSM8K budget of 7,168 bytes, out-of-fold FQI led 419--305 at
+26.890483 s and trailed 421--457 at 45.395612 s ($n=500$). The
+three-expert training prediction, 28.087088 s, falls between those
+two measured deadlines. The 500-question OOF collection includes all
+300 primary training questions used to estimate the theory curve,
+although each OOF decision excludes its own question from fitting.
+The separate 100-question primary test set is disjoint from those 300
+estimation questions. It gives the same measured bracket, with
+88--59 then 88--94. The available test grid identifies opposite
+signs at its endpoints. The intervening shape remains unmeasured.
+
+\SITheoryFinish

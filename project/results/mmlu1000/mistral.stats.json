@@ -1,0 +1,196 @@
+{
+  "model": "mistralai/Mistral-7B-Instruct-v0.3",
+  "model_source": ".models/mistral",
+  "revision": null,
+  "resolved_commit": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+  "backend": "transformers",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "quantization_config": {},
+  "device_map": {
+    "": 0
+  },
+  "torch": "2.7.1+cu128",
+  "transformers": "4.57.6",
+  "device": "NVIDIA GeForce RTX 5090",
+  "visible_devices": "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c",
+  "batch_size": 1,
+  "max_model_len": 4096,
+  "max_tokens": 1,
+  "logprobs": 20,
+  "omp_num_threads": "4",
+  "tokenizers_parallelism": "false",
+  "gpu_memory_utilization": 0.8,
+  "gpu_limit_scope": "PyTorch CUDA allocator",
+  "warmup_questions": 10,
+  "warmup_qids": [
+    "mmlu_pro_validation_44",
+    "mmlu_pro_validation_38",
+    "mmlu_pro_validation_15",
+    "mmlu_pro_validation_54",
+    "mmlu_pro_validation_30",
+    "mmlu_pro_validation_3",
+    "mmlu_pro_validation_26",
+    "mmlu_pro_validation_56",
+    "mmlu_pro_validation_23",
+    "mmlu_pro_validation_49"
+  ],
+  "dataset": "data/mmlu1000.jsonl",
+  "questions": 1000,
+  "task": "mcq",
+  "request_bytes_scope": "rendered prompt in UTF-8",
+  "median_latency_ms": 52.35013099445496,
+  "gpu_process_peak_bytes": 15432941568,
+  "gpu_process_peak_source": "NVML compute process usedGpuMemory",
+  "gpu_process_peak_bytes_by_uuid": {
+    "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c": 15432941568
+  },
+  "gpu_allocated_peak_bytes": 14660643840,
+  "gpu_reserved_peak_bytes": 14812184576,
+  "gpu_allocated_peak_bytes_by_device": [
+    14660643840
+  ],
+  "gpu_reserved_peak_bytes_by_device": [
+    14812184576
+  ],
+  "host_process_peak_rss_bytes": 5814661120,
+  "measured_seconds": 58.23069281401695,
+  "total_seconds": 78.84609163599089,
+  "assistant_prefill": "Answer: (",
+  "label_token_ids": {
+    "A": [
+      836,
+      1098,
+      29509
+    ],
+    "B": [
+      837,
+      1133,
+      29528
+    ],
+    "C": [
+      838,
+      1102,
+      29511
+    ],
+    "D": [
+      839,
+      1152,
+      29525
+    ],
+    "E": [
+      840,
+      1181,
+      29517
+    ],
+    "F": [
+      841,
+      1169,
+      29533
+    ],
+    "G": [
+      842,
+      1188,
+      29545
+    ],
+    "H": [
+      843,
+      1150,
+      29537
+    ],
+    "I": [
+      844,
+      1083,
+      29505
+    ],
+    "J": [
+      845,
+      1243,
+      29566
+    ],
+    "K": [
+      846,
+      1292,
+      29564
+    ],
+    "L": [
+      847,
+      1161,
+      29526
+    ],
+    "M": [
+      848,
+      1119,
+      29523
+    ],
+    "N": [
+      849,
+      1186,
+      29527
+    ],
+    "O": [
+      850,
+      1219,
+      29530
+    ],
+    "P": [
+      851,
+      1135,
+      29521
+    ],
+    "Q": [
+      852,
+      1954,
+      29592
+    ],
+    "R": [
+      853,
+      1167,
+      29522
+    ],
+    "S": [
+      854,
+      1086,
+      29503
+    ],
+    "T": [
+      855,
+      1088,
+      29506
+    ],
+    "U": [
+      856,
+      1268,
+      29547
+    ],
+    "V": [
+      857,
+      1318,
+      29558
+    ],
+    "W": [
+      858,
+      1162,
+      29548
+    ],
+    "X": [
+      859,
+      2268,
+      29582
+    ],
+    "Y": [
+      860,
+      1395,
+      29570
+    ],
+    "Z": [
+      861,
+      1822,
+      29596
+    ]
+  },
+  "raw_format_valid_count": 998,
+  "mean_valid_option_mass": 0.9963724579272591,
+  "answer_rule": "full-vocabulary mass of bare uppercase letter or one ASCII space then letter, normalized over legal choices",
+  "response_bytes_scope": "compact UTF-8 JSON of generated_token, top_logprobs and choice_log_mass"
+}

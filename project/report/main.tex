@@ -1,0 +1,266 @@
+% Build from project/: latexmk -pdf -outdir=.cache/phase5/report report/main.tex
+\documentclass[10pt,letterpaper]{article}
+\usepackage[top=.77in,bottom=.76in,left=.69in,right=.69in,headheight=15pt,headsep=12pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage{graphicx,booktabs,array,tabularx,multicol,caption,titlesec,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{172E40}
+\definecolor{teal}{HTML}{1B625D}
+\definecolor{muted}{HTML}{4E626B}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdfauthor={Jiangye},pdftitle={Deadline-Aware Routing of Heterogeneous Small Language Models}]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setlength{\columnsep}{.25in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .4pt minus .4pt}
+\setlength{\multicolsep}{3pt}
+\raggedcolumns
+\setlength{\emergencystretch}{1em}
+\setlength{\jot}{3pt}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted} SI252 \enspace/\enspace Reinforcement Learning}
+\fancyhead[R]{\small\sffamily\color{muted} Networked Model Collaboration}
+\fancyfoot[L]{\small\sffamily\color{muted} Jiangye}
+\fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\thesection}{.55em}{}
+\titlespacing*{\section}{0pt}{2pt}{7pt}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{5pt}{.5em}
+\captionsetup{font={small},labelfont={bf,color=ink},singlelinecheck=false,justification=raggedright,hypcap=false,skip=5pt}
+\newcommand{\marker}[1]{{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\lead}[1]{{\raggedright\large\itshape\color{muted}#1\par}\vspace{7pt}}
+\newcommand{\exhibit}[2]{\includegraphics[width=\linewidth]{figures/single_column/#1.pdf}\captionof{figure}{#2}}
+\newcommand{\tabstart}{\small\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{1.12}}
+\newcommand{\leftcol}{\begin{minipage}[t]{.478\textwidth}\vspace{0pt}}
+\newcommand{\rightcol}{\end{minipage}\hfill\begin{minipage}[t]{.490\textwidth}\vspace{0pt}}
+\newcommand{\closecols}{\end{minipage}}
+\newcommand{\pp}{\text{ pp}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\color{teal}\large SI252 Reinforcement Learning \enspace/\enspace Course project\par}
+\vspace{8pt}
+{\sffamily\bfseries\color{ink}\fontsize{29}{32}\selectfont Deadline-Aware Routing of\\ Heterogeneous Small Language Models\par}
+\vspace{8pt}
+{\large Jiangye}\hfill{\sffamily\color{muted} Networked Model Collaboration}\par
+\vspace{5pt}{\color{teal}\hrule height .8pt}\vspace{7pt}
+\textbf{Abstract.}
+Can five small language models answer more questions correctly before a deadline than a single 32-billion-parameter model at the same communication budget? We replay 9,000 measured model--question interactions from MMLU-Pro and GSM8K and learn a finite-horizon routing policy by fitted Q iteration (FQI). On held-out MMLU-Pro questions the policy leads the large model by 9.5 percentage points at 283\,ms and trails by 10.5 points at 401\,ms. At both deadlines the router uses only Phi. On 500 out-of-fold GSM8K questions, at 22.07\,s and 2,624 bytes per question, FQI answers 423 correctly, versus 409 for Phi and 195 for the large model. All 15 gains over Phi concern unparsed Phi answers. By 45.40\,s the large model leads FQI by 7.2 points. A binary stopping theorem and a dependent-error voting condition explain which parts of these transitions follow from query value, error overlap and time to completion.
+\vspace{4pt}
+\begin{multicols}{2}
+\section{Introduction}
+Choosing a model for a timed request involves two distinct decisions. Before any answer arrives, the router must decide which expert is likely to finish. After an answer arrives, it must decide whether a second opinion is worth risking the answer already in hand. Both decisions depend on the time left. Error complementarity matters only when the router can identify a useful expert and receive its answer in time.
+
+We ask when a small-model policy beats the large reference, when it also beats the best available single small model, and whether an analytically tractable voting or stopping model predicts those regimes. The distinction is empirical. A system that wins by sending every question to one fast expert provides evidence for model selection. Stronger evidence for collaboration requires comparing the same questions with and without additional calls.
+
+\columnbreak
+\subsection{Two different inference workloads}
+MMLU-Pro elicits one multiple-choice token; a wrong but confident option is common. GSM8K elicits a written solution followed by a numeric answer. A long correct solution can miss its deadline, and an unparseable solution can finish on time. Offline replay preserves the association between latency, quality and agreement on each question.
+
+{\tabstart
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+ & MMLU-Pro & GSM8K\\ \midrule
+Formal questions & 1,000 & 500\\
+Models per question & 6 & 6\\
+Main train / val. / test & 600/200/200 & 300/100/100\\
+Additional evaluation & --- & 5 outer folds\\
+Scored output & option & final number\\ \bottomrule
+\end{tabularx}}
+\captionof{table}{Question-level design. Every evaluation method sees the same held-out questions at a given operating point.}
+\end{multicols}
+\vspace{6pt}
+\subsection{Observed inference times}
+The median warmed 32B choice response takes 278\,ms, compared with 33\,ms for Phi. On generated arithmetic solutions, the corresponding 95th percentiles are 38.04\,s and 9.38\,s. An on-time accuracy curve therefore compares different sets of completed questions as its deadline moves.
+
+\noindent\begin{minipage}{\linewidth}{\tabstart
+\begin{tabularx}{\textwidth}{@{}Xrrrrr@{}}\toprule
+&\multicolumn{2}{c}{MMLU-Pro, per call (ms)}&\multicolumn{3}{c}{GSM8K, per generated solution}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Model & median & 95th percentile & mean (s) & 95th percentile (s) & parseable / 500\\ \midrule
+Qwen2.5-1.5B & 16.5 & 23.3 & 3.49 & 6.17 & 418\\
+Llama-3.2-1B & 18.1 & 27.8 & 1.81 & 3.23 & 435\\
+Gemma-2-2B & 20.7 & 28.9 & 3.28 & 5.47 & 448\\
+Phi-3.5-mini & 33.1 & 54.7 & 5.23 & 9.38 & 471\\
+Mistral-7B-v0.3 & 52.4 & 87.9 & 4.70 & 8.41 & 442\\
+Qwen2.5-32B NF4 & 278.1 & 425.6 & 24.64 & 38.04 & 484\\ \bottomrule
+\end{tabularx}}
+\captionof{table}{Service times over the complete formal collection, after warm-up. Parseable solutions have a final number that the fixed scoring protocol could extract, irrespective of correctness.}\end{minipage}
+
+\clearpage
+\section{Measurement and learning protocol}
+\lead{A fixed response to the original question makes every unqueried expert available as a measured counterfactual during training.}
+\begin{multicols}{2}
+\subsection{Traces and scoring}
+MMLU-Pro~\cite{mmlu} contributes 1,000 formal questions, disjoint from a 50-question prompt pilot. All six models receive the same task instruction and an assistant prefill ending in \mbox{\texttt{Answer: (}}. On the pilot this moved Phi from 40/50 legal greedy first tokens to 50/50. For each legal option, we sum full-softmax mass over token IDs that decode in context to its bare letter or one ASCII space plus the letter. The answer maximizes these masses. We retain their sum and their option-normalized distribution. Raw greedy output and the top 20 tokens are diagnostics. Training fits temperature scaling, a singleton correctness calibrator, and a candidate-level logistic ranker for queried subsets.
+
+GSM8K~\cite{gsm} contributes 500 formal questions and a separate 20-question timing pilot. Greedy decoding ends at EOS or 512 generated tokens. Every emitted token in the formal traces was checked against its stepwise argmax. A fixed parser reads explicit final-number forms without consulting the gold answer. Unparsed outputs abstain and a terminal abstention scores zero. Training fits singleton correctness from sequence and aligned answer-token log probabilities, length, truncation and missingness. A candidate-level model combines only observed numeric proposals, their sources and agreement. Of 3,000 formal outputs, 2,698 yield an aligned final number.
+
+\subsection{Hardware and accounting}
+The five single-GPU BF16 models are Qwen2.5-1.5B-Instruct, Llama-3.2-1B-Instruct, Gemma-2-2B-it, Phi-3.5-mini-instruct and Mistral-7B-Instruct-v0.3. The separate Qwen2.5-32B-Instruct reference uses NF4 weights and BF16 compute on two RTX 5090s. Project processes run serially, with batch one, a 4,096-token context limit, four OpenMP threads, an 80\% CUDA allocator cap per card, and a 50-billion-byte host cgroup limit with swap disabled. Ten independent questions warm up each process.
+
+Latency includes prompt encoding, synchronized inference and local response construction. Each issued call incurs the UTF-8 bytes of its rendered prompt and compact JSON response. The audit trace, stored token IDs, and offline training are outside that payload. Time and bytes are measured per question and expert. Serial replay adds latencies on that question. Ideal parallel voting uses the slowest response plus an assumed 5\,ms round trip; independent workers are a deployment scenario.
+
+\columnbreak
+\subsection{Finite-horizon decision problem}
+The truth $Y$, future predictions and future latencies are hidden. A history $h$ contains the question and returned expert observations. Let $S$ denote the queried subset, $\tau$ the time left and $\hat y(h)$ the selected answer. The controller can stop or query an unused small expert, up to five calls; at least one call is required. It receives $\mathbf 1[\hat y=Y]$ for an on-time stop and pays $\lambda c_m$ on each call, with $c_m$ in KiB. A call longer than $\tau$ ends the episode with zero correctness reward, even if an earlier answer was correct. Deadline equality counts as timely. The report evaluates
+\[
+ A_D=\Pr(\hat y=Y,\ T\le D),\qquad \mathbb E[C]\le B .
+\]
+$B$ bounds mean bytes across questions. Timed-out calls incur their full measured cost; user waiting time is capped at $D$. The subset, observed disagreement, calibrated confidence, original question length and time features approximate a POMDP information state. A scalar confidence generally loses information about which expert could help.
+
+\subsection{Fitted Q iteration}
+We fit a separate ridge regression ($\alpha=2$) for each queried subset and next expert, in reverse subset order. This finite-horizon form of batch fitted Q iteration~\cite{fqi} uses $\gamma=1$ and the training question's potential response. With $\widehat V(h')$ the best estimated action value after observing it, the target is
+\[
+ -\lambda c_m+\mathbf 1[L_m\le\tau]\,\widehat V(h').
+\]
+The stop value is trained aggregate correctness probability. Predicted continuation values are capped at one. At deployment the winning action depends only on current observations; unseen answers, times, byte lengths and gold labels never enter its features.
+
+\subsection{Validation and comparisons}
+MMLU-Pro uses the primary question split. GSM8K additionally holds out each of five 100-question folds once; the following fold validates and the other 300 questions train. For each $(D,B)$, validation picks the most accurate feasible setting, breaking ties by smaller mean bytes then less issued latency. FQI searches $\lambda\in\{0,.003,.01,.03,.1,.3\}$ per KiB. Comparators are the fixed 32B, each fixed small expert, the validation-best small expert, a speed-ordered threshold cascade, an accuracy-ranked deadline-aware greedy method, and five-expert serial and ideal-parallel plurality votes. The 32B is never an action.
+\end{multicols}
+
+\clearpage
+\section{When does the routed policy beat 32B?}
+\lead{The measured winner reverses between adjacent deadlines on each task. The budget determines which comparisons are feasible.}
+\noindent\leftcol
+\subsection{Reading the operating points}
+Each panel in Figure~\ref{fig:phase} reports $100(A_D^{\rm FQI}-A_D^{32\rm B})$. A cell is comparable if each method fits $B$ on validation and in realized test mean bytes. The out-of-fold (OOF) aggregate also requires every fold's validation mean to fit. There are eight deadlines and six average budgets per task. MMLU-Pro uses a training-derived grid. GSM8K uses its disjoint pilot timings and re-encoded pilot payloads.
+
+At the lowest MMLU-Pro budget, 2,304 bytes, 32B already averages 2,312 bytes on validation. At the GSM8K floor of 1,152 bytes the 32B also exceeds budget. Each panel therefore contains eight incomparable cells. Across the remaining 40, FQI leads 32B in 30 MMLU-Pro cells and 35 GSM8K cells, and trails in ten and five. The GSM8K primary test has the same counts. Cells reuse questions, so these totals describe the grid.
+
+\subsection{A lead can come from one small model}
+At 13,120 bytes, MMLU-Pro FQI and Phi both score 83/200 at 282.73 and 401.46\,ms. The 32B moves from 64 to 104 correct. The paired FQI advantage changes from $+9.5$ points (95\% interval $[+1.0,+18.0]$) to $-10.5$ $[-18.5,-2.5]$. Every FQI route at these two endpoints is a single Phi call. The route differs at other deadlines, including 189.34\,ms.
+
+\subsection{A genuine routing gain on GSM8K}
+At the registered midpoint (22.07\,s, 2,624 bytes), FQI achieves 423/500 against 195/500 for 32B. The paired difference is $+45.6$ points $[+41.0,+50.4]$; all five folds favor FQI. On the 100 primary test questions the corresponding counts are 87 and 34, or $+53.0$ points $[+43.0,+63.0]$. The primary and OOF summaries share questions. Figure~\ref{fig:complements} decomposes the smaller incremental advantage over Phi.
+
+\marker{Uncertainty} We resample held-out question IDs in pairs 2,000 times, within fixed outer folds for GSM8K OOF. Percentile intervals are pointwise and conditional on fitted policies, timing records and split. Comparing a difference directly preserves covariance between the two methods.
+\rightcol
+\exhibit{fig1_phase_diagram}{On-time accuracy differences in percentage points. Hatching marks infeasible 32B comparisons. Dashed segments mark the training-predicted strict three-expert crossover only at budgets covering that network's mean cost. The color scale saturates at the indicated limits; cell labels give the measured values.\label{fig:phase}}
+\closecols
+
+\clearpage
+\section{The stop-or-query boundary}
+\lead{In a binary last-query problem, a slower expert must contribute more information to justify the risk of timing out.}
+\noindent\leftcol
+\subsection{An exact one-query result}
+Let $b\ge\tfrac12$ be current MAP confidence. One expert remains, with symmetric class-conditional accuracy $q\ge\tfrac12$, latency independent of history, response and class, completion CDF $F$, and irrevocable cost $k=\lambda c$. A timely response raises optimal expected accuracy to $\max(b,q)$. The Bellman comparison is
+\[
+ \underbrace{b}_{\rm stop}\quad\text{vs.}\quad
+ \underbrace{F(\tau)\max(b,q)-k}_{\rm query}.
+\]
+Query exactly when $b<F(\tau)q-k$, with ties assigned to stopping. Shrinking $\tau$ or increasing $k$ shrinks the continuation region. For a raw class posterior $p$, uncertainty lies between two symmetric boundaries. Appendix~A gives the full proof, including the case where that interval is empty.
+
+With delays of 25, 60 and 100\,ms and probabilities .6, .3 and .1, the example in Figure~\ref{fig:stop} uses $q=.85$ and $k=.05$. The upper continuation boundary in MAP confidence moves from below $.5$ to $.715$ and then to $.80$. Exact rational enumeration of both possible responses gives zero action or value discrepancies in 6,120 test states, including 234 ties.
+
+\subsection{Does FQI act this way?}
+For each GSM8K outer fold we fit a monotone surrogate to that fold's training first-hop actions, using remaining time, confidence and first-expert intercepts. Its target is whether FQI continues after the first answer. At $B=7,168$, 314 of the 4,000 question--deadline pairs expire before any decision. The surrogate agrees on 3,476/3,686 eligible OOF decisions (94.30\%, clustered 95\% interval 93.53--95.04\%). Always stopping matches 64.19\%, and an expert-specific majority rule matches 77.18\%.
+
+Balanced action accuracy is 94.22\%, but at 2.04\,s the surrogate recalls all 281 stops and none of ten queries. At 15.21\,s it recalls only 12/88 stops, alongside 409/412 queries. Multiple remaining experts, numeric disagreement and history-dependent quality allow systematic local departures from a binary one-query boundary.
+\rightcol
+\exhibit{fig2_policy_map}{Analytic and measured decisions. The binary panel uses enumerated Bellman actions. The GSM8K panels show observed first-hop decisions; curves summarize training-supported fold thresholds. Agreement evaluates action prediction.\label{fig:stop}}
+\closecols
+
+\clearpage
+\section{What does a second opinion recover?}
+\lead{The outputs contain complementary information. The improvement achievable by an implementable aggregation rule is smaller than the oracle coverage.}
+\noindent\leftcol
+\subsection{Multiple-choice pooling}
+The five small models' unlimited-time MMLU-Pro test scores are 59, 38, 59, 83 and 71 in Qwen, Llama, Gemma, Phi and Mistral order. At least one gets the correct option on 130/200. Pairwise error correlations range from .12 to .41. We fit per-model temperatures and nonnegative, sum-to-one log-probability pooling weights on training data. Validation selects subset size, members and regularization.
+
+The selected Llama--Phi pair scores 82, versus 83 for Phi. Four recoveries and five losses give $-0.5$ points, paired 95\% interval $[-3.5,+2.5]$ (10,000 resamples), exact McNemar $p=1$. The best validation-selected sets of size three and five each score 81. At 189.34\,ms FQI continues on 198/200 questions, recovering 36 first-answer errors and losing 16 first-answer successes. The final 81 still fall short of Phi's 83.
+
+\subsection{Numeric recovery on GSM8K}
+Without deadlines, at least one small model solves 453/500 questions and 32B solves 459. The small pool alone covers 21 and 32B alone covers 27. Pairwise error correlations across these 500 questions span .24--.36. Learned aggregation with all five answers obtains 421, and ordinary plurality obtains 423.
+
+At 22.07\,s and 2,624 bytes, FQI gains 15 and loses one relative to Phi (423 versus 409). All 15 gains start from a Phi answer the fixed extractor could not parse. FQI scores six more questions than accuracy-greedy (417), with different first actions, stopping rules and query expenditures. A causal effect of family identity or generated reasoning alone is unidentified.
+
+\marker{Two paired traces} On GSM8K test question 1299 (fold 0), Phi's text contains 13.00 without a parseable final answer. Qwen supplies 13 within a total 6.998\,s; the correct 32B answer takes 27.166\,s. A different case illustrates numerical correction. On question 724 (fold 1), at 25.81\,s and 7,168 bytes, Gemma proposes 43 and Phi supplies the correct 18. The two calls take 12.601\,s.
+
+\marker{Cost} At the midpoint FQI spends 1,468 bytes and 1.162 queries per question. Ideal five-way voting obtains the same 423 correct using 6,416 bytes and five calls. It exceeds 2,624 bytes but fits the wider 7,168-byte budget.
+\rightcol
+\exhibit{fig3_complementarity}{Pairwise correlations of error indicators and query efficiency. The matrices use 200 MMLU-Pro test questions and all 500 GSM8K questions. The GSM8K routing comparison uses out-of-fold decisions. Equal five-vote and FQI scores can consume very different budgets.\label{fig:complements}}
+\closecols
+
+\clearpage
+\section{Where does the large model catch up?}
+\lead{A fixed three-expert reference predicts the GSM8K transition bracket. The small policy operating at the MMLU-Pro transition uses a different architecture.}
+\noindent\leftcol
+\subsection{A dependence-aware condition}
+Fix Qwen, Phi and Llama before estimating parameters, send all three calls in parallel, and accept an answer when at least two return the same valid response. Write $e$ for a joint error pattern, $\pi_e$ for its probability and $F_e(D)$ for its conditional completion CDF. The network's exact on-time accuracy sums $\pi_e F_e(D)$ over patterns with at most one error. Large-model accuracy is $p_L G(D)$, where $G$ conditions latency on a correct answer. This preserves the dependence of correctness and service time on question difficulty.
+
+A sufficient win condition uses the minimum timely fraction $f_*(D)$ among successful patterns, pairwise joint error rates $r_{ij}$ and triple rate $r_{123}$:
+\[
+ f_*(D)(1-\textstyle\sum_{i<j}r_{ij}+2r_{123})>p_L G(D).
+\]
+Appendix~B proves the bound and its weighted-correlation form. Failure to certify a win leaves the ordering open. To predict a crossover we compare the two exact fitted accuracy curves, allowing a tie plateau, using training data only.
+
+\subsection{Predictions versus measured brackets}
+For MMLU-Pro, the fixed network's predicted switch is 269.46\,ms, 13.27\,ms before the lower end of the 282.73--401.46\,ms empirical bracket. It solves 155/600 training questions; training-best Phi solves 261/600. The prespecified single-best rule predicts 350.29\,ms. Its architecture matches the FQI action at both bracket endpoints.
+
+For GSM8K, the three-expert estimate is 28.09\,s, within the measured 26.89--45.40\,s bracket. At the wider budget, OOF counts at its two ends are 419--305 and 421--457 against 32B. The differences are $+22.8$ $[+18.2,+27.4]$ and $-7.2$ $[-10.4,-4.0]$ points. The 100 independent primary test questions give 88--59 then 88--94. OOF includes the 300 primary theory-estimation questions, although each OOF decision excludes its own question from fitting. The interval between tested deadlines contains no measured FQI points.
+
+The fixed parallel network requires at least 7,176.80 bytes per question on MMLU-Pro and 4,086.56 on GSM8K for the common training mean budgets. All three queries are charged, including on questions where the first two agree.
+\rightcol
+\exhibit{fig4_deadline_curves}{Seven validation-selected or fixed policies at the largest budgets. Pale bands are pointwise 95\% intervals for the individual FQI and 32B accuracies. Shading along the time axis marks adjacent measured deadlines with opposite FQI--32B signs.\label{fig:curves}}
+\closecols
+
+\clearpage
+\section{Post-hoc deadline ablations}
+\lead{A late first call and a weak first answer produce different failure modes. We change one implementation choice at a time after inspecting those failures.}
+\begin{multicols}{2}
+At the common wide GSM8K budget ($B=7,168$), the frozen policy loses to the validation-selected small expert at 2.04 and 15.21\,s. The following diagnostics use the original folds, ridge penalty and validation-selected $\lambda$. Each modification is fitted using only that fold's 300 training questions. The two deadlines were selected after inspecting the main results.
+
+{\tabstart
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+On-time correct, $n=500$ & 2.04 s & 15.21 s\\ \midrule
+Validation-best small & 189 & 409\\
+Frozen FQI & 159 & 389\\
+Filter by train minimum latency & 159 & 389\\
+Refit FQI separately for each $D$ & 189 & 418\\ \bottomrule
+\end{tabularx}}
+\captionof{table}{Separate post-hoc changes. The main figures retain the frozen deadline-shared FQI policy.}
+
+\marker{Tight deadline} At 2.04\,s there are 209 first-call timeouts. In 34/35 questions won only by single Llama, FQI's first response is late. All ten follow-ups time out following first answers that would already score zero. Filtering calls using the training minimum latency cuts follow-up timeouts to seven with no accuracy gain. Refitting by deadline sends the first call to Llama on all 500 questions. The gain over frozen FQI is 30, or $+6.0$ points $[+3.8,+8.2]$, with 26 of those 30 in one fold.
+
+\marker{Intermediate deadline} At 15.21\,s, 475 first calls go to Gemma. The first response scores 317; 412 follow-ups recover 79 and lose seven, ending at 389. Among 40 questions won only by single Phi, FQI is timely but wrong on 38. The minimum-latency filter changes no decisions. A separate-deadline fit starts with Phi, scores 418 (29 more than 389) and improves on frozen FQI by $+5.8$ points $[+3.2,+8.6]$. It exceeds single Phi by $+1.8$ $[+0.4,+3.4]$. Refitting changes both training-state coverage and the amount of data per regression. These are paired, exploratory evaluations on the inspected questions.
+
+\columnbreak
+\subsection{Limits and reproducibility}
+Each formal model--question combination contributes one timing on shared hardware. Replay preserves within-question dependence but cannot estimate within-question timing jitter, concurrent contention, cancellation, model-switching delay or alternative prompts. A warmed single-GPU BF16 expert and a two-GPU NF4 reference reflect different system configurations. Measured message bytes describe application communication; GPU memory, token counts and service times measure different resources. The deadline-grid comparisons do not identify a continuous Pareto frontier.
+
+The GSM8K pilot's Llama inherited sampled decoding. Its real latency and re-encoded payloads were used only to set the fixed operating grid. An initial 124 sampled Llama records were isolated. The initial 500 Qwen records were greedy but recollected, together with Llama, under a common per-token verification and timing protocol. Across the six formal GSM8K processes, startup, warm-up and collection took 6.25 hours. Mean per-question latency ranged from 1.81\,s for Llama through 5.23\,s for Phi to 24.64\,s for 32B. The maximum cgroup usage was 21.86\,GB. The largest measured single-card process peak was 14.27\,GiB; 32B peaked at 9.50 and 10.54\,GiB on its two cards.
+
+The archive includes pinned revisions, split manifests, raw outputs, generated token scores, per-process resource peaks, and per-question costs and decisions. SHA-256 checks cover all 12 formal model--task trace files. The scripts \texttt{report\_mmlu.py} and \texttt{evaluate\_gsm.py} reproduce paired evaluations on CPU. Figures and proofs use the archived measurements.
+
+\subsection{Conclusion}
+The binding resource changes with the task. On MMLU-Pro, one fast Phi explains both sides of the measured crossover as 32B increasingly finishes. On GSM8K, selective extra calls recover missing final answers at a small mean cost. When the deadline extends to 45.40\,s, 32B answers 36 more OOF questions correctly. Error complementarity, a recognizable opportunity to use it, and enough time and budget for the response all matter.
+
+\begin{thebibliography}{3}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{mmlu} Y. Wang et al. \href{https://arxiv.org/abs/2406.01574}{MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark}. NeurIPS, 2024.
+\bibitem{gsm} K. Cobbe et al. \href{https://arxiv.org/abs/2110.14168}{Training Verifiers to Solve Math Word Problems}. arXiv:2110.14168, 2021.
+\bibitem{fqi} D. Ernst, P. Geurts, and L. Wehenkel. \href{https://www.jmlr.org/papers/v6/ernst05a.html}{Tree-Based Batch Mode Reinforcement Learning}. JMLR 6, 503--556, 2005.
+\end{thebibliography}
+\end{multicols}
+
+\clearpage
+\appendix
+\fancyhead[R]{\small\sffamily\color{muted} Appendix \enspace/\enspace Proofs and estimates}
+{\sffamily\bfseries\color{teal}\large Mathematical appendix}\par\vspace{3pt}
+\fontsize{9.65}{11.0}\selectfont
+\setlength{\parskip}{3pt}\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\begin{multicols}{2}
+\titleformat{\section}{\sffamily\bfseries\large\color{ink}}{\thesection}{.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+\titleformat{\paragraph}[runin]{\bfseries\color{ink}}{}{0pt}{}
+\def\SITheoryAsSection{}\input{docs/theory.tex}
+\end{multicols}
+\end{document}

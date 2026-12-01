@@ -1,0 +1,121 @@
+{
+  "model": "google/gemma-2-2b-it",
+  "model_source": ".models/gemma",
+  "revision": null,
+  "resolved_commit": "ace89e7b3cfe8ec2e473b604696804670fd29e6b",
+  "backend": "transformers",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "quantization_config": {},
+  "device_map": {
+    "": 0
+  },
+  "torch": "2.7.1+cu128",
+  "transformers": "4.57.6",
+  "device": "NVIDIA GeForce RTX 5090",
+  "visible_devices": "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c",
+  "batch_size": 1,
+  "max_model_len": 4096,
+  "max_tokens": 512,
+  "logprobs": null,
+  "omp_num_threads": "4",
+  "tokenizers_parallelism": "false",
+  "gpu_memory_utilization": 0.8,
+  "gpu_limit_scope": "PyTorch CUDA allocator",
+  "warmup_questions": 10,
+  "warmup_qids": [
+    "gsm8k_train_4233",
+    "gsm8k_train_3533",
+    "gsm8k_train_443",
+    "gsm8k_train_6946",
+    "gsm8k_train_5877",
+    "gsm8k_train_1942",
+    "gsm8k_train_6447",
+    "gsm8k_train_5318",
+    "gsm8k_train_6159",
+    "gsm8k_train_3838"
+  ],
+  "dataset": "data/gsm500.jsonl",
+  "questions": 500,
+  "task": "gsm8k",
+  "request_bytes_scope": "rendered prompt in UTF-8",
+  "median_latency_ms": 3027.9021945025306,
+  "gpu_process_peak_bytes": 6031409152,
+  "gpu_process_peak_source": "NVML compute process usedGpuMemory",
+  "gpu_process_peak_bytes_by_uuid": {
+    "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c": 6031409152
+  },
+  "gpu_allocated_peak_bytes": 5319341056,
+  "gpu_reserved_peak_bytes": 5410652160,
+  "gpu_allocated_peak_bytes_by_device": [
+    5319341056
+  ],
+  "gpu_reserved_peak_bytes_by_device": [
+    5410652160
+  ],
+  "host_process_peak_rss_bytes": 5949026304,
+  "measured_seconds": 1639.1772123400006,
+  "total_seconds": 1679.519935401011,
+  "cgroup_peak_bytes": 6945460224,
+  "schema_version": "gsm-numeric-v3-strict-greedy",
+  "collection_id": "f0d2e939204e7c45031ed806d0096d7f614c15a222bc08b35901f43e4c7ef68e",
+  "collection_signature": {
+    "schema_version": "gsm-numeric-v3-strict-greedy",
+    "model": "google/gemma-2-2b-it",
+    "model_source": {
+      "registry": "modelscope",
+      "repo": "google/gemma-2-2b-it",
+      "revision": "ace89e7b3cfe8ec2e473b604696804670fd29e6b",
+      "weight_sha256": {
+        "model-00001-of-00002.safetensors": "532d792c9178805064170a3ec485b7dedbfccc6fd297b92c31a6091b6c7e41bf",
+        "model-00002-of-00002.safetensors": "6d6d9ce84db398fb6e0191f91542e5da0a73da2cb695e172a24edc2146dc8d20"
+      }
+    },
+    "data_sha256": "61be2ec5e62fd9d4f8d620ac3b8f636580ad82c30d8e8971cc086b129855aef2",
+    "warmup_sha256": "5eae24df0907a9e18cb757a7bf78c8f30283490e2db52e2c27488f3ee3be205f",
+    "rows": 500,
+    "max_new_tokens": 512,
+    "context": 4096
+  },
+  "segments": [
+    {
+      "id": 0,
+      "status": "complete",
+      "rows_at_start": 0,
+      "rows_at_end": 500,
+      "visible_devices": "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c",
+      "warmup_completed": 10,
+      "measured_seconds": 1639.1772123400006,
+      "total_seconds": 1679.519935401011,
+      "gpu_process_peak_bytes": 6031409152,
+      "gpu_process_peak_bytes_by_uuid": {
+        "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c": 6031409152
+      },
+      "gpu_allocated_peak_bytes": 5319341056,
+      "gpu_reserved_peak_bytes": 5410652160,
+      "gpu_allocated_peak_bytes_by_device": [
+        5319341056
+      ],
+      "gpu_reserved_peak_bytes_by_device": [
+        5410652160
+      ],
+      "host_process_peak_rss_bytes": 5949026304,
+      "cgroup_peak_bytes": 6945460224
+    }
+  ],
+  "parse_valid_count": 448,
+  "greedy": true,
+  "eos_token_ids": [
+    1,
+    107
+  ],
+  "decoding": {
+    "use_model_defaults": false,
+    "do_sample": false,
+    "num_beams": 1,
+    "verification": "generated IDs equal all processed-score argmax IDs for each request"
+  },
+  "answer_rule": "last explicit hash, boxed or named answer marker, otherwise a terminal conclusion with one unambiguous numeric quantity",
+  "confidence_rule": "exp(mean logprob of every generated token, including EOS if generated)",
+  "response_bytes_scope": "compact UTF-8 JSON of response_text, mean_token_logprob, answer_mean_logprob, answer_token_count, output_tokens and finish_reason"
+}

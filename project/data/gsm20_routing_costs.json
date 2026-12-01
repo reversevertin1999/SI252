@@ -1,0 +1,888 @@
+{
+  "protocol": "gsm-six-field-response-v1",
+  "data_sha256": "59f49b5e1e406d146d396310a23ea055ad3fae3625ca6019123e2c0adc58fc08",
+  "models": {
+    "qwen": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "trace_sha256": "a292ed658623e96fbc048ab75107aa736c4b8b028f974750312a228efc40f948",
+      "questions": {
+        "gsm8k_test_341": {
+          "original_response_bytes": 1241,
+          "six_field_response_bytes": 1348,
+          "pred": "280",
+          "answer_mean_logprob": -0.0001373291015625,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_911": {
+          "original_response_bytes": 483,
+          "six_field_response_bytes": 592,
+          "pred": "64",
+          "answer_mean_logprob": -2.47955322265625e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_71": {
+          "original_response_bytes": 562,
+          "six_field_response_bytes": 672,
+          "pred": "60",
+          "answer_mean_logprob": -8.296966552734375e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1263": {
+          "original_response_bytes": 686,
+          "six_field_response_bytes": 796,
+          "pred": "500",
+          "answer_mean_logprob": -6.357828776041667e-06,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1205": {
+          "original_response_bytes": 806,
+          "six_field_response_bytes": 915,
+          "pred": "0",
+          "answer_mean_logprob": -0.001514434814453125,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_288": {
+          "original_response_bytes": 879,
+          "six_field_response_bytes": 971,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_7": {
+          "original_response_bytes": 1240,
+          "six_field_response_bytes": 1349,
+          "pred": "120",
+          "answer_mean_logprob": -0.000667572021484375,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_330": {
+          "original_response_bytes": 1340,
+          "six_field_response_bytes": 1448,
+          "pred": "31",
+          "answer_mean_logprob": -0.00353240966796875,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_894": {
+          "original_response_bytes": 1836,
+          "six_field_response_bytes": 1939,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_1067": {
+          "original_response_bytes": 1049,
+          "six_field_response_bytes": 1158,
+          "pred": "245",
+          "answer_mean_logprob": -7.43865966796875e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_523": {
+          "original_response_bytes": 599,
+          "six_field_response_bytes": 708,
+          "pred": "74",
+          "answer_mean_logprob": -3.24249267578125e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1108": {
+          "original_response_bytes": 407,
+          "six_field_response_bytes": 517,
+          "pred": "38",
+          "answer_mean_logprob": -3.147125244140625e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_596": {
+          "original_response_bytes": 672,
+          "six_field_response_bytes": 783,
+          "pred": "260",
+          "answer_mean_logprob": -4.0690104166666664e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_759": {
+          "original_response_bytes": 872,
+          "six_field_response_bytes": 964,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_221": {
+          "original_response_bytes": 719,
+          "six_field_response_bytes": 828,
+          "pred": "90",
+          "answer_mean_logprob": -0.000171661376953125,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_871": {
+          "original_response_bytes": 657,
+          "six_field_response_bytes": 763,
+          "pred": "48",
+          "answer_mean_logprob": -0.000152587890625,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_765": {
+          "original_response_bytes": 530,
+          "six_field_response_bytes": 639,
+          "pred": "290",
+          "answer_mean_logprob": -3.24249267578125e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1121": {
+          "original_response_bytes": 461,
+          "six_field_response_bytes": 571,
+          "pred": "35",
+          "answer_mean_logprob": -7.534027099609375e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_134": {
+          "original_response_bytes": 393,
+          "six_field_response_bytes": 504,
+          "pred": "720",
+          "answer_mean_logprob": -1.0808308919270834e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1031": {
+          "original_response_bytes": 752,
+          "six_field_response_bytes": 860,
+          "pred": "6",
+          "answer_mean_logprob": -0.00049591064453125,
+          "answer_token_count": 1
+        }
+      }
+    },
+    "phi": {
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "trace_sha256": "065589e8651e6251a235dd6c2cc294190406c55f5785965df23f7ec001c638b6",
+      "questions": {
+        "gsm8k_test_341": {
+          "original_response_bytes": 1022,
+          "six_field_response_bytes": 1113,
+          "pred": "260",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_911": {
+          "original_response_bytes": 579,
+          "six_field_response_bytes": 670,
+          "pred": "64",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_71": {
+          "original_response_bytes": 818,
+          "six_field_response_bytes": 909,
+          "pred": "60",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1263": {
+          "original_response_bytes": 1396,
+          "six_field_response_bytes": 1487,
+          "pred": "500",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1205": {
+          "original_response_bytes": 810,
+          "six_field_response_bytes": 901,
+          "pred": "4",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_288": {
+          "original_response_bytes": 642,
+          "six_field_response_bytes": 733,
+          "pred": "3",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_7": {
+          "original_response_bytes": 1139,
+          "six_field_response_bytes": 1230,
+          "pred": "120",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_330": {
+          "original_response_bytes": 770,
+          "six_field_response_bytes": 861,
+          "pred": "31",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_894": {
+          "original_response_bytes": 1476,
+          "six_field_response_bytes": 1568,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_1067": {
+          "original_response_bytes": 817,
+          "six_field_response_bytes": 908,
+          "pred": "245",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_523": {
+          "original_response_bytes": 822,
+          "six_field_response_bytes": 913,
+          "pred": "62",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1108": {
+          "original_response_bytes": 445,
+          "six_field_response_bytes": 536,
+          "pred": "38",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_596": {
+          "original_response_bytes": 685,
+          "six_field_response_bytes": 776,
+          "pred": "260",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_759": {
+          "original_response_bytes": 492,
+          "six_field_response_bytes": 598,
+          "pred": "60000",
+          "answer_mean_logprob": -4.57763671875e-06,
+          "answer_token_count": 5
+        },
+        "gsm8k_test_221": {
+          "original_response_bytes": 837,
+          "six_field_response_bytes": 928,
+          "pred": "90",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_871": {
+          "original_response_bytes": 907,
+          "six_field_response_bytes": 998,
+          "pred": "48",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_765": {
+          "original_response_bytes": 736,
+          "six_field_response_bytes": 827,
+          "pred": "490",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1121": {
+          "original_response_bytes": 621,
+          "six_field_response_bytes": 712,
+          "pred": "35",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_134": {
+          "original_response_bytes": 605,
+          "six_field_response_bytes": 696,
+          "pred": "720",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1031": {
+          "original_response_bytes": 1429,
+          "six_field_response_bytes": 1521,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        }
+      }
+    },
+    "llama": {
+      "repo": "unsloth/Llama-3.2-1B-Instruct",
+      "revision": "5a8abab4a5d6f164389b1079fb721cfab8d7126c",
+      "trace_sha256": "fa451a9a645782162c2a26504d298594781bc1ec70c5e1a38b6482c48acc56dd",
+      "questions": {
+        "gsm8k_test_341": {
+          "original_response_bytes": 880,
+          "six_field_response_bytes": 988,
+          "pred": "260",
+          "answer_mean_logprob": -0.00400543212890625,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_911": {
+          "original_response_bytes": 816,
+          "six_field_response_bytes": 925,
+          "pred": "64",
+          "answer_mean_logprob": -0.000667572021484375,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_71": {
+          "original_response_bytes": 418,
+          "six_field_response_bytes": 524,
+          "pred": "60",
+          "answer_mean_logprob": -2.288818359375e-05,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_1263": {
+          "original_response_bytes": 777,
+          "six_field_response_bytes": 885,
+          "pred": "480",
+          "answer_mean_logprob": -0.00016021728515625,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_1205": {
+          "original_response_bytes": 749,
+          "six_field_response_bytes": 841,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_288": {
+          "original_response_bytes": 644,
+          "six_field_response_bytes": 752,
+          "pred": "3",
+          "answer_mean_logprob": -9.5367431640625e-05,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_7": {
+          "original_response_bytes": 1342,
+          "six_field_response_bytes": 1447,
+          "pred": "140",
+          "answer_mean_logprob": -0.38446044921875,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_330": {
+          "original_response_bytes": 738,
+          "six_field_response_bytes": 846,
+          "pred": "33",
+          "answer_mean_logprob": -0.00077056884765625,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_894": {
+          "original_response_bytes": 1274,
+          "six_field_response_bytes": 1383,
+          "pred": "1.11",
+          "answer_mean_logprob": -0.000682830810546875,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1067": {
+          "original_response_bytes": 601,
+          "six_field_response_bytes": 710,
+          "pred": "24500",
+          "answer_mean_logprob": -0.009365081787109375,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_523": {
+          "original_response_bytes": 560,
+          "six_field_response_bytes": 666,
+          "pred": "20",
+          "answer_mean_logprob": -0.001312255859375,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_1108": {
+          "original_response_bytes": 509,
+          "six_field_response_bytes": 618,
+          "pred": "38",
+          "answer_mean_logprob": -0.000362396240234375,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_596": {
+          "original_response_bytes": 649,
+          "six_field_response_bytes": 759,
+          "pred": "260",
+          "answer_mean_logprob": -0.0004215240478515625,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_759": {
+          "original_response_bytes": 691,
+          "six_field_response_bytes": 800,
+          "pred": "4000",
+          "answer_mean_logprob": -0.013356208801269531,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_221": {
+          "original_response_bytes": 608,
+          "six_field_response_bytes": 718,
+          "pred": "90",
+          "answer_mean_logprob": -0.0007038116455078125,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_871": {
+          "original_response_bytes": 864,
+          "six_field_response_bytes": 970,
+          "pred": "48",
+          "answer_mean_logprob": -0.000396728515625,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_765": {
+          "original_response_bytes": 311,
+          "six_field_response_bytes": 402,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_1121": {
+          "original_response_bytes": 694,
+          "six_field_response_bytes": 803,
+          "pred": "35",
+          "answer_mean_logprob": -0.000133514404296875,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_134": {
+          "original_response_bytes": 614,
+          "six_field_response_bytes": 722,
+          "pred": "720",
+          "answer_mean_logprob": -0.00055694580078125,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_1031": {
+          "original_response_bytes": 593,
+          "six_field_response_bytes": 700,
+          "pred": "4.343",
+          "answer_mean_logprob": -0.3319346110026042,
+          "answer_token_count": 3
+        }
+      }
+    },
+    "gemma": {
+      "repo": "google/gemma-2-2b-it",
+      "revision": "ace89e7b3cfe8ec2e473b604696804670fd29e6b",
+      "trace_sha256": "11808326f2adbaadc6efac0f919bae8f76955375fd0ac66765130abafdfb260f",
+      "questions": {
+        "gsm8k_test_341": {
+          "original_response_bytes": 1039,
+          "six_field_response_bytes": 1149,
+          "pred": "300",
+          "answer_mean_logprob": -0.0004514058430989583,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_911": {
+          "original_response_bytes": 530,
+          "six_field_response_bytes": 639,
+          "pred": "64",
+          "answer_mean_logprob": -0.000525665283203125,
+          "answer_token_count": 5
+        },
+        "gsm8k_test_71": {
+          "original_response_bytes": 505,
+          "six_field_response_bytes": 615,
+          "pred": "60",
+          "answer_mean_logprob": -3.147125244140625e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1263": {
+          "original_response_bytes": 399,
+          "six_field_response_bytes": 510,
+          "pred": "500",
+          "answer_mean_logprob": -3.5603841145833336e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1205": {
+          "original_response_bytes": 460,
+          "six_field_response_bytes": 570,
+          "pred": "5",
+          "answer_mean_logprob": -0.0017642974853515625,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_288": {
+          "original_response_bytes": 432,
+          "six_field_response_bytes": 540,
+          "pred": "3",
+          "answer_mean_logprob": -2.6702880859375e-05,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_7": {
+          "original_response_bytes": 777,
+          "six_field_response_bytes": 884,
+          "pred": "2",
+          "answer_mean_logprob": -0.5946836471557617,
+          "answer_token_count": 4
+        },
+        "gsm8k_test_330": {
+          "original_response_bytes": 740,
+          "six_field_response_bytes": 849,
+          "pred": "31",
+          "answer_mean_logprob": -0.001003265380859375,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_894": {
+          "original_response_bytes": 1351,
+          "six_field_response_bytes": 1443,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_1067": {
+          "original_response_bytes": 810,
+          "six_field_response_bytes": 919,
+          "pred": "245",
+          "answer_mean_logprob": -0.001384735107421875,
+          "answer_token_count": 6
+        },
+        "gsm8k_test_523": {
+          "original_response_bytes": 455,
+          "six_field_response_bytes": 565,
+          "pred": "62",
+          "answer_mean_logprob": -9.822845458984375e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1108": {
+          "original_response_bytes": 284,
+          "six_field_response_bytes": 393,
+          "pred": "38",
+          "answer_mean_logprob": -0.0024976730346679688,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_596": {
+          "original_response_bytes": 694,
+          "six_field_response_bytes": 803,
+          "pred": "260",
+          "answer_mean_logprob": -0.000118255615234375,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_759": {
+          "original_response_bytes": 318,
+          "six_field_response_bytes": 425,
+          "pred": "60000",
+          "answer_mean_logprob": -0.02391846974690755,
+          "answer_token_count": 6
+        },
+        "gsm8k_test_221": {
+          "original_response_bytes": 464,
+          "six_field_response_bytes": 573,
+          "pred": "90",
+          "answer_mean_logprob": -4.76837158203125e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_871": {
+          "original_response_bytes": 824,
+          "six_field_response_bytes": 934,
+          "pred": "48",
+          "answer_mean_logprob": -3.719329833984375e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_765": {
+          "original_response_bytes": 471,
+          "six_field_response_bytes": 582,
+          "pred": "490",
+          "answer_mean_logprob": -1.6530354817708332e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1121": {
+          "original_response_bytes": 413,
+          "six_field_response_bytes": 522,
+          "pred": "245",
+          "answer_mean_logprob": -5.14984130859375e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_134": {
+          "original_response_bytes": 370,
+          "six_field_response_bytes": 481,
+          "pred": "720",
+          "answer_mean_logprob": -3.7511189778645836e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1031": {
+          "original_response_bytes": 518,
+          "six_field_response_bytes": 627,
+          "pred": "5",
+          "answer_mean_logprob": -0.001590728759765625,
+          "answer_token_count": 1
+        }
+      }
+    },
+    "mistral": {
+      "repo": "mistralai/Mistral-7B-Instruct-v0.3",
+      "revision": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+      "trace_sha256": "358c9ad5fbaadf207d209b7f3fdc1d5ef61a07f7009f96f22ceaa744a6744ed0",
+      "questions": {
+        "gsm8k_test_341": {
+          "original_response_bytes": 1061,
+          "six_field_response_bytes": 1171,
+          "pred": "240",
+          "answer_mean_logprob": -0.0055294036865234375,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_911": {
+          "original_response_bytes": 790,
+          "six_field_response_bytes": 899,
+          "pred": "64",
+          "answer_mean_logprob": -0.056448745727539065,
+          "answer_token_count": 5
+        },
+        "gsm8k_test_71": {
+          "original_response_bytes": 673,
+          "six_field_response_bytes": 782,
+          "pred": "60",
+          "answer_mean_logprob": -0.000392913818359375,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1263": {
+          "original_response_bytes": 954,
+          "six_field_response_bytes": 1065,
+          "pred": "440",
+          "answer_mean_logprob": -1.5894571940104168e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1205": {
+          "original_response_bytes": 1048,
+          "six_field_response_bytes": 1155,
+          "pred": "-5",
+          "answer_mean_logprob": -0.4963712692260742,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_288": {
+          "original_response_bytes": 823,
+          "six_field_response_bytes": 932,
+          "pred": "4",
+          "answer_mean_logprob": -0.016101837158203125,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_7": {
+          "original_response_bytes": 1191,
+          "six_field_response_bytes": 1300,
+          "pred": "6.6",
+          "answer_mean_logprob": -0.002734502156575521,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_330": {
+          "original_response_bytes": 865,
+          "six_field_response_bytes": 973,
+          "pred": "35",
+          "answer_mean_logprob": -0.08290557861328125,
+          "answer_token_count": 5
+        },
+        "gsm8k_test_894": {
+          "original_response_bytes": 1674,
+          "six_field_response_bytes": 1766,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_1067": {
+          "original_response_bytes": 865,
+          "six_field_response_bytes": 976,
+          "pred": "245",
+          "answer_mean_logprob": -0.00014559427897135416,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_523": {
+          "original_response_bytes": 440,
+          "six_field_response_bytes": 549,
+          "pred": "74",
+          "answer_mean_logprob": -8.58306884765625e-06,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1108": {
+          "original_response_bytes": 656,
+          "six_field_response_bytes": 764,
+          "pred": "38",
+          "answer_mean_logprob": -0.08435325622558594,
+          "answer_token_count": 5
+        },
+        "gsm8k_test_596": {
+          "original_response_bytes": 884,
+          "six_field_response_bytes": 993,
+          "pred": "260",
+          "answer_mean_logprob": -0.004589080810546875,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_759": {
+          "original_response_bytes": 830,
+          "six_field_response_bytes": 940,
+          "pred": "3000",
+          "answer_mean_logprob": -0.0005545616149902344,
+          "answer_token_count": 4
+        },
+        "gsm8k_test_221": {
+          "original_response_bytes": 864,
+          "six_field_response_bytes": 973,
+          "pred": "90",
+          "answer_mean_logprob": -4.76837158203125e-06,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_871": {
+          "original_response_bytes": 1182,
+          "six_field_response_bytes": 1292,
+          "pred": "48",
+          "answer_mean_logprob": -2.956390380859375e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_765": {
+          "original_response_bytes": 656,
+          "six_field_response_bytes": 767,
+          "pred": "490",
+          "answer_mean_logprob": -1.9709269205729168e-05,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1121": {
+          "original_response_bytes": 376,
+          "six_field_response_bytes": 482,
+          "pred": "35",
+          "answer_mean_logprob": -1.52587890625e-05,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_134": {
+          "original_response_bytes": 376,
+          "six_field_response_bytes": 484,
+          "pred": "720",
+          "answer_mean_logprob": -0.02238019307454427,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1031": {
+          "original_response_bytes": 693,
+          "six_field_response_bytes": 801,
+          "pred": "7",
+          "answer_mean_logprob": -0.00231170654296875,
+          "answer_token_count": 1
+        }
+      }
+    },
+    "large": {
+      "repo": "unsloth/Qwen2.5-32B-Instruct-bnb-4bit",
+      "revision": "aa79e3472818bdec779075d80928602591d9f2a0",
+      "trace_sha256": "84d09afff1b8b4a73122e5a87cc4686f3a3a4c4a67867280a53417a1c5f9e260",
+      "questions": {
+        "gsm8k_test_341": {
+          "original_response_bytes": 1284,
+          "six_field_response_bytes": 1375,
+          "pred": "260",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_911": {
+          "original_response_bytes": 960,
+          "six_field_response_bytes": 1051,
+          "pred": "64",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_71": {
+          "original_response_bytes": 792,
+          "six_field_response_bytes": 883,
+          "pred": "60",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1263": {
+          "original_response_bytes": 972,
+          "six_field_response_bytes": 1063,
+          "pred": "500",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1205": {
+          "original_response_bytes": 1060,
+          "six_field_response_bytes": 1151,
+          "pred": "4",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_288": {
+          "original_response_bytes": 967,
+          "six_field_response_bytes": 1058,
+          "pred": "3",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 1
+        },
+        "gsm8k_test_7": {
+          "original_response_bytes": 1126,
+          "six_field_response_bytes": 1217,
+          "pred": "160",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_330": {
+          "original_response_bytes": 984,
+          "six_field_response_bytes": 1075,
+          "pred": "31",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_894": {
+          "original_response_bytes": 1782,
+          "six_field_response_bytes": 1885,
+          "pred": null,
+          "answer_mean_logprob": null,
+          "answer_token_count": 0
+        },
+        "gsm8k_test_1067": {
+          "original_response_bytes": 1071,
+          "six_field_response_bytes": 1182,
+          "pred": "245",
+          "answer_mean_logprob": -1.2715657552083333e-06,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_523": {
+          "original_response_bytes": 518,
+          "six_field_response_bytes": 609,
+          "pred": "74",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_1108": {
+          "original_response_bytes": 478,
+          "six_field_response_bytes": 569,
+          "pred": "38",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_596": {
+          "original_response_bytes": 1119,
+          "six_field_response_bytes": 1210,
+          "pred": "260",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_759": {
+          "original_response_bytes": 589,
+          "six_field_response_bytes": 680,
+          "pred": "60000",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 5
+        },
+        "gsm8k_test_221": {
+          "original_response_bytes": 991,
+          "six_field_response_bytes": 1082,
+          "pred": "90",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_871": {
+          "original_response_bytes": 1100,
+          "six_field_response_bytes": 1191,
+          "pred": "48",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_765": {
+          "original_response_bytes": 899,
+          "six_field_response_bytes": 990,
+          "pred": "490",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1121": {
+          "original_response_bytes": 1020,
+          "six_field_response_bytes": 1111,
+          "pred": "35",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 2
+        },
+        "gsm8k_test_134": {
+          "original_response_bytes": 519,
+          "six_field_response_bytes": 610,
+          "pred": "720",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 3
+        },
+        "gsm8k_test_1031": {
+          "original_response_bytes": 1182,
+          "six_field_response_bytes": 1273,
+          "pred": "5",
+          "answer_mean_logprob": 0.0,
+          "answer_token_count": 1
+        }
+      }
+    }
+  }
+}

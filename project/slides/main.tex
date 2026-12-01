@@ -1,0 +1,225 @@
+% Compile from project/: see the rebuild command at the end of speaker_notes.md.
+% The local core is VSP-Beamer 0.2.0 (MIT); its license is in slides/theme/.
+\documentclass[aspectratio=169,10pt]{beamer}
+\makeatletter
+\def\input@path{{slides/theme/}}
+\makeatother
+\usetheme[red,report,nosectionpages]{VSP}
+\usepackage{booktabs,amsmath}
+\graphicspath{{figures/}}
+\definecolor{Route}{HTML}{006799}
+\definecolor{Success}{HTML}{146F64}
+\definecolor{Slate}{HTML}{415761}
+\definecolor{Faint}{HTML}{E8EDEF}
+\setbeamercolor{normal text}{fg=black!88,bg=white}
+\setbeamercolor{footline}{fg=Slate}
+\setbeamertemplate{navigation symbols}{}
+\VSPsetupfootline{SI252  /  Reinforcement Learning}{\insertsectionhead}{\insertframenumber\,/\,\inserttotalframenumber}
+\title[Deadline-aware routing]{Deadline-Aware Routing of\\Heterogeneous Small Language Models}
+\subtitle{}
+\VSPsetspeaker[Author]{Jiangye}{ShanghaiTech University}
+\date{SI252 Reinforcement Learning \enspace / \enspace Individual course project}
+\hypersetup{pdftitle={Deadline-Aware Routing of Heterogeneous Small Language Models},pdfauthor={Jiangye},
+  pdfsubject={SI252 Reinforcement Learning course project}}
+
+\newcommand{\labelhead}[1]{\par\smallskip{\sffamily\bfseries\color{VSPAccent}#1}\par}
+\newcommand{\keynum}[2]{{\sffamily\bfseries\color{#1}\vspdisplayfont #2}\par}
+\newcommand{\aside}[1]{{\sffamily\small\color{Slate}#1}\par}
+\newcommand{\qkey}[1]{\texttt{\detokenize{#1}}}
+
+% A dedicated page for each frozen vector figure preserves every legend and tick.
+\newcommand{\evidencepage}[2]{%
+  \begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west,inner sep=0pt,text=VSPAccent,font=\usebeamerfont{frametitle}]
+    at ([xshift=.44cm,yshift=-.16cm]current page.north west) {#1};
+  \node[anchor=north,inner sep=0pt] at ([yshift=-.79cm]current page.north)
+    {\includegraphics[width=15.7cm,height=8.13cm,keepaspectratio]{#2}};
+  \node[anchor=south east,text=Slate,font=\sffamily\scriptsize] at ([xshift=-.13cm,yshift=.03cm]current page.south east)
+    {\insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}
+  \end{frame}}
+
+% Dual-track elapsed-time plot. The 32B call starts independently at time zero.
+\newcommand{\casetime}[9]{%
+  \begin{tikzpicture}[x=.380cm,y=.90cm,font=\sffamily\footnotesize]
+  \draw[Slate!45] (0,-.09)--(30,-.09);
+  \foreach \v in {0,10,20,30}{
+    \draw[Slate!65] (\v,-.09)--(\v,-.17);
+    \node[anchor=north,text=Slate] at (\v,-.19) {\v\,s};}
+  \node[anchor=east,text=Slate] at (-.45,1.45) {FQI};
+  \node[anchor=east,text=Slate] at (-.45,.46) {32B};
+  \fill[Route!83!black] (0,1.17) rectangle (#1,1.72);
+  \fill[Success] (#1,1.17) rectangle (#2,1.72);
+  \node[text=white,font=\sffamily\bfseries\scriptsize] at ({#1/2},1.45) {#5};
+  \node[text=white,font=\sffamily\bfseries\scriptsize] at ({(#1+#2)/2},1.45) {#6};
+  \node[anchor=west,text=Success,font=\sffamily\bfseries\footnotesize] at (#2,1.45) {#7};
+  \fill[Slate!58] (0,.18) rectangle (#3,.74);
+  \fill[VSPAccent] (#3,.18) rectangle (#4,.74);
+  \node[anchor=west,text=black!90,font=\sffamily\footnotesize] at (.5,.46) {#8};
+  \draw[VSPAccent,densely dashed,thick] (#3,.02)--(#3,2.22);
+  \node[anchor=south,text=VSPAccent,font=\sffamily\bfseries\scriptsize] at (#3,2.22) {#9};
+  \end{tikzpicture}}
+
+\begin{document}
+\VSPtitleframe
+\setcounter{framenumber}{1}
+\section{Question}
+
+\begin{frame}{A faster answer can change which system wins}
+\labelhead{Fitted Q iteration (FQI) on GSM8K \enspace / \enspace 500 out-of-fold questions}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+\textbf{22.07-second deadline}\par\vspace{1.1mm}
+\keynum{Route}{+45.6 pp}
+FQI gets 423 correct by the deadline, 32B gets 195.\par
+\aside{Paired 95\% CI \enspace [+41.0, +50.4] pp}
+\end{column}
+\begin{column}{.48\textwidth}
+\textbf{45.40-second deadline}\par\vspace{1.1mm}
+\keynum{VSPAccent}{$-$7.2 pp}
+FQI gets 421 correct by the deadline, 32B gets 457.\par
+\aside{Paired 95\% CI \enspace [$-$10.4, $-$4.0] pp}
+\end{column}
+\end{columns}
+\vspace{.45cm}
+Both comparisons use the same average budget of 7,168 bytes per question.
+A second comparison against the best single small model isolates what extra calls buy.
+\end{frame}
+
+\section{Model}
+\begin{frame}{A constrained POMDP for finite-horizon stopping}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\textwidth}
+\labelhead{Information available at a decision}
+The question, the queried subset, the answers and confidence signals it returned, and the remaining time $\tau$.\par
+The true answer and unqueried responses remain hidden.
+\end{column}
+\begin{column}{.48\textwidth}
+\labelhead{Actions and cost}
+Query one unused small model, or stop and submit the current aggregate. A query taking $L_m$ leaves $\tau-L_m$. A late reply ends the episode with zero accuracy credit.
+\end{column}
+\end{columns}
+\vspace{.3cm}
+\[
+  \max_\pi\; \Pr_\pi(\hat y=y^*,\ T\le D)
+  \qquad \text{subject to}\qquad \mathbb E_\pi[C]\le B .
+\]
+\aside{The first query is mandatory. Each issued call incurs its full request and response bytes.}
+\end{frame}
+
+\begin{frame}{Fitted Q iteration chooses the next expert or stops}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\textwidth}
+\labelhead{Learn when the current answer is reliable}
+Train a correctness calibrator on scores and agreement. MMLU-Pro aggregates option evidence. GSM8K ranks the normalized numbers actually returned.
+\end{column}
+\begin{column}{.48\textwidth}
+\labelhead{Fit continuation values backwards}
+For each queried subset and candidate next call, fit a ridge regression to the measured charge and the value after that call. At most five calls are available.
+\end{column}
+\end{columns}
+\[
+ Y_m=-\lambda C_m/1024+
+       \mathbf 1\{L_m\le\tau\}\,\widehat V(h\cup o_m,\tau-L_m).
+\]
+Compare query estimates to the train-calibrated STOP value.
+Select $\lambda$ on validation questions subject to the mean byte budget.
+\end{frame}
+
+\section{Theory}
+\begin{frame}{A final binary expert has an exact threshold}
+\labelhead{Theorem 1 \enspace / \enspace one remaining query}
+Let $b$ be the current top label's posterior probability, $q\ge\tfrac12$ a symmetric expert's accuracy, $F(\tau)$ its chance of arriving in time, and $k\ge0$ the query penalty. Latency is independent of the label, response and history.
+\[
+  V_{\mathrm{stop}}=b,
+  \qquad V_{\mathrm{query}}=F(\tau)\max\{b,q\}-k .
+\]
+\begin{center}
+{\sffamily\bfseries\color{Route}\Large Query exactly when $b<F(\tau)q-k$.}
+\end{center}
+The timely posterior MAP decision has expected accuracy $\max\{b,q\}$. A tighter deadline lowers the continuation threshold. Ties stop.
+\end{frame}
+
+\begin{frame}{Three votes can beat 32B when correct votes arrive in time}
+\labelhead{Theorem 2 \enspace / \enspace fixed Qwen--Phi--Llama reference network}
+Wait for all three dedicated workers, using $T_S=\max_i L_i+5$ ms. Submit an answer only if at least two of the three return the same valid value. Errors and latencies may be correlated.
+\[
+  \underbrace{f_*(D)\Bigl(1-\sum_{i<j}r_{ij}+2r_{123}\Bigr)}_{\text{lower bound on timely majority accuracy}}
+     > \underbrace{p_L\Pr(T_L\le D\mid\text{32B correct})}_{\text{timely 32B accuracy}}
+\]
+Here $r_{ij}$ and $r_{123}$ are joint error probabilities. $f_*(D)$ is the lowest on-time probability among positive-mass patterns with at most one error.
+\par\smallskip
+\aside{This sufficient condition applies at budgets that cover both systems. The reference network and the adaptive FQI router have different actions.}
+\end{frame}
+
+\section{Experiments}
+\begin{frame}{One recorded response per model and question supplies every replay}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\textwidth}
+\labelhead{Five eligible small checkpoints}
+Qwen2.5 1.5B, Llama 3.2 1B, Gemma 2 2B, Phi-3.5 Mini, and Mistral 7B v0.3. Each runs in BF16 on one GPU.
+\par\smallskip
+\textbf{Independent baseline}\par
+Qwen2.5-32B-Instruct, NF4 with BF16 compute, split over two GPUs.
+\end{column}
+\begin{column}{.48\textwidth}
+\labelhead{Offline trace for each response}
+MMLU-Pro records option probabilities and valid-option mass in one forward pass. GSM8K records a greedy solution, its parsed number and answer log probabilities.
+\par\smallskip
+Each trace retains warm wall time and UTF-8 bytes. CPU replay reveals only the calls issued.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Questions are separated before calibration and tuning}
+\begin{center}
+\renewcommand{\arraystretch}{1.27}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Dataset & Total & Train & Validation & Test \\ \midrule
+MMLU-Pro & 1,000 & 600 & 200 & 200 \\
+GSM8K primary & 500 & 300 & 100 & 100 \\
+GSM8K per outer fold & 500 & 300 & 100 & 100 \\ \bottomrule
+\end{tabular}
+\end{center}
+\textbf{Five-fold GSM8K.} Each question is held out once per setting. Primary and fold results overlap. An independent pilot of 20 questions fixed the eight deadlines and six budgets.
+\par\smallskip
+\textbf{Comparators.} Single 32B, validation-best small, fixed cascade, accuracy-greedy, serial vote and ideal parallel vote. Differences are paired by question.
+\end{frame}
+
+\section{Results}
+\evidencepage{FQI leads 32B at 35 of 40 budget-feasible GSM8K settings}{fig1_phase_diagram.pdf}
+\evidencepage{A threshold proxy matches 94.3\% of timely first-hop decisions}{fig2_policy_map.pdf}
+\evidencepage{On GSM8K, 1.16 calls match the score of five-way voting}{fig3_complementarity.pdf}
+\evidencepage{At loose deadlines, 32B regains the lead on both tasks}{fig4_deadline_curves.pdf}
+
+\section{Trace cases}
+\begin{frame}{A second call recovers a machine-readable answer}
+\aside{GSM8K \enspace / \enspace \qkey{gsm8k_test_1299} \enspace / \enspace held-out fold 0 \enspace / \enspace 2,624 B mean budget}
+Janet has \$40 and buys ice cream, two movie tickets and a bracelet.
+Her balance is $40-3.50-2(7.50)-8.50=\mathbf{13}$ dollars.
+\begin{center}
+\casetime{4.409}{6.998}{22.070}{27.166}{Phi}{Qwen}{STOP at 7.00 s}{27.17 s, answer 13}{22.07 s deadline}
+\end{center}
+Phi computed 13.00 but ended with an unmarked numeric line. The fixed parser abstained. Qwen 1.5B returned a parseable 13. The route charged 2,216 B.
+\end{frame}
+
+\begin{frame}{A later call can also correct a genuine arithmetic error}
+\aside{GSM8K \enspace / \enspace \qkey{gsm8k_test_724} \enspace / \enspace held-out fold 1 \enspace / \enspace 7,168 B mean budget}
+Five people each order a 12-slice pizza. Three eat eight slices each and two eat nine each. The correct remainder is $60-3(8)-2(9)=\mathbf{18}$.
+\begin{center}
+\casetime{4.042}{12.601}{25.806}{27.646}{Gemma}{Phi}{STOP at 12.60 s}{27.65 s, answer 18}{25.81 s deadline}
+\end{center}
+Gemma counted each group once and returned 43. Phi returned 18, which the aggregator selected. Both numbers parsed. The route charged 3,072 B.
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}{The benefit depends on the deadline and on the alternative}
+\labelhead{Against the large model}
+At 22.07 s and 2,624 B, routing gains 45.6 percentage points on GSM8K. At 45.40 s and 7,168 B, 32B leads by 7.2 points. These are paired five-fold results.
+\labelhead{Against the best small model}
+At the GSM8K midpoint, Phi answers 409/500 and FQI 423/500. All 15 FQI-only gains followed an unparsed Phi response. At the MMLU-Pro crossover, FQI issues only Phi calls.
+\labelhead{What limits transfer}
+Warm, batch-one local timings omit queueing and model loading. The 5 ms parallel overhead is assumed. Shared-deadline FQI underperforms single small models at two GSM8K deadlines.
+\end{frame}
+\end{document}

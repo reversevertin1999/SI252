@@ -1,0 +1,67 @@
+{
+  "model": "mistralai/Mistral-7B-Instruct-v0.3",
+  "model_source": ".models/mistral",
+  "revision": null,
+  "resolved_commit": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+  "backend": "transformers",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "quantization_config": {},
+  "device_map": {
+    "": 0
+  },
+  "torch": "2.7.1+cu128",
+  "transformers": "4.57.6",
+  "device": "NVIDIA GeForce RTX 5090",
+  "visible_devices": "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c",
+  "batch_size": 1,
+  "max_model_len": 4096,
+  "max_tokens": 512,
+  "logprobs": null,
+  "omp_num_threads": "4",
+  "tokenizers_parallelism": "false",
+  "gpu_memory_utilization": 0.8,
+  "gpu_limit_scope": "PyTorch CUDA allocator",
+  "warmup_questions": 10,
+  "warmup_qids": [
+    "gsm8k_train_4233",
+    "gsm8k_train_3533",
+    "gsm8k_train_443",
+    "gsm8k_train_6946",
+    "gsm8k_train_5877",
+    "gsm8k_train_1942",
+    "gsm8k_train_6447",
+    "gsm8k_train_5318",
+    "gsm8k_train_6159",
+    "gsm8k_train_3838"
+  ],
+  "dataset": "data/gsm20.jsonl",
+  "questions": 20,
+  "task": "gsm8k",
+  "request_bytes_scope": "rendered prompt in UTF-8",
+  "median_latency_ms": 4931.762038992019,
+  "gpu_process_peak_bytes": 15305015296,
+  "gpu_process_peak_source": "NVML compute process usedGpuMemory",
+  "gpu_process_peak_bytes_by_uuid": {
+    "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c": 15305015296
+  },
+  "gpu_allocated_peak_bytes": 14601293312,
+  "gpu_reserved_peak_bytes": 14684258304,
+  "gpu_allocated_peak_bytes_by_device": [
+    14601293312
+  ],
+  "gpu_reserved_peak_bytes_by_device": [
+    14684258304
+  ],
+  "host_process_peak_rss_bytes": 5855174656,
+  "measured_seconds": 95.7711985130154,
+  "total_seconds": 161.59218674199656,
+  "parse_valid_count": 6,
+  "greedy": true,
+  "eos_token_ids": [
+    2
+  ],
+  "answer_rule": "last standalone #### <signed decimal or integer> answer line",
+  "confidence_rule": "exp(mean logprob of every generated token, including EOS if generated)",
+  "response_bytes_scope": "compact UTF-8 JSON of response_text and mean_token_logprob"
+}

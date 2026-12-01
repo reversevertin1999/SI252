@@ -1,0 +1,196 @@
+{
+  "model": "microsoft/Phi-3.5-mini-instruct",
+  "model_source": ".models/phi",
+  "revision": null,
+  "resolved_commit": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+  "backend": "transformers",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "quantization_config": {},
+  "device_map": {
+    "": 0
+  },
+  "torch": "2.7.1+cu128",
+  "transformers": "4.57.6",
+  "device": "NVIDIA GeForce RTX 5090",
+  "visible_devices": "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c",
+  "batch_size": 1,
+  "max_model_len": 4096,
+  "max_tokens": 1,
+  "logprobs": 20,
+  "omp_num_threads": "4",
+  "tokenizers_parallelism": "false",
+  "gpu_memory_utilization": 0.8,
+  "gpu_limit_scope": "PyTorch CUDA allocator",
+  "warmup_questions": 10,
+  "warmup_qids": [
+    "mmlu_pro_validation_44",
+    "mmlu_pro_validation_38",
+    "mmlu_pro_validation_15",
+    "mmlu_pro_validation_54",
+    "mmlu_pro_validation_30",
+    "mmlu_pro_validation_3",
+    "mmlu_pro_validation_26",
+    "mmlu_pro_validation_56",
+    "mmlu_pro_validation_23",
+    "mmlu_pro_validation_49"
+  ],
+  "dataset": "data/pilot.jsonl",
+  "questions": 50,
+  "task": "mcq",
+  "assistant_prefill": "The correct option is",
+  "label_token_ids": {
+    "A": [
+      68,
+      319,
+      29909
+    ],
+    "B": [
+      69,
+      350,
+      29933
+    ],
+    "C": [
+      70,
+      315,
+      29907
+    ],
+    "D": [
+      71,
+      360,
+      29928
+    ],
+    "E": [
+      72,
+      382,
+      29923
+    ],
+    "F": [
+      73,
+      383,
+      29943
+    ],
+    "G": [
+      74,
+      402,
+      29954
+    ],
+    "H": [
+      75,
+      379,
+      29950
+    ],
+    "I": [
+      76,
+      306,
+      29902
+    ],
+    "J": [
+      77,
+      435,
+      29967
+    ],
+    "K": [
+      78,
+      476,
+      29968
+    ],
+    "L": [
+      79,
+      365,
+      29931
+    ],
+    "M": [
+      80,
+      341,
+      29924
+    ],
+    "N": [
+      81,
+      405,
+      29940
+    ],
+    "O": [
+      82,
+      438,
+      29949
+    ],
+    "P": [
+      83,
+      349,
+      29925
+    ],
+    "Q": [
+      84,
+      660,
+      29984
+    ],
+    "R": [
+      85,
+      390,
+      29934
+    ],
+    "S": [
+      86,
+      317,
+      29903
+    ],
+    "T": [
+      87,
+      323,
+      29911
+    ],
+    "U": [
+      88,
+      501,
+      29965
+    ],
+    "V": [
+      89,
+      478,
+      29963
+    ],
+    "W": [
+      90,
+      399,
+      29956
+    ],
+    "X": [
+      91,
+      1060,
+      29990
+    ],
+    "Y": [
+      92,
+      612,
+      29979
+    ],
+    "Z": [
+      93,
+      796,
+      29999
+    ]
+  },
+  "answer_rule": "full-vocabulary probability mass of all label token IDs decoding to the uppercase letter or one ASCII space then that letter, normalized over legal choices",
+  "request_bytes_scope": "rendered prompt in UTF-8",
+  "response_bytes_scope": "compact UTF-8 JSON of generated_token, top_logprobs and choice_log_mass",
+  "raw_format_valid_count": 40,
+  "mean_valid_option_mass": 0.7623633920664468,
+  "median_latency_ms": 24.59602348972112,
+  "gpu_process_peak_bytes": 8396996608,
+  "gpu_process_peak_source": "NVML compute process usedGpuMemory",
+  "gpu_process_peak_bytes_by_uuid": {
+    "GPU-72d192c7-cd6e-eab0-f99e-d847b42f6c7c": 8396996608
+  },
+  "gpu_allocated_peak_bytes": 7715764736,
+  "gpu_reserved_peak_bytes": 7776239616,
+  "gpu_allocated_peak_bytes_by_device": [
+    7715764736
+  ],
+  "gpu_reserved_peak_bytes_by_device": [
+    7776239616
+  ],
+  "host_process_peak_rss_bytes": 5794430976,
+  "measured_seconds": 1.4958039000048302,
+  "total_seconds": 21.526819328020792
+}

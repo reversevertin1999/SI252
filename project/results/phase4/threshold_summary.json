@@ -1,0 +1,49 @@
+{
+  "source_paths_checked": 4000,
+  "budget_bytes": 7168,
+  "summary": {
+    "scope": "all",
+    "group": "all",
+    "n_paths": 4000,
+    "n_states": 3686,
+    "first_timeouts": 314,
+    "unique_qids_with_state": 500,
+    "fqi_stop": 2366,
+    "fqi_query": 1320,
+    "proxy_stop": 2316,
+    "agree_stop": 2236,
+    "agree_query": 1240,
+    "agreement": 0.9430276722734672,
+    "qid_macro_agreement": 0.939947619047619,
+    "stop_recall": 0.945054945054945,
+    "query_recall": 0.9393939393939394,
+    "balanced_accuracy": 0.9422244422244422,
+    "always_stop_agreement": 0.6418882257189366,
+    "always_stop_balanced_accuracy": 0.5,
+    "training_majority_agreement": 0.6758003255561584,
+    "model_majority_agreement": 0.771839392295171
+  },
+  "qid_cluster_bootstrap_95pct": {
+    "agreement": [
+      0.9353313984705771,
+      0.9503975427303866
+    ],
+    "balanced_accuracy": [
+      0.9336601309448229,
+      0.9504797096591375
+    ],
+    "agreement_minus_always_stop": [
+      0.2882032316377875,
+      0.3139190885760782
+    ]
+  },
+  "unvisited_first_models": [
+    "mistral"
+  ],
+  "frozen_inputs_sha256": {
+    "data/gsm500.jsonl": "61be2ec5e62fd9d4f8d620ac3b8f636580ad82c30d8e8971cc086b129855aef2",
+    "results/gsm500/summary.json": "73c5d508fe44fa12fcbc09bcf65fc125b26808225586e957424b74408321ca80",
+    "results/gsm500/fold_deadline_budget.csv": "2814fb2849248eac75a4cc832eb2455786c6e6dbf695f3b418b2f4cc03a4e110",
+    "results/gsm500/fqi_decisions.csv": "c0e3645e136ee1017410c20aa1da0243a85c64108d87c5f9ddab116eb7fe6602"
+  }
+}

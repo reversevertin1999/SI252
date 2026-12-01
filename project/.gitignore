@@ -1,0 +1,6 @@
+.venv/
+.models/
+.cache/
+__pycache__/
+*.partial
+SI252_Project_Submission.zip

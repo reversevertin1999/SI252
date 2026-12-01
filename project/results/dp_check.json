@@ -1,0 +1,62 @@
+{
+  "model": "binary symmetric last expert, response and delay conditionally independent of history given truth; delay also independent of truth",
+  "stop_reward": "MAP probability b; timeout reward 0; strict improvement required to query",
+  "latency_pmf_ms": {
+    "25": 0.6,
+    "60": 0.3,
+    "100": 0.1
+  },
+  "expert_accuracies": [
+    0.5,
+    0.7,
+    0.85,
+    1.0
+  ],
+  "query_costs": [
+    0.0,
+    0.05,
+    0.2
+  ],
+  "belief_grid": "0.50 through 1.00 by 0.01",
+  "remaining_ms": [
+    0,
+    24,
+    25,
+    45,
+    59,
+    60,
+    85,
+    99,
+    100,
+    150
+  ],
+  "states_checked": 6120,
+  "query_states": 1044,
+  "stop_states": 5076,
+  "ties_resolved_to_stop": 234,
+  "max_absolute_query_value_error": 0.0,
+  "analytic_policy_mismatches": 0,
+  "arithmetic": "exact rational",
+  "example_q_0.85_cost_0.05": [
+    {
+      "remaining_ms": 0,
+      "on_time_probability": 0.0,
+      "query_if_below": -0.05
+    },
+    {
+      "remaining_ms": 25,
+      "on_time_probability": 0.6,
+      "query_if_below": 0.46
+    },
+    {
+      "remaining_ms": 60,
+      "on_time_probability": 0.9,
+      "query_if_below": 0.715
+    },
+    {
+      "remaining_ms": 100,
+      "on_time_probability": 1.0,
+      "query_if_below": 0.8
+    }
+  ]
+}

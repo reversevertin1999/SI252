@@ -1,0 +1,1677 @@
+{
+  "splits": {
+    "train": [
+      "mmlu_pro_test_11328",
+      "mmlu_pro_test_3109",
+      "mmlu_pro_test_10588",
+      "mmlu_pro_test_1805",
+      "mmlu_pro_test_383",
+      "mmlu_pro_test_2353",
+      "mmlu_pro_test_6864",
+      "mmlu_pro_test_4340",
+      "mmlu_pro_test_1825",
+      "mmlu_pro_test_5177",
+      "mmlu_pro_test_8168",
+      "mmlu_pro_test_2342",
+      "mmlu_pro_test_6267",
+      "mmlu_pro_test_11800",
+      "mmlu_pro_test_3277",
+      "mmlu_pro_test_10820",
+      "mmlu_pro_test_5895",
+      "mmlu_pro_test_4553",
+      "mmlu_pro_test_6844",
+      "mmlu_pro_test_7531",
+      "mmlu_pro_test_6039",
+      "mmlu_pro_test_855",
+      "mmlu_pro_test_9713",
+      "mmlu_pro_test_4783",
+      "mmlu_pro_test_11006",
+      "mmlu_pro_test_4851",
+      "mmlu_pro_test_12149",
+      "mmlu_pro_test_9357",
+      "mmlu_pro_test_8659",
+      "mmlu_pro_test_10385"
+    ],
+    "val": [
+      "mmlu_pro_test_4479",
+      "mmlu_pro_test_1756",
+      "mmlu_pro_test_5260",
+      "mmlu_pro_test_3007",
+      "mmlu_pro_test_735",
+      "mmlu_pro_test_4772",
+      "mmlu_pro_test_8468",
+      "mmlu_pro_test_10419",
+      "mmlu_pro_test_2659",
+      "mmlu_pro_test_11079"
+    ],
+    "test": [
+      "mmlu_pro_test_4445",
+      "mmlu_pro_test_5664",
+      "mmlu_pro_test_439",
+      "mmlu_pro_test_6252",
+      "mmlu_pro_test_7523",
+      "mmlu_pro_test_7973",
+      "mmlu_pro_test_9639",
+      "mmlu_pro_test_11915",
+      "mmlu_pro_test_4829",
+      "mmlu_pro_test_10649"
+    ]
+  },
+  "models": [
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "microsoft/Phi-3.5-mini-instruct"
+  ],
+  "small_models": [
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "microsoft/Phi-3.5-mini-instruct"
+  ],
+  "large_model": null,
+  "deadlines_ms": [
+    16.542,
+    23.999,
+    29.017,
+    41.849,
+    52.725
+  ],
+  "comm_ms": 5.0,
+  "lambda_per_kib": 0.01,
+  "trained_temperatures": {
+    "Qwen/Qwen2.5-1.5B-Instruct": 3.0,
+    "microsoft/Phi-3.5-mini-instruct": 5.0
+  },
+  "training_latency_order": [
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "microsoft/Phi-3.5-mini-instruct"
+  ],
+  "protocol": {
+    "costs": "All issued calls incur full token and byte counts even if late. Serial voting dispatches the next model only after the previous one returns on time.",
+    "latency": "Single and serial model calls use their measured local latency. Completed serial votes take sum(L). Waiting stops at D; issued_latency_ms includes service after timeout.",
+    "parallel_vote": "Ideal independent workers/links, all responses required, max model latency + one communication round.",
+    "replay": "Recorded per-question outcomes, fixed independent prompts, warm models, no model switching overhead.",
+    "initial_state": "Every method issues at least one query. FQI chooses its first model before observing any model outputs.",
+    "aggregation": "Single calls use temperature-scaled choice scores. For two or more calls a candidate-level logistic regressor scores all options using model-specific confidence and agreement. Its top-scoring option and its correctness estimate set the STOP answer and reward.",
+    "fqi": "Backward fitted Q iteration on training questions, ridge per subset/action. Stop value uses train-calibrated aggregate confidence.",
+    "selection": "Maximum validation utility, ties resolved by fewer bytes then lower issued latency.",
+    "uncertainty": "Paired test counts describe this pilot; repeated deadlines reuse the same test questions."
+  },
+  "results": [
+    {
+      "deadline_ms": 16.542,
+      "best_single_small": "Qwen/Qwen2.5-1.5B-Instruct",
+      "cascade_threshold": 0,
+      "validation_utility": {
+        "best_single_small": 0.17752343750000002,
+        "fixed_threshold_cascade": 0.17752343750000002
+      },
+      "metrics": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 4,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 15.293083998647706,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.1788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "n": 10,
+          "correct_on_time": 1,
+          "effective_accuracy": 0.1,
+          "timeouts": 9,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.4536596996218,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.08123925781250001,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "best_single_small": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 4,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 15.293083998647706,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.1788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fixed_threshold_cascade": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 4,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 15.293083998647706,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.1788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "serial_majority": {
+          "n": 10,
+          "correct_on_time": 0,
+          "effective_accuracy": 0.0,
+          "timeouts": 10,
+          "mean_queries": 1.6,
+          "mean_latency_ms": 16.542,
+          "mean_issued_latency_ms": 30.043653497705236,
+          "mean_bytes": 3305.2,
+          "mean_prompt_tokens": 371.6,
+          "mean_output_tokens": 1.6,
+          "utility": -0.03227734375,
+          "multi_query_count": 6,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 2
+        },
+        "ideal_parallel_majority": {
+          "n": 10,
+          "correct_on_time": 0,
+          "effective_accuracy": 0.0,
+          "timeouts": 10,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 16.542,
+          "mean_issued_latency_ms": 31.19985909841489,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": -0.039873046875,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fqi": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 4,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 15.293083998647706,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.1788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        }
+      },
+      "paired_counts": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "best_single_small": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "fixed_threshold_cascade": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "serial_majority": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 0
+        },
+        "ideal_parallel_majority": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 0
+        },
+        "fqi": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        }
+      },
+      "fqi_test_decisions": [
+        {
+          "qid": "mmlu_pro_test_4445",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": false,
+          "correct": false,
+          "prediction": null,
+          "first_answer": null,
+          "gold": "B",
+          "latency_ms": 16.542,
+          "issued_latency_ms": 19.23777998308651,
+          "bytes": 2322,
+          "prompt_tokens": 431,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_5664",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "A",
+          "latency_ms": 14.310461992863566,
+          "issued_latency_ms": 14.310461992863566,
+          "bytes": 1930,
+          "prompt_tokens": 134,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_439",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "B",
+          "first_answer": "B",
+          "gold": "C",
+          "latency_ms": 14.240526012144983,
+          "issued_latency_ms": 14.240526012144983,
+          "bytes": 1816,
+          "prompt_tokens": 138,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_6252",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "D",
+          "latency_ms": 14.719169004820287,
+          "issued_latency_ms": 14.719169004820287,
+          "bytes": 2505,
+          "prompt_tokens": 322,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7523",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": false,
+          "correct": false,
+          "prediction": null,
+          "first_answer": null,
+          "gold": "C",
+          "latency_ms": 16.542,
+          "issued_latency_ms": 17.190699989441782,
+          "bytes": 2531,
+          "prompt_tokens": 264,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7973",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": false,
+          "correct": false,
+          "prediction": null,
+          "first_answer": null,
+          "gold": "F",
+          "latency_ms": 16.542,
+          "issued_latency_ms": 17.946451000170782,
+          "bytes": 1820,
+          "prompt_tokens": 209,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_9639",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "A",
+          "latency_ms": 14.217841991921887,
+          "issued_latency_ms": 14.217841991921887,
+          "bytes": 1801,
+          "prompt_tokens": 155,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_11915",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": false,
+          "correct": false,
+          "prediction": null,
+          "first_answer": null,
+          "gold": "E",
+          "latency_ms": 16.542,
+          "issued_latency_ms": 19.15187999838963,
+          "bytes": 1736,
+          "prompt_tokens": 163,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_4829",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 15.179062989773229,
+          "issued_latency_ms": 15.179062989773229,
+          "bytes": 3124,
+          "prompt_tokens": 416,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_10649",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "F",
+          "latency_ms": 14.095777994953096,
+          "issued_latency_ms": 14.095777994953096,
+          "bytes": 2034,
+          "prompt_tokens": 155,
+          "output_tokens": 1
+        }
+      ]
+    },
+    {
+      "deadline_ms": 23.999,
+      "best_single_small": "Qwen/Qwen2.5-1.5B-Instruct",
+      "cascade_threshold": 0,
+      "validation_utility": {
+        "best_single_small": 0.17752343750000002,
+        "fixed_threshold_cascade": 0.17752343750000002
+      },
+      "metrics": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 5,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 20.514402502065526,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.1812392578125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "best_single_small": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fixed_threshold_cascade": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "serial_majority": {
+          "n": 10,
+          "correct_on_time": 0,
+          "effective_accuracy": 0.0,
+          "timeouts": 10,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 23.999,
+          "mean_issued_latency_ms": 42.02118979592342,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": -0.039873046875,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 3
+        },
+        "ideal_parallel_majority": {
+          "n": 10,
+          "correct_on_time": 1,
+          "effective_accuracy": 0.1,
+          "timeouts": 6,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 23.206748900474608,
+          "mean_issued_latency_ms": 31.19985909841489,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": 0.06012695312500001,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fqi": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        }
+      },
+      "paired_counts": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 1
+        },
+        "best_single_small": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "fixed_threshold_cascade": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "serial_majority": {
+          "fqi_only_correct": 3,
+          "baseline_only_correct": 0
+        },
+        "ideal_parallel_majority": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 0
+        },
+        "fqi": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        }
+      },
+      "fqi_test_decisions": [
+        {
+          "qid": "mmlu_pro_test_4445",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "B",
+          "latency_ms": 19.23777998308651,
+          "issued_latency_ms": 19.23777998308651,
+          "bytes": 2322,
+          "prompt_tokens": 431,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_5664",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "A",
+          "latency_ms": 14.310461992863566,
+          "issued_latency_ms": 14.310461992863566,
+          "bytes": 1930,
+          "prompt_tokens": 134,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_439",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "B",
+          "first_answer": "B",
+          "gold": "C",
+          "latency_ms": 14.240526012144983,
+          "issued_latency_ms": 14.240526012144983,
+          "bytes": 1816,
+          "prompt_tokens": 138,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_6252",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "D",
+          "latency_ms": 14.719169004820287,
+          "issued_latency_ms": 14.719169004820287,
+          "bytes": 2505,
+          "prompt_tokens": 322,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7523",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 17.190699989441782,
+          "issued_latency_ms": 17.190699989441782,
+          "bytes": 2531,
+          "prompt_tokens": 264,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7973",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "B",
+          "first_answer": "B",
+          "gold": "F",
+          "latency_ms": 17.946451000170782,
+          "issued_latency_ms": 17.946451000170782,
+          "bytes": 1820,
+          "prompt_tokens": 209,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_9639",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "A",
+          "latency_ms": 14.217841991921887,
+          "issued_latency_ms": 14.217841991921887,
+          "bytes": 1801,
+          "prompt_tokens": 155,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_11915",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "E",
+          "latency_ms": 19.15187999838963,
+          "issued_latency_ms": 19.15187999838963,
+          "bytes": 1736,
+          "prompt_tokens": 163,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_4829",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 15.179062989773229,
+          "issued_latency_ms": 15.179062989773229,
+          "bytes": 3124,
+          "prompt_tokens": 416,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_10649",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "F",
+          "latency_ms": 14.095777994953096,
+          "issued_latency_ms": 14.095777994953096,
+          "bytes": 2034,
+          "prompt_tokens": 155,
+          "output_tokens": 1
+        }
+      ]
+    },
+    {
+      "deadline_ms": 29.017,
+      "best_single_small": "Qwen/Qwen2.5-1.5B-Instruct",
+      "cascade_threshold": 0,
+      "validation_utility": {
+        "best_single_small": 0.27752343749999997,
+        "fixed_threshold_cascade": 0.27752343749999997
+      },
+      "metrics": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 4,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 22.555503400208615,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.1812392578125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "best_single_small": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fixed_threshold_cascade": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "serial_majority": {
+          "n": 10,
+          "correct_on_time": 0,
+          "effective_accuracy": 0.0,
+          "timeouts": 10,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 29.017000000000003,
+          "mean_issued_latency_ms": 42.02118979592342,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": -0.039873046875,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 3
+        },
+        "ideal_parallel_majority": {
+          "n": 10,
+          "correct_on_time": 1,
+          "effective_accuracy": 0.1,
+          "timeouts": 5,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 25.73103690031357,
+          "mean_issued_latency_ms": 31.19985909841489,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": 0.06012695312500001,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fqi": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        }
+      },
+      "paired_counts": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 1
+        },
+        "best_single_small": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "fixed_threshold_cascade": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "serial_majority": {
+          "fqi_only_correct": 3,
+          "baseline_only_correct": 0
+        },
+        "ideal_parallel_majority": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 0
+        },
+        "fqi": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        }
+      },
+      "fqi_test_decisions": [
+        {
+          "qid": "mmlu_pro_test_4445",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "B",
+          "latency_ms": 19.23777998308651,
+          "issued_latency_ms": 19.23777998308651,
+          "bytes": 2322,
+          "prompt_tokens": 431,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_5664",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "A",
+          "latency_ms": 14.310461992863566,
+          "issued_latency_ms": 14.310461992863566,
+          "bytes": 1930,
+          "prompt_tokens": 134,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_439",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "B",
+          "first_answer": "B",
+          "gold": "C",
+          "latency_ms": 14.240526012144983,
+          "issued_latency_ms": 14.240526012144983,
+          "bytes": 1816,
+          "prompt_tokens": 138,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_6252",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "D",
+          "latency_ms": 14.719169004820287,
+          "issued_latency_ms": 14.719169004820287,
+          "bytes": 2505,
+          "prompt_tokens": 322,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7523",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 17.190699989441782,
+          "issued_latency_ms": 17.190699989441782,
+          "bytes": 2531,
+          "prompt_tokens": 264,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7973",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "B",
+          "first_answer": "B",
+          "gold": "F",
+          "latency_ms": 17.946451000170782,
+          "issued_latency_ms": 17.946451000170782,
+          "bytes": 1820,
+          "prompt_tokens": 209,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_9639",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "A",
+          "latency_ms": 14.217841991921887,
+          "issued_latency_ms": 14.217841991921887,
+          "bytes": 1801,
+          "prompt_tokens": 155,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_11915",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "E",
+          "latency_ms": 19.15187999838963,
+          "issued_latency_ms": 19.15187999838963,
+          "bytes": 1736,
+          "prompt_tokens": 163,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_4829",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 15.179062989773229,
+          "issued_latency_ms": 15.179062989773229,
+          "bytes": 3124,
+          "prompt_tokens": 416,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_10649",
+          "actions": [
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "F",
+          "latency_ms": 14.095777994953096,
+          "issued_latency_ms": 14.095777994953096,
+          "bytes": 2034,
+          "prompt_tokens": 155,
+          "output_tokens": 1
+        }
+      ]
+    },
+    {
+      "deadline_ms": 41.849,
+      "best_single_small": "microsoft/Phi-3.5-mini-instruct",
+      "cascade_threshold": 0,
+      "validation_utility": {
+        "best_single_small": 0.2796904296875,
+        "fixed_threshold_cascade": 0.27752343749999997
+      },
+      "metrics": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "n": 10,
+          "correct_on_time": 4,
+          "effective_accuracy": 0.4,
+          "timeouts": 1,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 25.982130301308445,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.3812392578125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "best_single_small": {
+          "n": 10,
+          "correct_on_time": 4,
+          "effective_accuracy": 0.4,
+          "timeouts": 1,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 25.982130301308445,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.3812392578125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fixed_threshold_cascade": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "serial_majority": {
+          "n": 10,
+          "correct_on_time": 1,
+          "effective_accuracy": 0.1,
+          "timeouts": 5,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 37.04105130109284,
+          "mean_issued_latency_ms": 42.02118979592342,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": 0.06012695312500001,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 2
+        },
+        "ideal_parallel_majority": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 2,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 30.48355599936582,
+          "mean_issued_latency_ms": 31.19985909841489,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": 0.260126953125,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fqi": {
+          "n": 10,
+          "correct_on_time": 4,
+          "effective_accuracy": 0.4,
+          "timeouts": 1,
+          "mean_queries": 1.1,
+          "mean_latency_ms": 27.897318301147408,
+          "mean_issued_latency_ms": 27.907412700005807,
+          "mean_bytes": 2094.7,
+          "mean_prompt_tokens": 254.7,
+          "mean_output_tokens": 1.1,
+          "utility": 0.3795439453125,
+          "multi_query_count": 1,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        }
+      },
+      "paired_counts": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "best_single_small": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "fixed_threshold_cascade": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "serial_majority": {
+          "fqi_only_correct": 3,
+          "baseline_only_correct": 0
+        },
+        "ideal_parallel_majority": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "fqi": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        }
+      },
+      "fqi_test_decisions": [
+        {
+          "qid": "mmlu_pro_test_4445",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": false,
+          "correct": false,
+          "prediction": null,
+          "first_answer": null,
+          "gold": "B",
+          "latency_ms": 41.849,
+          "issued_latency_ms": 41.94994398858398,
+          "bytes": 2268,
+          "prompt_tokens": 430,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_5664",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "A",
+          "latency_ms": 15.658596996217966,
+          "issued_latency_ms": 15.658596996217966,
+          "bytes": 1530,
+          "prompt_tokens": 121,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_439",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 17.133824003394693,
+          "issued_latency_ms": 17.133824003394693,
+          "bytes": 1711,
+          "prompt_tokens": 134,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_6252",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "H",
+          "first_answer": "H",
+          "gold": "D",
+          "latency_ms": 38.91108700190671,
+          "issued_latency_ms": 38.91108700190671,
+          "bytes": 2408,
+          "prompt_tokens": 345,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7523",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 36.41187399625778,
+          "issued_latency_ms": 36.41187399625778,
+          "bytes": 2141,
+          "prompt_tokens": 266,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7973",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "I",
+          "first_answer": "I",
+          "gold": "F",
+          "latency_ms": 24.338008981430903,
+          "issued_latency_ms": 24.338008981430903,
+          "bytes": 1738,
+          "prompt_tokens": 200,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_9639",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "H",
+          "first_answer": "H",
+          "gold": "A",
+          "latency_ms": 18.290359992533922,
+          "issued_latency_ms": 18.290359992533922,
+          "bytes": 1423,
+          "prompt_tokens": 148,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_11915",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct",
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "J",
+          "gold": "E",
+          "latency_ms": 36.2274160142988,
+          "issued_latency_ms": 36.2274160142988,
+          "bytes": 3367,
+          "prompt_tokens": 322,
+          "output_tokens": 2
+        },
+        {
+          "qid": "mmlu_pro_test_4829",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 33.16230801283382,
+          "issued_latency_ms": 33.16230801283382,
+          "bytes": 2733,
+          "prompt_tokens": 434,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_10649",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "F",
+          "latency_ms": 16.990708012599498,
+          "issued_latency_ms": 16.990708012599498,
+          "bytes": 1628,
+          "prompt_tokens": 147,
+          "output_tokens": 1
+        }
+      ]
+    },
+    {
+      "deadline_ms": 52.725,
+      "best_single_small": "microsoft/Phi-3.5-mini-instruct",
+      "cascade_threshold": 0.5,
+      "validation_utility": {
+        "best_single_small": 0.3796904296875,
+        "fixed_threshold_cascade": 0.465173828125
+      },
+      "metrics": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 16.028965095756575,
+          "mean_issued_latency_ms": 16.028965095756575,
+          "mean_bytes": 2161.9,
+          "mean_prompt_tokens": 238.7,
+          "mean_output_tokens": 1.0,
+          "utility": 0.2788876953125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "n": 10,
+          "correct_on_time": 4,
+          "effective_accuracy": 0.4,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 25.992224700166844,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.3812392578125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "best_single_small": {
+          "n": 10,
+          "correct_on_time": 4,
+          "effective_accuracy": 0.4,
+          "timeouts": 0,
+          "mean_queries": 1.0,
+          "mean_latency_ms": 25.992224700166844,
+          "mean_issued_latency_ms": 25.992224700166844,
+          "mean_bytes": 1921.1,
+          "mean_prompt_tokens": 238.4,
+          "mean_output_tokens": 1.0,
+          "utility": 0.3812392578125,
+          "multi_query_count": 0,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fixed_threshold_cascade": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 2,
+          "mean_queries": 1.4,
+          "mean_latency_ms": 27.3196246966999,
+          "mean_issued_latency_ms": 28.25642269453965,
+          "mean_bytes": 2966.4,
+          "mean_prompt_tokens": 352.1,
+          "mean_output_tokens": 1.4,
+          "utility": 0.27103125,
+          "multi_query_count": 4,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "serial_majority": {
+          "n": 10,
+          "correct_on_time": 2,
+          "effective_accuracy": 0.2,
+          "timeouts": 3,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 40.99663439951372,
+          "mean_issued_latency_ms": 42.02118979592342,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": 0.16012695312500003,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 1
+        },
+        "ideal_parallel_majority": {
+          "n": 10,
+          "correct_on_time": 3,
+          "effective_accuracy": 0.3,
+          "timeouts": 0,
+          "mean_queries": 2.0,
+          "mean_latency_ms": 31.19985909841489,
+          "mean_issued_latency_ms": 31.19985909841489,
+          "mean_bytes": 4083.0,
+          "mean_prompt_tokens": 477.1,
+          "mean_output_tokens": 2.0,
+          "utility": 0.260126953125,
+          "multi_query_count": 10,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        },
+        "fqi": {
+          "n": 10,
+          "correct_on_time": 4,
+          "effective_accuracy": 0.4,
+          "timeouts": 0,
+          "mean_queries": 1.2,
+          "mean_latency_ms": 29.702057800022885,
+          "mean_issued_latency_ms": 29.702057800022885,
+          "mean_bytes": 2276.7,
+          "mean_prompt_tokens": 275.6,
+          "mean_output_tokens": 1.2,
+          "utility": 0.3777666015625,
+          "multi_query_count": 2,
+          "first_wrong_to_on_time_correct": 0,
+          "first_correct_to_wrong_or_timeout": 0
+        }
+      },
+      "paired_counts": {
+        "single/Qwen/Qwen2.5-1.5B-Instruct": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "single/microsoft/Phi-3.5-mini-instruct": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "best_single_small": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        },
+        "fixed_threshold_cascade": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "serial_majority": {
+          "fqi_only_correct": 2,
+          "baseline_only_correct": 0
+        },
+        "ideal_parallel_majority": {
+          "fqi_only_correct": 1,
+          "baseline_only_correct": 0
+        },
+        "fqi": {
+          "fqi_only_correct": 0,
+          "baseline_only_correct": 0
+        }
+      },
+      "fqi_test_decisions": [
+        {
+          "qid": "mmlu_pro_test_4445",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "B",
+          "latency_ms": 41.94994398858398,
+          "issued_latency_ms": 41.94994398858398,
+          "bytes": 2268,
+          "prompt_tokens": 430,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_5664",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "A",
+          "first_answer": "A",
+          "gold": "A",
+          "latency_ms": 15.658596996217966,
+          "issued_latency_ms": 15.658596996217966,
+          "bytes": 1530,
+          "prompt_tokens": 121,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_439",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 17.133824003394693,
+          "issued_latency_ms": 17.133824003394693,
+          "bytes": 1711,
+          "prompt_tokens": 134,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_6252",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "H",
+          "first_answer": "H",
+          "gold": "D",
+          "latency_ms": 38.91108700190671,
+          "issued_latency_ms": 38.91108700190671,
+          "bytes": 2408,
+          "prompt_tokens": 345,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7523",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 36.41187399625778,
+          "issued_latency_ms": 36.41187399625778,
+          "bytes": 2141,
+          "prompt_tokens": 266,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_7973",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct",
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "B",
+          "first_answer": "I",
+          "gold": "F",
+          "latency_ms": 42.284459981601685,
+          "issued_latency_ms": 42.284459981601685,
+          "bytes": 3558,
+          "prompt_tokens": 409,
+          "output_tokens": 2
+        },
+        {
+          "qid": "mmlu_pro_test_9639",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "H",
+          "first_answer": "H",
+          "gold": "A",
+          "latency_ms": 18.290359992533922,
+          "issued_latency_ms": 18.290359992533922,
+          "bytes": 1423,
+          "prompt_tokens": 148,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_11915",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct",
+            "Qwen/Qwen2.5-1.5B-Instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "A",
+          "first_answer": "J",
+          "gold": "E",
+          "latency_ms": 36.2274160142988,
+          "issued_latency_ms": 36.2274160142988,
+          "bytes": 3367,
+          "prompt_tokens": 322,
+          "output_tokens": 2
+        },
+        {
+          "qid": "mmlu_pro_test_4829",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": true,
+          "prediction": "C",
+          "first_answer": "C",
+          "gold": "C",
+          "latency_ms": 33.16230801283382,
+          "issued_latency_ms": 33.16230801283382,
+          "bytes": 2733,
+          "prompt_tokens": 434,
+          "output_tokens": 1
+        },
+        {
+          "qid": "mmlu_pro_test_10649",
+          "actions": [
+            "microsoft/Phi-3.5-mini-instruct"
+          ],
+          "on_time": true,
+          "correct": false,
+          "prediction": "E",
+          "first_answer": "E",
+          "gold": "F",
+          "latency_ms": 16.990708012599498,
+          "issued_latency_ms": 16.990708012599498,
+          "bytes": 1628,
+          "prompt_tokens": 147,
+          "output_tokens": 1
+        }
+      ]
+    }
+  ]
+}

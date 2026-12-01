@@ -1,0 +1,13 @@
+scope,model,n,correct,unique_across_six,unique_among_small,parse_invalid,truncated_outputs
+main_test,qwen,100,65,0,0,15,2
+main_test,phi,100,83,1,7,7,0
+main_test,llama,100,42,0,2,16,2
+main_test,gemma,100,62,0,0,10,1
+main_test,mistral,100,53,0,0,13,3
+main_test,large,100,95,6,,0,0
+all_oof_questions,qwen,500,311,1,6,82,6
+all_oof_questions,phi,500,409,1,35,29,4
+all_oof_questions,llama,500,228,0,3,65,11
+all_oof_questions,gemma,500,319,2,7,52,2
+all_oof_questions,mistral,500,258,0,2,58,11
+all_oof_questions,large,500,459,27,,16,4

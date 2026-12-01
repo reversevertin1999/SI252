@@ -1,0 +1,31 @@
+{
+  "primary_k": 2,
+  "primary": {
+    "k": 2,
+    "members": "unsloth/Llama-3.2-1B-Instruct|microsoft/Phi-3.5-mini-instruct",
+    "alpha": 1.0,
+    "weights": "0.38502698|0.61497302",
+    "positive_weights": 2,
+    "val_correct": 77,
+    "val_nll": 1.8944762449248203,
+    "n": 200,
+    "phi_correct": 83,
+    "pool_correct": 82,
+    "pool_nll": 1.7523213622784326,
+    "pool_only_correct": 4,
+    "phi_only_correct": 5,
+    "delta_accuracy": -0.005,
+    "delta_ci_low": -0.035,
+    "delta_ci_high": 0.025,
+    "paired_exact_p": 1.0,
+    "oracle_select_member_count": 96,
+    "oracle_pool_upper_count": 107,
+    "pool_correct_all_member_top1_wrong": 3,
+    "mean_bytes": 4664.46,
+    "mean_serial_latency_ms": 54.16638319846243,
+    "holm_p_across_three": 1.0,
+    "primary": true
+  },
+  "upgrade_fqi": false,
+  "rule": "Positive paired difference against fixed Phi and two-sided exact McNemar p < 0.05 for the validation-selected primary; others do not trigger."
+}

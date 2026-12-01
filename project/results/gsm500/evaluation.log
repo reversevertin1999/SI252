@@ -1,0 +1,7 @@
+Finished main (300 train, 100 validation, 100 test).
+Finished fold0 (300 train, 100 validation, 100 test).
+Finished fold1 (300 train, 100 validation, 100 test).
+Finished fold2 (300 train, 100 validation, 100 test).
+Finished fold3 (300 train, 100 validation, 100 test).
+Finished fold4 (300 train, 100 validation, 100 test).
+Saved GSM8K evaluation at results/gsm500

@@ -1,0 +1,95 @@
+{
+  "phi": {
+    "original": {
+      "n": 50,
+      "valid": 40,
+      "mass_source": "observed top20 lower bound",
+      "mean_mass": 0.7756308686893801,
+      "median_mass": 0.9999998820486573,
+      "min_mass": 1.0304452866204932e-06,
+      "under_one_pct": 6,
+      "choice_accuracy": 0.38,
+      "invalid_tokens": {
+        "The": 3,
+        "To": 6,
+        "We": 1
+      },
+      "paired_recovered": 0,
+      "paired_lost": 0,
+      "mean_mass_upper_bound": 0.7756709865904355
+    },
+    "trial": {
+      "n": 50,
+      "valid": 40,
+      "mass_source": "full vocabulary",
+      "mean_mass": 0.7623633920664468,
+      "median_mass": 0.8524569323923585,
+      "min_mass": 0.119275749174017,
+      "under_one_pct": 0,
+      "choice_accuracy": 0.42,
+      "invalid_tokens": {
+        ":": 9,
+        "not": 1
+      },
+      "paired_recovered": 10,
+      "paired_lost": 10
+    },
+    "final": {
+      "n": 50,
+      "valid": 50,
+      "mass_source": "full vocabulary",
+      "mean_mass": 0.999973196037018,
+      "median_mass": 0.9999998994365453,
+      "min_mass": 0.9992061109373918,
+      "under_one_pct": 0,
+      "choice_accuracy": 0.48,
+      "invalid_tokens": {},
+      "paired_recovered": 10,
+      "paired_lost": 0
+    }
+  },
+  "qwen": {
+    "original": {
+      "n": 50,
+      "valid": 50,
+      "mass_source": "observed top20 lower bound",
+      "mean_mass": 0.9985227041028256,
+      "median_mass": 0.9999363879519688,
+      "min_mass": 0.9703941998632024,
+      "under_one_pct": 0,
+      "choice_accuracy": 0.38,
+      "invalid_tokens": {},
+      "paired_recovered": 0,
+      "paired_lost": 0,
+      "mean_mass_upper_bound": 0.9986008771004259
+    },
+    "trial": {
+      "n": 50,
+      "valid": 7,
+      "mass_source": "full vocabulary",
+      "mean_mass": 0.4516641040209976,
+      "median_mass": 0.4430761603663067,
+      "min_mass": 0.16898715416872379,
+      "under_one_pct": 0,
+      "choice_accuracy": 0.4,
+      "invalid_tokens": {
+        ":\n\n": 43
+      },
+      "paired_recovered": 0,
+      "paired_lost": 43
+    },
+    "final": {
+      "n": 50,
+      "valid": 50,
+      "mass_source": "full vocabulary",
+      "mean_mass": 0.9996407713616686,
+      "median_mass": 0.9998501287372794,
+      "min_mass": 0.9939535668088157,
+      "under_one_pct": 0,
+      "choice_accuracy": 0.3,
+      "invalid_tokens": {},
+      "paired_recovered": 0,
+      "paired_lost": 0
+    }
+  }
+}
